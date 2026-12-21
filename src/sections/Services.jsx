@@ -7,11 +7,12 @@ const ease = [0.16, 1, 0.3, 1]
 
 /*
   Les services, en deux onglets (Particuliers / En entreprise), chacun avec
-  quatre carres (2 × 2) sur fond sable. Chaque carre porte une
-  icone dessinee au trait pour son service. Au survol, un aplat orange monte du
-  bas, l'icone grossit legerement et la fleche tourne ; tout revient en place
-  quand la souris s'en va. Chaque carre ouvre un e-mail deja titre avec le
-  service choisi. Sur telephone, les carres s'empilent sur une colonne.
+  quatre cartes compactes (2 × 2) sur fond sable : une icone dessinee au trait,
+  le titre, une courte description et une fleche, sur une seule ligne. Au
+  survol, un aplat orange monte du bas, l'icone grossit legerement et la fleche
+  tourne ; tout revient en place quand la souris s'en va. Chaque carte ouvre un
+  e-mail deja titre avec le service choisi. Sur telephone, elles s'empilent sur
+  une colonne.
 */
 const stroke = {
   fill: 'none',
@@ -156,19 +157,20 @@ export default function Services() {
 
       <div id={`services-panel-${active.id}`} role="tabpanel" aria-labelledby={`services-tab-${active.id}`}>
         <p className="mb-8 max-w-xl text-pretty font-light leading-relaxed text-graphite sm:mb-10">{active.intro}</p>
-        <ul key={active.id} className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5">
+        <ul key={active.id} className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
           {active.items.map((s, i) => (
             <motion.li
               key={s.title}
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, amount: 0.3 }}
-              transition={{ duration: 0.9, delay: (i % 2) * 0.1 + Math.floor(i / 2) * 0.08, ease }}
+              transition={{ duration: 0.8, delay: (i % 2) * 0.08 + Math.floor(i / 2) * 0.06, ease }}
             >
+              {/* Carte compacte : l'icone, le texte, la fleche, sur une seule ligne. */}
               <a
                 href={mail(s.title)}
                 data-cursor="Écrire"
-                className="group relative flex h-full flex-col justify-between overflow-hidden rounded-[1.6rem] bg-paper p-7 ring-1 ring-ink/10 transition-shadow duration-500 hover:shadow-[0_30px_60px_-30px_rgba(36,21,13,0.45)] sm:aspect-square sm:p-10"
+                className="group relative flex h-full items-center gap-4 overflow-hidden rounded-[1.6rem] bg-paper p-4 ring-1 ring-ink/10 transition-shadow duration-500 hover:shadow-[0_24px_50px_-28px_rgba(36,21,13,0.45)] sm:gap-5 sm:p-5"
               >
                 {/* l'aplat orange qui monte au survol */}
                 <span
@@ -176,31 +178,25 @@ export default function Services() {
                   className="absolute inset-0 origin-bottom scale-y-0 bg-ember transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100"
                 />
 
-                <div className="relative flex items-start justify-between">
-                  <span className="grid h-20 w-20 place-items-center rounded-2xl bg-dune text-ember transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-rotate-3 group-hover:scale-110 group-hover:bg-paper sm:h-24 sm:w-24 lg:h-36 lg:w-36 lg:rounded-3xl">
-                    <span className="block h-11 w-11 sm:h-14 sm:w-14 lg:h-20 lg:w-20">{ICONS[s.icon]}</span>
-                  </span>
-                  <span className="font-mono text-sm tabular text-ember transition-colors duration-300 group-hover:text-paper">
-                    {String(i + 1).padStart(2, '0')}
-                  </span>
-                </div>
+                <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-dune text-ember transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-rotate-3 group-hover:scale-105 group-hover:bg-paper sm:h-16 sm:w-16">
+                  <span className="block h-8 w-8 sm:h-9 sm:w-9">{ICONS[s.icon]}</span>
+                </span>
 
-                <div className="relative mt-10 sm:mt-0">
-                  <h3 className="font-display text-[clamp(1.8rem,3.4vw,2.8rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink transition-colors duration-300 group-hover:text-paper">
+                <div className="relative min-w-0 flex-1">
+                  <h3 className="font-display text-[clamp(1.2rem,1.9vw,1.5rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink transition-colors duration-300 group-hover:text-paper">
                     {s.title}
                   </h3>
-                  <div className="mt-4 flex items-end justify-between gap-6">
-                    <p className="max-w-sm text-pretty font-light leading-relaxed text-graphite transition-colors duration-300 group-hover:text-paper/90">
-                      {s.desc}
-                    </p>
-                    <span
-                      aria-hidden="true"
-                      className="grid h-12 w-12 shrink-0 place-items-center rounded-full ring-1 ring-ink/20 transition-all duration-500 group-hover:rotate-45 group-hover:bg-paper group-hover:text-ember group-hover:ring-paper sm:h-14 sm:w-14"
-                    >
-                      ↗
-                    </span>
-                  </div>
+                  <p className="mt-1.5 text-pretty text-sm font-light leading-relaxed text-graphite transition-colors duration-300 group-hover:text-paper/90">
+                    {s.desc}
+                  </p>
                 </div>
+
+                <span
+                  aria-hidden="true"
+                  className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full ring-1 ring-ink/20 transition-all duration-500 group-hover:rotate-45 group-hover:bg-paper group-hover:text-ember group-hover:ring-paper"
+                >
+                  ↗
+                </span>
               </a>
             </motion.li>
           ))}
@@ -216,7 +212,7 @@ export default function Services() {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.9, ease }}
-            className="group relative mt-4 flex flex-col gap-6 overflow-hidden rounded-[1.6rem] bg-cocoa p-7 text-sand sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:p-10"
+            className="group relative mt-4 flex flex-col gap-6 overflow-hidden rounded-[1.6rem] bg-cocoa p-7 text-sand sm:mt-4 sm:flex-row sm:items-center sm:justify-between sm:p-8"
           >
             <span
               aria-hidden="true"
