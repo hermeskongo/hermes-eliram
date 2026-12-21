@@ -243,15 +243,6 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <span className="flex items-center gap-2.5 pl-1">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-good" />
-              </span>
-              <span className="hidden font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted xl:inline">
-                {identity.status}
-              </span>
-            </span>
             <Magnetic className="hidden lg:inline-block">
               <a
                 href="#contact"
