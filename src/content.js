@@ -13,7 +13,7 @@ export const content = {
     tagline: 'Je conçois des produits *complets*, du premier écran à la *production*.',
     // Repères de la section À propos : seulement des faits verifiables dans les projets ci-dessous.
     stats: [
-      { value: 7, label: 'projets livrés' },
+      { value: 8, label: 'projets livrés' },
       { value: 3, label: 'apps publiées sur les stores' },
       { value: 2, suffix: 'ᵉ', label: 'place au concours Smart-Elec 2026' },
     ],
