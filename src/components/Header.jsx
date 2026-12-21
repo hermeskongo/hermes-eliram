@@ -23,7 +23,7 @@ const Burger = forwardRef(function Burger({ open, ...props }, ref) {
       aria-controls="menu-mobile"
       aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
       ref={ref}
-      className="-mr-2 grid h-11 w-11 place-items-center md:hidden"
+      className="grid h-11 w-11 place-items-center rounded-full md:hidden"
       {...props}
     >
       <span aria-hidden="true" className="relative block h-[9px] w-[22px]">
@@ -201,12 +201,14 @@ export default function Header() {
 
   return (
     <>
-      <header
-        className={`fixed inset-x-0 top-0 z-40 transition-colors duration-300 ${
-          scrolled && !open ? 'border-b border-line bg-paper/80 backdrop-blur-md' : 'border-b border-transparent'
-        }`}
-      >
-        <div className="mx-auto flex max-w-[1240px] items-center justify-between px-6 py-4 sm:px-10">
+      {/* Barre flottante : une pastille detachee du bord, aussi arrondie que les
+          boutons de la page (rounded-full). Le conteneur laisse passer les clics. */}
+      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
+        <div
+          className={`pointer-events-auto mx-auto flex min-h-[52px] max-w-[1100px] items-center justify-between gap-3 rounded-full bg-paper/80 py-1.5 pl-5 pr-2 ring-1 ring-ink/10 backdrop-blur-md transition-shadow duration-300 sm:pl-6 ${
+            scrolled && !open ? 'shadow-[0_14px_40px_-18px_rgba(23,21,15,0.45)]' : 'shadow-[0_6px_24px_-16px_rgba(23,21,15,0.25)]'
+          }`}
+        >
           <a
             href="#top"
             onClick={() => setOpen(false)}
@@ -216,7 +218,7 @@ export default function Header() {
             HK<span aria-hidden="true" className="text-ember">_</span>
           </a>
 
-          <nav className="hidden items-center gap-8 md:flex" aria-label="Sections">
+          <nav className="hidden items-center gap-5 md:flex lg:gap-7" aria-label="Sections">
             {nav.map((n) => {
               const on = active === n.id
               return (
@@ -241,12 +243,12 @@ export default function Header() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <span className="flex items-center gap-2.5">
+            <span className="flex items-center gap-2.5 pl-1">
               <span className="relative flex h-2 w-2">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-70" />
                 <span className="relative inline-flex h-2 w-2 rounded-full bg-good" />
               </span>
-              <span className="hidden font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted sm:inline">
+              <span className="hidden font-mono text-[0.7rem] uppercase tracking-[0.16em] text-muted xl:inline">
                 {identity.status}
               </span>
             </span>
