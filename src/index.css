@@ -158,6 +158,15 @@ html.has-cursor select {
   animation-play-state: paused;
 }
 
+/* Rangees a defilement horizontal : barre masquee, le defilement reste natif. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Bandes de logos qui defilent. */
 @keyframes marquee {
   from { transform: translateX(0); }
