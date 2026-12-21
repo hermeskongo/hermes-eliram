@@ -13,7 +13,7 @@ export const content = {
     tagline: 'Je conçois des produits *complets*, du premier écran à la *production*.',
     // Repères de la section À propos : seulement des faits verifiables dans les projets ci-dessous.
     stats: [
-      { value: 6, label: 'projets livrés' },
+      { value: 8, label: 'projets livrés' },
       { value: 3, label: 'apps publiées sur les stores' },
       { value: 2, suffix: 'ᵉ', label: 'place au concours Smart-Elec 2026' },
     ],
@@ -89,7 +89,7 @@ export const content = {
       {
         period: 'Aujourd’hui',
         title: 'Freelance, ouvert à une collaboration',
-        text: 'Freelance depuis 2024, à distance. C’est dans ce cadre que j’ai réalisé Apicore, Elgo et le serveur mail de QuakBox. Aujourd’hui, je travaille principalement sur des plateformes e-commerce, avec quelques sites vitrines et logiciels internes. Je suis ouvert à rejoindre une équipe, à distance.',
+        text: 'Freelance depuis 2024, à distance. C’est dans ce cadre que j’ai réalisé Apicore, Elgo, La Kollection et le serveur mail de QuakBox. Aujourd’hui, je travaille principalement sur des plateformes e-commerce, avec quelques sites vitrines et logiciels internes. Je suis ouvert à rejoindre une équipe, à distance.',
         tags: ['E-commerce', 'Sites vitrines', 'Logiciels internes', 'Remote'],
       },
     ],
@@ -167,6 +167,22 @@ export const content = {
           status: 'Livré et documenté · août 2026',
           text: "Je suis intervenu aux côtés des autres développeurs de Gatien Georges, sur la partie messagerie : choix de l'architecture, installation, réglage de la délivrabilité, puis un guide de passation de neuf pages pour que l'équipe puisse exploiter, modifier ou reconstruire le serveur sans dépendre de moi.",
         },
+      },
+      {
+        name: 'La Kollection',
+        year: '2026',
+        category: 'E-commerce · Fullstack',
+        badge: 'En ligne',
+        blurb:
+          "Boutique en ligne de prêt-à-porter féminin à Abidjan, avec son espace de gestion : catalogue de 27 pièces par famille, panier, commande finalisée sur WhatsApp, suivi de commande par lien et avis déposés après livraison. Côté gérante : tableau de bord, articles et photos, commandes avec export Excel, promotions et newsletter. Site, API Express et PostgreSQL, administration en React, hébergés sur Cloudflare et Railway.",
+        tags: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Drizzle', 'Cloudflare'],
+        participation: {
+          role: 'Développé seul',
+          text: 'Site, serveur, base de données, administration et mise en ligne : tout est de moi.',
+        },
+        links: [{ label: 'Voir le site', url: 'https://la-kollection.com' }],
+        url: 'https://la-kollection.com',
+        image: '/projects/la-kollection-cover.webp',
       },
       {
         name: 'Apicore',
