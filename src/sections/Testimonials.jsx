@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { content } from '../content'
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
@@ -25,9 +25,97 @@ function Stars({ n }) {
   )
 }
 
+// Nombre de lignes visibles avant « Voir plus ». On compte des lignes et non des
+// caracteres : une ligne fait ~60 caracteres sur ordinateur et ~25 sur mobile,
+// quatre lignes donnent donc la meme carte partout.
+const LINES = 4
+
+/*
+  La citation, repliee sur quatre lignes. Le texte complet reste dans la page
+  (lecteurs d'ecran, copier-coller) : on ne le coupe pas, on le masque par la
+  hauteur. Le passage de l'un a l'autre est une simple transition de hauteur,
+  avec un voile qui s'efface en bas ; rien ne saute. Le bouton n'existe que si
+  la citation depasse vraiment.
+*/
+function Quote({ t }) {
+  const innerRef = useRef(null)
+  const id = useId()
+  const [open, setOpen] = useState(false)
+  const [m, setM] = useState({ clamp: 0, full: 0, overflow: false })
+
+  useLayoutEffect(() => {
+    const el = innerRef.current
+    if (!el) return
+    const measure = () => {
+      const lh = parseFloat(getComputedStyle(el).lineHeight) || 26
+      const clamp = Math.round(lh * LINES)
+      const full = el.offsetHeight
+      // Une seule ligne cachee ne vaut pas un bouton : on exige plus d'une ligne de reste.
+      const next = { clamp, full, overflow: full > clamp + lh }
+      setM((p) => (p.clamp === next.clamp && p.full === next.full && p.overflow === next.overflow ? p : next))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+
+  const height = m.overflow ? (open ? m.full : m.clamp) : 'auto'
+
+  return (
+    <div>
+      <div
+        id={id}
+        style={{ height }}
+        className="relative overflow-hidden transition-[height] duration-[700ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+      >
+        <blockquote
+          ref={innerRef}
+          cite={t.source?.url}
+          lang={t.lang}
+          className="text-pretty border-l-2 border-clay pl-5 text-base font-light leading-relaxed text-sand/85 sm:text-lg"
+        >
+          {t.quote}
+        </blockquote>
+        {m.overflow && (
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-olive2 to-transparent transition-opacity duration-[700ms] ease-out motion-reduce:transition-none ${
+              open ? 'opacity-0' : 'opacity-100'
+            }`}
+          />
+        )}
+      </div>
+      {m.overflow && (
+        <button
+          type="button"
+          onClick={() => setOpen((v) => !v)}
+          aria-expanded={open}
+          aria-controls={id}
+          className="group/t mt-3 inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-clay transition-colors duration-200 hover:text-sand"
+        >
+          {open ? 'Voir moins' : 'Voir plus'}
+          <svg
+            viewBox="0 0 12 12"
+            aria-hidden="true"
+            className={`h-3 w-3 fill-none stroke-current transition-transform duration-500 ease-out motion-reduce:transition-none ${
+              open ? 'rotate-180' : ''
+            }`}
+            strokeWidth="1.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M2 4.5l4 4 4-4" />
+          </svg>
+        </button>
+      )}
+    </div>
+  )
+}
+
 function Card({ t }) {
   return (
-    <article className="flex h-full flex-col rounded-[1.6rem] bg-sand/[0.06] p-6 ring-1 ring-sand/15 sm:p-8">
+    <article className="flex h-full flex-col rounded-[1.6rem] bg-olive2 p-6 ring-1 ring-sand/15 sm:p-8">
       {t.rating && (
         <div className="flex items-center gap-3">
           <Stars n={t.rating} />
@@ -35,13 +123,7 @@ function Card({ t }) {
         </div>
       )}
       <div className={`flex-1 ${t.rating ? 'mt-6' : ''}`}>
-        <blockquote
-          cite={t.source?.url}
-          lang={t.lang}
-          className="text-pretty border-l-2 border-clay pl-5 text-base font-light leading-relaxed text-sand/85 sm:text-lg"
-        >
-          {t.quote}
-        </blockquote>
+        <Quote t={t} />
       </div>
       <footer className="mt-8 border-t border-sand/15 pt-6">
         <p className="font-display text-xl font-semibold tracking-tight text-sand">{t.author}</p>

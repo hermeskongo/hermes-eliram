@@ -32,6 +32,7 @@ export default {
         cocoa: '#24150D',    // sections sombres
         cocoa2: '#3A2417',
         sand: '#EDE3D3',     // texte sur le brun
+        olive2: '#3A4230',   // carte d'avis : l'olive éclairci de 6 % de sable (le voile du bas s'y fond)
         olive: '#2E3826',    // fond des temoignages (vert sous-bois, s'accorde au brun et a l'orange)
         dune: '#E7D8C0',     // fond sable des services
       },
