@@ -76,27 +76,7 @@ body {
   }
 }
 
-/* Blinking terminal caret. */
-@keyframes caret {
-  0%, 49% { opacity: 1; }
-  50%, 100% { opacity: 0; }
-}
-.caret::after {
-  content: '';
-  display: inline-block;
-  width: 0.55em;
-  height: 1.05em;
-  margin-left: 0.12em;
-  transform: translateY(0.14em);
-  background: currentColor;
-  animation: caret 1.1s steps(1) infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .caret::after {
-    animation: none;
-  }
-  .marquee-track,
   .orbit-spin,
   .orbit-counter {
     animation: none;
@@ -158,24 +138,13 @@ html.has-cursor select {
   animation-play-state: paused;
 }
 
-/* Bandes de logos qui defilent. */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+/* Rangees a defilement horizontal : barre masquee, le defilement reste natif. */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-.marquee-track {
-  animation: marquee 38s linear infinite;
-}
-.marquee-reverse {
-  animation-direction: reverse;
-  animation-duration: 46s;
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-.marquee-mask {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 *:focus-visible {

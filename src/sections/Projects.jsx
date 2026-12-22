@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { content } from '../content'
 import Section from '../components/Section'
 import { useLenis } from '../motion/SmoothScroll'
@@ -54,9 +54,10 @@ function Cover({ p, className, style, transition }) {
   )
 }
 
-function Links({ p, dark = false, onClose }) {
+function Links({ p, dark = false, onClose, limit }) {
   const lenis = useLenis()
-  const links = p.links?.length ? p.links : p.url ? [{ label: 'Voir le projet', url: p.url }] : []
+  const all = p.links?.length ? p.links : p.url ? [{ label: 'Voir le projet', url: p.url }] : []
+  const links = limit ? all.slice(0, limit) : all
   if (!links.length) return null
 
   // Lien interne (ancre) : on ferme la fiche si elle est ouverte, puis on descend.
@@ -93,84 +94,61 @@ function Links({ p, dark = false, onClose }) {
 }
 
 /*
-  Une ligne de projet. L'image se devoile au defilement : le cadre s'ouvre
-  (clip-path) pendant que l'image se rapproche (echelle 1,2 → 1). Un clic sur
-  l'image ouvre la fiche : l'image grandit depuis sa place jusqu'au plein ecran.
+  Une carte de projet, dans la rangee horizontale. La couverture ouvre la fiche
+  (elle grandit depuis sa place jusqu'au plein ecran, meme layoutId que la
+  fiche) ; dessous : numero, annee, categorie, nom, texte court, tags, boutons.
 */
-function Row({ p, i, onOpen, open }) {
-  const ref = useRef(null)
-  const reduce = useReducedMotion()
-  const wide = useMedia('(min-width: 768px)')
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'center 0.55'] })
-  const inset = useTransform(scrollYProgress, [0, 1], [wide ? 14 : 6, 0])
-  const clipPath = useTransform(inset, (v) => `inset(${v}% ${v}% ${v}% ${v}% round 1.6rem)`)
-  const scale = useTransform(scrollYProgress, [0, 1], [1.22, 1])
-  const flip = i % 2 === 1
+const CARD_TAGS = 4
 
+function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
+  const extra = (p.tags?.length || 0) - CARD_TAGS
   return (
-    <article ref={ref} className="grid grid-cols-1 items-center gap-8 md:grid-cols-12 md:gap-12">
-      <div className={`md:col-span-7 ${flip ? 'md:order-2' : ''}`}>
-        <motion.button
-          type="button"
-          onClick={() => onOpen(i)}
-          data-cursor="Ouvrir"
-          aria-label={`Ouvrir la fiche — ${p.name}`}
-          style={reduce ? undefined : { clipPath }}
-          className="group relative block aspect-[3/2] w-full overflow-hidden rounded-[1.6rem] bg-paper2"
-        >
-          {!open && <Cover p={p} style={reduce ? undefined : { scale }} className="absolute inset-0 h-full w-full object-cover" />}
-          <span className="absolute inset-0 bg-cocoa/0 transition-colors duration-500 group-hover:bg-cocoa/15" />
-          <span className="absolute bottom-4 right-4 grid h-12 w-12 place-items-center rounded-full bg-paper text-lg text-ink opacity-0 shadow-lg transition-all duration-500 group-hover:opacity-100 md:hidden">
-            ↗
-          </span>
-        </motion.button>
-      </div>
+    <article onFocus={onFocus} className={`flex shrink-0 flex-col ${className}`}>
+      <button
+        type="button"
+        onClick={() => onOpen(i)}
+        data-cursor="Ouvrir"
+        aria-label={`Ouvrir la fiche — ${p.name}`}
+        className="group relative block aspect-[3/2] w-full overflow-hidden rounded-[1.6rem] bg-paper2"
+      >
+        {!open && <Cover p={p} className="absolute inset-0 h-full w-full object-cover" />}
+        <span className="absolute inset-0 bg-cocoa/0 transition-colors duration-500 group-hover:bg-cocoa/15" />
+      </button>
 
-      <div className={`md:col-span-5 ${flip ? 'md:order-1' : ''}`}>
-        <motion.div
-          initial={{ opacity: 0, y: 40 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.4 }}
-          transition={{ duration: 1, ease }}
-        >
-          <div className="flex items-baseline justify-between gap-4">
-            <span className="font-display text-[clamp(3rem,6vw,5rem)] font-extrabold leading-none tracking-tight text-transparent [-webkit-text-stroke:1.5px_rgb(194,65,12)]">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <span className="font-mono text-xs tabular text-muted">{p.year}</span>
-          </div>
-          <div className="mt-5 flex flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-muted">
-            {p.category}
-            <Badge p={p} />
-          </div>
-          <h3 className="font-display mt-3 text-[clamp(2rem,3.6vw,3rem)] font-semibold leading-[1.02] tracking-[-0.03em] text-ink">{p.name}</h3>
-          <p className="mt-4 line-clamp-4 text-pretty font-light leading-relaxed text-graphite">{p.blurb}</p>
-          {p.participation && (
-            <p className="mt-4 font-mono text-xs uppercase tracking-[0.12em] text-ember">
-              {[p.participation.role, p.participation.duration].filter(Boolean).join(' · ')}
-            </p>
-          )}
-          {p.tags?.length > 0 && (
-            <ul className="mt-5 flex flex-wrap gap-2">
-              {p.tags.map((t) => (
-                <li key={t} className="rounded-full bg-paper2 px-3 py-1 font-mono text-[0.7rem] text-graphite ring-1 ring-line">
-                  {t}
-                </li>
-              ))}
-            </ul>
-          )}
-          <div className="mt-7 flex flex-wrap items-center gap-2.5">
-            <button
-              type="button"
-              onClick={() => onOpen(i)}
-              className="group/d inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-5 font-mono text-xs uppercase tracking-[0.1em] text-paper transition-colors duration-300 hover:bg-ember"
-            >
-              Détails
-              <span className="transition-transform duration-300 group-hover/d:translate-x-0.5">→</span>
-            </button>
-            <Links p={p} />
-          </div>
-        </motion.div>
+      <div className="mt-5 flex flex-1 flex-col">
+        <div className="flex items-baseline justify-between gap-4">
+          <span className="font-display text-[clamp(2rem,3.2vw,2.8rem)] font-extrabold leading-none tracking-tight text-transparent [-webkit-text-stroke:1.5px_rgb(194,65,12)]">
+            {String(i + 1).padStart(2, '0')}
+          </span>
+          <span className="font-mono text-xs tabular text-muted">{p.year}</span>
+        </div>
+        <div className="mt-3 flex min-h-[1.75rem] flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-muted">
+          {p.category}
+          <Badge p={p} />
+        </div>
+        <h3 className="font-display mt-2 text-[clamp(1.6rem,2.4vw,2.2rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-ink">{p.name}</h3>
+        <p className="mt-3 line-clamp-3 min-h-[4.875em] text-pretty font-light leading-relaxed text-graphite [@media(max-height:780px)]:line-clamp-2 [@media(max-height:780px)]:min-h-[3.25em]">{p.blurb}</p>
+        {p.tags?.length > 0 && (
+          <ul className="mt-4 flex flex-wrap gap-2 [@media(max-height:780px)]:hidden">
+            {p.tags.slice(0, CARD_TAGS).map((t) => (
+              <li key={t} className="rounded-full bg-paper2 px-3 py-1 font-mono text-[0.7rem] text-graphite ring-1 ring-line">
+                {t}
+              </li>
+            ))}
+            {extra > 0 && <li className="px-1 py-1 font-mono text-[0.7rem] text-muted">+{extra}</li>}
+          </ul>
+        )}
+        <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-5">
+          <button
+            type="button"
+            onClick={() => onOpen(i)}
+            className="group/d inline-flex min-h-[44px] items-center gap-2 rounded-full bg-ink px-5 font-mono text-xs uppercase tracking-[0.1em] text-paper transition-colors duration-300 hover:bg-ember"
+          >
+            Détails
+            <span className="transition-transform duration-300 group-hover/d:translate-x-0.5">→</span>
+          </button>
+          <Links p={p} limit={1} />
+        </div>
       </div>
     </article>
   )
@@ -278,19 +256,181 @@ function Detail({ p, onClose }) {
   )
 }
 
+function Arrow({ dir, disabled, onClick }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={dir < 0 ? 'Projet précédent' : 'Projet suivant'}
+      className="grid h-11 w-11 place-items-center rounded-full font-mono text-base text-ink ring-1 ring-ink/25 transition-colors duration-300 hover:bg-ink hover:text-paper disabled:pointer-events-none disabled:opacity-30"
+    >
+      <span aria-hidden="true">{dir < 0 ? '←' : '→'}</span>
+    </button>
+  )
+}
+
+/*
+  Mode « balayage » (mobile, tablette, animations reduites) : une rangee a
+  defilement horizontal natif avec accroche, sans rien d'epingle. Le doigt (ou
+  la molette horizontale) la fait defiler ; des fleches rondes servent a la
+  souris.
+*/
+function SwipeRow({ projects, open, onOpen }) {
+  const trackRef = useRef(null)
+  const [edge, setEdge] = useState({ start: true, end: false })
+  const measure = useCallback(() => {
+    const el = trackRef.current
+    if (!el) return
+    setEdge({ start: el.scrollLeft <= 4, end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4 })
+  }, [])
+  useEffect(() => {
+    const el = trackRef.current
+    if (!el) return
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [measure])
+
+  const step = (dir) => {
+    const el = trackRef.current
+    const card = el?.querySelector('article')
+    if (!el || !card) return
+    el.scrollBy({ left: dir * (card.getBoundingClientRect().width + 20), behavior: 'smooth' })
+  }
+
+  return (
+    <div>
+      <div
+        ref={trackRef}
+        onScroll={measure}
+        tabIndex={0}
+        role="region"
+        aria-label="Projets, défilement horizontal"
+        className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 pb-2 sm:-mx-10 sm:scroll-px-10 sm:px-10"
+      >
+        {projects.map((p, i) => (
+          <ProjectCard key={p.name} p={p} i={i} onOpen={onOpen} open={open === i} className="w-[84%] snap-start sm:w-[58%] md:w-[44%]" />
+        ))}
+      </div>
+      <div className="mt-6 flex items-center justify-between gap-4">
+        <span className="font-mono text-xs uppercase tracking-[0.18em] text-muted">
+          {projects.length} projets
+        </span>
+        <div className="flex gap-2.5">
+          <Arrow dir={-1} disabled={edge.start} onClick={() => step(-1)} />
+          <Arrow dir={1} disabled={edge.end} onClick={() => step(1)} />
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/*
+  Mode « epingle » (ordinateur) : la section se fige a l'ecran et le defilement
+  vertical fait glisser la rangee de cartes vers la gauche. Une fois la derniere
+  carte arrivee, la page reprend son cours. Le conteneur est plus haut que
+  l'ecran de la distance a parcourir ; l'element colle (sticky) reste en place
+  pendant ce temps.
+*/
+function PinnedRow({ projects, open, onOpen }) {
+  const lenis = useLenis()
+  const wrapRef = useRef(null)
+  const trackRef = useRef(null)
+  const [dist, setDist] = useState(0)
+  const [current, setCurrent] = useState(0)
+  const n = projects.length
+
+  const { scrollYProgress } = useScroll({ target: wrapRef, offset: ['start start', 'end end'] })
+  const x = useTransform(scrollYProgress, [0, 1], [0, -dist])
+  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+    const k = Math.max(0, Math.min(n - 1, Math.round(v * (n - 1))))
+    setCurrent((prev) => (prev === k ? prev : k))
+  })
+
+  // Distance a parcourir : largeur de la rangee moins celle de l'ecran.
+  useLayoutEffect(() => {
+    const el = trackRef.current
+    if (!el) return
+    const measure = () => setDist(Math.max(0, Math.round(el.scrollWidth - window.innerWidth)))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    window.addEventListener('resize', measure)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', measure)
+    }
+  }, [n])
+
+  // Le focus clavier sur une carte hors ecran : la rangee est coupee (overflow
+  // clip), le navigateur ne peut pas la faire defiler. On descend nous-memes a
+  // l'endroit ou cette carte est visible.
+  const reveal = (i) => {
+    const wrap = wrapRef.current
+    if (!wrap || dist <= 0) return
+    const top = wrap.getBoundingClientRect().top + window.scrollY
+    const target = top + (i / Math.max(1, n - 1)) * dist
+    if (lenis) lenis.scrollTo(target, { immediate: true })
+    else window.scrollTo(0, target)
+  }
+
+  return (
+    <div
+      ref={wrapRef}
+      className="relative ml-[calc(50%-50vw)] w-screen"
+      style={{ height: `calc(100svh + ${dist}px)` }}
+    >
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-x-clip pb-4 pt-[5.25rem]">
+        <motion.div
+          ref={trackRef}
+          style={{ x }}
+          className="flex w-max items-stretch gap-8 pl-[max(1.5rem,calc((100vw-1240px)/2+2.5rem))] pr-[max(1.5rem,calc((100vw-1240px)/2+2.5rem))] will-change-transform"
+        >
+          {projects.map((p, i) => (
+            <ProjectCard
+              key={p.name}
+              p={p}
+              i={i}
+              onOpen={onOpen}
+              open={open === i}
+              onFocus={() => reveal(i)}
+              className="w-[clamp(380px,min(40vw,60svh),600px)]"
+            />
+          ))}
+        </motion.div>
+
+        {/* Repere : numero de la carte et progression. */}
+        <div className="mx-auto mt-6 flex w-full max-w-[1240px] items-center gap-5 px-10 font-mono text-xs uppercase tracking-[0.18em] text-muted">
+          <span className="tabular text-ink">
+            {String(current + 1).padStart(2, '0')} <span className="text-muted">/ {String(n).padStart(2, '0')}</span>
+          </span>
+          <span aria-hidden="true" className="relative block h-px max-w-xs flex-1 bg-line">
+            <motion.span className="absolute inset-0 origin-left bg-ember" style={{ scaleX: scrollYProgress }} />
+          </span>
+          <span aria-hidden="true">Faites défiler</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export default function Projects() {
   const { work } = content
   const [open, setOpen] = useState(null)
   const close = useRef(() => setOpen(null)).current
   const projects = work.projects
+  const reduce = useReducedMotion()
+  const pinned = useMedia('(min-width: 1024px) and (min-height: 600px)') && !reduce
 
   return (
     <Section id="work" kicker="Projets" lead={work.lead}>
-      <div className="space-y-24 sm:space-y-36">
-        {projects.map((p, i) => (
-          <Row key={p.name} p={p} i={i} onOpen={setOpen} open={open === i} />
-        ))}
-      </div>
+      {pinned ? (
+        <PinnedRow projects={projects} open={open} onOpen={setOpen} />
+      ) : (
+        <SwipeRow projects={projects} open={open} onOpen={setOpen} />
+      )}
       <AnimatePresence>{open !== null && <Detail key="detail" p={projects[open]} onClose={close} />}</AnimatePresence>
     </Section>
   )

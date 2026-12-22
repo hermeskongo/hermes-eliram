@@ -95,31 +95,36 @@ export const content = {
     ],
   },
 
-  // Rendered inside a dark code-editor window (the signature panel).
+  // Quatre domaines. Les projets affiches en face de chaque domaine se deduisent
+  // des `tags` des projets (work.projects) : pas besoin de les ecrire ici.
   expertise: {
-    lead: 'Ce que je maîtrise, présenté comme je le vis : dans le *code*.',
-    filename: 'expertise.ts',
+    lead: 'Ce que je maîtrise, et les projets qui le *prouvent*.',
     groups: [
-      { key: 'frontend', label: 'Front-end', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion'] },
+      // `exclude` : projets a ne pas montrer comme preuve de ce domaine. Seedly utilise
+      // TypeScript mais c'est un outil en ligne de commande, pas du front-end.
+      { key: 'frontend', label: 'Front-end', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion'], exclude: ['Seedly'] },
       { key: 'mobile', label: 'Mobile', items: ['Flutter', 'React Native'] },
       { key: 'backend', label: 'Back-end', items: ['Node.js', 'Express', 'PostgreSQL', 'REST API'] },
       { key: 'tools', label: 'Outils', items: ['Git', 'Docker', 'Figma', 'Vite'] },
     ],
-    // The logo strip under the panel.
-    logos: [
-      { name: 'React', slug: 'react' },
-      { name: 'Next.js', slug: 'nextdotjs' },
-      { name: 'TypeScript', slug: 'typescript' },
-      { name: 'Tailwind CSS', slug: 'tailwindcss' },
-      { name: 'Flutter', slug: 'flutter' },
-      { name: 'Node.js', slug: 'nodedotjs' },
-      { name: 'Express', slug: 'express' },
-      { name: 'PostgreSQL', slug: 'postgresql' },
-      { name: 'Docker', slug: 'docker' },
-      { name: 'Figma', slug: 'figma' },
-      { name: 'Claude Code', slug: 'claudecode', raster: true },
-      { name: 'Codex', slug: 'codex', raster: true },
-    ],
+    // Logo devant chaque outil des lignes (fichiers de public/logos/<slug>.svg et
+    // <slug>-color.svg). Un outil absent de cette table s'affiche sans logo.
+    icons: {
+      'React': 'react',
+      'Next.js': 'nextdotjs',
+      'TypeScript': 'typescript',
+      'Tailwind CSS': 'tailwindcss',
+      'Framer Motion': 'framer',
+      'Flutter': 'flutter',
+      'React Native': 'react', // meme symbole que React
+      'Node.js': 'nodedotjs',
+      'Express': 'express',
+      'PostgreSQL': 'postgresql',
+      'Git': 'git',
+      'Docker': 'docker',
+      'Figma': 'figma',
+      'Vite': 'vite',
+    },
   },
 
   work: {
@@ -132,7 +137,7 @@ export const content = {
         badge: 'En production',
         blurb:
           "Plateforme de livraison multi-acteurs, conçue et développée de bout en bout : trois applications mobiles publiées sur l'App Store et Google Play — client, livreur, partenaire — deux back-offices web et une API centrale qui orchestre commandes, courses et paiements. Suivi des livraisons en temps réel, notifications push, files de tâches et commissions calculées à la course.",
-        tags: ['Flutter', 'Node.js', 'PostgreSQL', 'Socket.IO', 'Redis', 'Docker'],
+        tags: ['Flutter', 'Node.js', 'PostgreSQL', 'Socket.IO', 'Redis', 'Docker', 'Git'],
         // « Ma participation » : role + duree s'affichent sur la ligne du
         // projet ; la fiche ouverte ajoute le statut et le texte.
         participation: {
@@ -175,7 +180,7 @@ export const content = {
         badge: 'En ligne',
         blurb:
           "Boutique en ligne de prêt-à-porter féminin à Abidjan, avec son espace de gestion : catalogue de 27 pièces par famille, panier, commande finalisée sur WhatsApp, suivi de commande par lien et avis déposés après livraison. Côté gérante : tableau de bord, articles et photos, commandes avec export Excel, promotions et newsletter. Site, API Express et PostgreSQL, administration en React, hébergés sur Cloudflare et Railway.",
-        tags: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Drizzle', 'Cloudflare'],
+        tags: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Drizzle', 'Cloudflare', 'Git'],
         participation: {
           role: 'Développé seul',
           text: 'Site, serveur, base de données, administration et mise en ligne : tout est de moi.',
@@ -191,7 +196,7 @@ export const content = {
         badge: 'En production',
         blurb:
           "Boutique e-commerce complète de matériel apicole pour l'Afrique de l'Ouest : catalogue filtré par catégorie, panier, checkout et suivi de commande. Le tout doublé d'un back-office admin complet — gestion des produits, commandes en temps réel et analytics (chiffre d'affaires, panier moyen, top produits). Next.js, PostgreSQL/Prisma et authentification NextAuth.",
-        tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'NextAuth'],
+        tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'NextAuth', 'Git'],
         participation: { role: 'Développé seul', text: 'Boutique, back-office, base de données et authentification : tout est de moi.' },
         links: [{ label: 'Voir le site', url: 'https://apicore-eta.vercel.app/' }],
         url: 'https://apicore-eta.vercel.app/',
@@ -203,7 +208,7 @@ export const content = {
         category: 'Mobile',
         blurb:
           "Suivi d'habitudes 100 % hors-ligne : séries, heatmap sur six mois et statistiques par habitude.",
-        tags: ['Flutter', 'Dart', 'Riverpod', 'SQLite'],
+        tags: ['Flutter', 'Dart', 'Riverpod', 'SQLite', 'Git'],
         participation: { role: 'Développé seul', text: 'Conception, développement et stockage hors-ligne : tout est de moi.' },
         url: 'https://github.com/hermeskongo/flutter-habit-tracker',
         image: '/projects/flutter-habit-tracker.webp',
@@ -214,7 +219,7 @@ export const content = {
         category: 'Web · Fullstack',
         blurb:
           "Plateforme d'échange linguistique : matching par langues, messagerie temps réel et appels vidéo.",
-        tags: ['React', 'Express', 'PostgreSQL', 'Stream SDK'],
+        tags: ['React', 'Express', 'PostgreSQL', 'Stream SDK', 'Git'],
         participation: { role: 'Développé seul', text: 'Front, API, base de données, messagerie et appels vidéo : tout est de moi.' },
         url: 'https://github.com/hermeskongo/fluently',
         image: '/projects/fluently-cover.webp',
@@ -226,7 +231,7 @@ export const content = {
         badge: 'Open source · npm',
         blurb:
           'Projet open source, publié sur npm : génère des jeux de données PostgreSQL cohérents en lisant le schéma — clés étrangères, contraintes et données réalistes, sans fichiers de seed à maintenir.',
-        tags: ['TypeScript', 'PostgreSQL', 'Node.js', 'CLI'],
+        tags: ['TypeScript', 'PostgreSQL', 'Node.js', 'CLI', 'Git'],
         participation: { role: 'Développé seul', text: 'Conception, développement, documentation et publication sur npm : tout est de moi.' },
         install: 'npm i @elirames/seedly',
         links: [
@@ -245,7 +250,7 @@ export const content = {
         badgeColor: '#ffa657',
         blurb:
           "Station météo connectée, primée au concours Smart-Elec 2026 : température, humidité, pression et luminosité en temps réel, avec pilotage automatique et manuel d'un ventilateur. Arduino et capteurs, backend Python, dashboard web live.",
-        tags: ['Arduino', 'Python', 'Flask-SocketIO', 'IoT'],
+        tags: ['Arduino', 'Python', 'Flask-SocketIO', 'IoT', 'Git'],
         participation: { role: 'Développé seul', text: 'Capteurs Arduino, backend Python et dashboard web : tout est de moi.' },
         url: 'https://github.com/hermeskongo/IoT_weather_project',
         image: '/projects/iot-cover.webp',
@@ -326,18 +331,19 @@ export const content = {
 
   /*
     Avis clients verifies. La section grandit toute seule : ajouter un objet
-    dans `items` suffit. `pull` est la phrase mise en titre — on la choisit a
-    la main, ce n'est pas forcement dans le premier avis.
+    dans `items` suffit. `pull` est la phrase mise en titre de la carte : une
+    phrase de l'avis lui-meme, choisie a la main (jamais reecrite).
     Un temoignage se cite dans sa langue d'origine : `lang` sert au navigateur
     (cesure, synthese vocale), on ne traduit pas.
   */
   testimonials: {
     kicker: 'Témoignages',
-    pull: 'Five stars are simply not enough.',
+    lead: 'Ce que disent mes *clients*.',
     items: [
       {
         quote:
           'Hermes is truly one of the top all-around professionals in the industry. His extensive full-stack experience shows in every interaction, and his commitment to honesty sets him apart. He consistently goes above and beyond to ensure his clients are fully satisfied in every circumstance. Five stars are simply not enough to describe how professional, reliable, and genuinely honest he is. Thank you, Hermes, for everything you do, your dedication speaks for itself.',
+        pull: 'Five stars are simply not enough.',
         lang: 'en',
         author: 'Gatien Georges (QuakBox)',
         meta: 'Client · Upwork · Août 2026',
@@ -347,6 +353,7 @@ export const content = {
       {
         quote:
           "Hermes est très à l'écoute de mes demandes : chaque fonctionnalité a été implémentée avec un bon suivi. La plateforme est bien meilleure que ce que j'imaginais au départ. Il a dépassé mes attentes en fonctionnalités, en délais et en finition, même visuellement. Vraiment, c'est du propre.",
+        pull: 'Il a dépassé mes attentes.',
         lang: 'fr',
         author: 'Alice Traoré (Apicore)',
         meta: 'Cliente',
