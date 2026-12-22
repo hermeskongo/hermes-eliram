@@ -139,21 +139,6 @@ export default function Orbit({ go = true, portrait }) {
         >
           <img src={portrait.src} alt={portrait.alt} className="h-full w-full object-cover object-[50%_84%]" draggable={false} />
         </motion.div>
-
-        {/* pastille « disponible » : juste sous le dessin, hors de l'anneau de texte */}
-        <motion.span
-          className="absolute left-1/2 top-[101%] flex items-center gap-2 whitespace-nowrap rounded-full bg-cocoa px-4 py-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-sand shadow-lg"
-          initial={{ opacity: 0, y: 12 }}
-          animate={go ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-          transition={{ duration: 0.7, delay: 1.3, ease }}
-          style={{ x: '-50%', translateZ: 60 }}
-        >
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-70" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-good" />
-          </span>
-          Disponible
-        </motion.span>
       </motion.div>
     </div>
   )
