@@ -9,10 +9,15 @@ const ease = [0.16, 1, 0.3, 1]
   l'exterieur. Tout le systeme s'incline vers la souris. A l'ouverture, les
   orbites se deploient depuis le centre, puis les logos s'allument un a un.
 */
+// Rayons et taille des logos en % de la largeur du dessin. Ils sont calcules pour que
+// rien ne se touche, quelle que soit la position des orbites : la photo (20 %, un peu
+// plus avec son relief et son anneau blanc) < orbite 1 < orbite 2 < orbite 3 < anneau
+// de texte (46,5 %). L'ecart entre deux orbites (7,75) depasse la taille d'un logo (7).
+const BUBBLE = 7
 const RINGS = [
-  { r: 28, dur: 34, slugs: ['react', 'nextdotjs', 'typescript'] },
-  { r: 37, dur: 48, slugs: ['flutter', 'nodedotjs', 'postgresql', 'docker'], reverse: true },
-  { r: 45, dur: 64, slugs: ['tailwindcss', 'figma', 'git', 'vite', 'express'] },
+  { r: 26.5, dur: 34, slugs: ['react', 'nextdotjs', 'typescript'] },
+  { r: 34.25, dur: 48, slugs: ['flutter', 'nodedotjs', 'postgresql', 'docker'], reverse: true },
+  { r: 42, dur: 64, slugs: ['tailwindcss', 'figma', 'git', 'vite', 'express'] },
 ]
 
 // Logos dont la version « couleur » est blanche (faite pour un fond sombre) : on prend la version encre.
@@ -26,16 +31,19 @@ function Logo({ slug, angle, r, dur, reverse, delay, go }) {
       className="absolute left-1/2 top-1/2 h-0 w-0"
       style={{ transform: `rotate(${angle}deg) translateX(${r}cqw) rotate(${-angle}deg)` }}
     >
-      <div className={`orbit-counter ${reverse ? 'orbit-counter-rev' : ''}`} style={{ animationDuration: `${dur}s` }}>
+      {/* boite de taille nulle : le contre-tournement pivote pile sur le centre du logo
+          (sinon le logo decrit un petit cercle et sort de son orbite) */}
+      <div className={`orbit-counter h-0 w-0 ${reverse ? 'orbit-counter-rev' : ''}`} style={{ animationDuration: `${dur}s` }}>
         {/* le centrage vit sur son propre element : l'animation d'echelle ecrase la transformation */}
-        <div className="-translate-x-1/2 -translate-y-1/2">
+        <div className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2">
           <motion.span
-            className="grid h-11 w-11 place-items-center rounded-full bg-paper shadow-[0_10px_25px_-12px_rgba(36,21,13,0.55)] ring-1 ring-ink/10 sm:h-14 sm:w-14"
+            className="grid place-items-center rounded-full bg-paper shadow-[0_10px_25px_-12px_rgba(36,21,13,0.55)] ring-1 ring-ink/10"
+            style={{ width: `${BUBBLE}cqw`, height: `${BUBBLE}cqw` }}
             initial={{ scale: 0, opacity: 0 }}
             animate={go ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
             transition={{ duration: 0.6, delay, ease }}
           >
-            <img src={`/logos/${MONO.has(slug) ? slug : `${slug}-color`}.svg`} alt="" className="h-5 w-5 sm:h-6 sm:w-6" draggable={false} />
+            <img src={`/logos/${MONO.has(slug) ? slug : `${slug}-color`}.svg`} alt="" style={{ width: `${BUBBLE * 0.58}cqw`, height: `${BUBBLE * 0.58}cqw` }} draggable={false} />
           </motion.span>
         </div>
       </div>
@@ -132,13 +140,13 @@ export default function Orbit({ go = true, portrait }) {
           <img src={portrait.src} alt={portrait.alt} className="h-full w-full object-cover object-[50%_84%]" draggable={false} />
         </motion.div>
 
-        {/* pastille « disponible » */}
+        {/* pastille « disponible » : juste sous le dessin, hors de l'anneau de texte */}
         <motion.span
-          className="absolute bottom-[14%] right-[6%] flex items-center gap-2 rounded-full bg-cocoa px-4 py-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-sand shadow-lg"
+          className="absolute left-1/2 top-[101%] flex items-center gap-2 whitespace-nowrap rounded-full bg-cocoa px-4 py-2 font-mono text-[0.68rem] uppercase tracking-[0.16em] text-sand shadow-lg"
           initial={{ opacity: 0, y: 12 }}
           animate={go ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
           transition={{ duration: 0.7, delay: 1.3, ease }}
-          style={{ translateZ: 60 }}
+          style={{ x: '-50%', translateZ: 60 }}
         >
           <span className="relative flex h-2 w-2">
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-good opacity-70" />
