@@ -212,7 +212,7 @@ export default function Header() {
           <a
             href="#top"
             onClick={() => setOpen(false)}
-            className="-my-2 inline-flex min-h-[44px] items-center py-2 font-mono text-lg font-bold tracking-tight text-ink"
+            className="-my-2 inline-flex min-h-[44px] items-center py-2 font-mono text-lg font-bold tracking-tight text-ink [[data-intro=running]_&]:opacity-0"
             aria-label="Haut de page"
           >
             HK<span aria-hidden="true" className="text-ember">_</span>
