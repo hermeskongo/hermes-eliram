@@ -10,16 +10,21 @@ const ACCENTS = {
   tools: '#ff7b72',
 }
 
+/*
+  Une pastille de la bande de logos, pensee pour le fond brun : contour clair et
+  logo sable au repos ; au survol le contour s'eclaircit et le logo prend ses
+  couleurs (les versions couleur sont dessinees pour un fond sombre).
+*/
 function Logo({ item }) {
   return (
-    <span className="group inline-flex items-center gap-2.5 rounded-full bg-paper px-4 py-2.5 ring-1 ring-line transition-colors duration-300 hover:bg-white">
+    <span className="group inline-flex items-center gap-2.5 rounded-full px-4 py-2.5 ring-1 ring-sand/25 transition-colors duration-300 hover:bg-sand/[0.06] hover:ring-sand/60">
       <span className="relative h-5 w-5">
         {item.raster ? (
-          // Raster brand logos (webp): desaturated at rest, full colour on hover.
+          // Logos raster (webp) : deja sur fond propre, on garde leurs couleurs.
           <img
             src={`/logos/${item.slug}.webp`}
             alt=""
-            className="absolute inset-0 h-full w-full object-contain opacity-70 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0"
+            className="absolute inset-0 h-full w-full rounded-[4px] object-contain opacity-80 transition-opacity duration-300 group-hover:opacity-100"
             loading="lazy"
           />
         ) : (
@@ -27,7 +32,7 @@ function Logo({ item }) {
             <img
               src={`/logos/${item.slug}.svg`}
               alt=""
-              className="absolute inset-0 h-full w-full object-contain opacity-70 transition-opacity duration-300 group-hover:opacity-0"
+              className="absolute inset-0 h-full w-full object-contain opacity-70 brightness-0 invert transition-opacity duration-300 group-hover:opacity-0"
               loading="lazy"
             />
             <img
@@ -40,7 +45,7 @@ function Logo({ item }) {
           </>
         )}
       </span>
-      <span className="font-mono text-xs text-muted transition-colors duration-300 group-hover:text-ink">
+      <span className="font-mono text-xs text-sand/70 transition-colors duration-300 group-hover:text-sand">
         {item.name}
       </span>
     </span>
@@ -139,7 +144,7 @@ export default function Expertise() {
 
       {/* Deux bandes de logos qui defilent en sens inverse ; elles s'arretent
           au survol (pour lire) et restent immobiles sous « animations reduites ». */}
-      <div className="marquee-mask mt-16 space-y-3 pt-4">
+      <div className="marquee-mask mt-12 space-y-3">
         {[false, true].map((reverse) => (
           <div key={String(reverse)} className="marquee group/m overflow-hidden">
             <div className={`marquee-track flex w-max gap-2.5 ${reverse ? 'marquee-reverse' : ''}`}>

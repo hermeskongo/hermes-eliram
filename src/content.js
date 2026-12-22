@@ -118,6 +118,7 @@ export const content = {
       { name: 'Express', slug: 'express' },
       { name: 'PostgreSQL', slug: 'postgresql' },
       { name: 'Docker', slug: 'docker' },
+      { name: 'Git', slug: 'git' },
       { name: 'Figma', slug: 'figma' },
       { name: 'Claude Code', slug: 'claudecode', raster: true },
       { name: 'Codex', slug: 'codex', raster: true },
