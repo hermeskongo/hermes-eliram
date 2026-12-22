@@ -107,22 +107,24 @@ export const content = {
       { key: 'backend', label: 'Back-end', items: ['Node.js', 'Express', 'PostgreSQL', 'REST API'] },
       { key: 'tools', label: 'Outils', items: ['Git', 'Docker', 'Figma', 'Vite'] },
     ],
-    // The logo strip under the panel.
-    logos: [
-      { name: 'React', slug: 'react' },
-      { name: 'Next.js', slug: 'nextdotjs' },
-      { name: 'TypeScript', slug: 'typescript' },
-      { name: 'Tailwind CSS', slug: 'tailwindcss' },
-      { name: 'Flutter', slug: 'flutter' },
-      { name: 'Node.js', slug: 'nodedotjs' },
-      { name: 'Express', slug: 'express' },
-      { name: 'PostgreSQL', slug: 'postgresql' },
-      { name: 'Docker', slug: 'docker' },
-      { name: 'Git', slug: 'git' },
-      { name: 'Figma', slug: 'figma' },
-      { name: 'Claude Code', slug: 'claudecode', raster: true },
-      { name: 'Codex', slug: 'codex', raster: true },
-    ],
+    // Logo devant chaque outil des lignes (fichiers de public/logos/<slug>.svg et
+    // <slug>-color.svg). Un outil absent de cette table s'affiche sans logo.
+    icons: {
+      'React': 'react',
+      'Next.js': 'nextdotjs',
+      'TypeScript': 'typescript',
+      'Tailwind CSS': 'tailwindcss',
+      'Framer Motion': 'framer',
+      'Flutter': 'flutter',
+      'React Native': 'react', // meme symbole que React
+      'Node.js': 'nodedotjs',
+      'Express': 'express',
+      'PostgreSQL': 'postgresql',
+      'Git': 'git',
+      'Docker': 'docker',
+      'Figma': 'figma',
+      'Vite': 'vite',
+    },
   },
 
   work: {

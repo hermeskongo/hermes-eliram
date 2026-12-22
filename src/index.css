@@ -77,7 +77,6 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track,
   .orbit-spin,
   .orbit-counter {
     animation: none;
@@ -146,26 +145,6 @@ html.has-cursor select {
 }
 .no-scrollbar::-webkit-scrollbar {
   display: none;
-}
-
-/* Bandes de logos qui defilent. */
-@keyframes marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
-}
-.marquee-track {
-  animation: marquee 38s linear infinite;
-}
-.marquee-reverse {
-  animation-direction: reverse;
-  animation-duration: 46s;
-}
-.marquee:hover .marquee-track {
-  animation-play-state: paused;
-}
-.marquee-mask {
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
 }
 
 *:focus-visible {
