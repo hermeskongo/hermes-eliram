@@ -134,7 +134,7 @@ export const content = {
         badge: 'En production',
         blurb:
           "Plateforme de livraison multi-acteurs, conçue et développée de bout en bout : trois applications mobiles publiées sur l'App Store et Google Play — client, livreur, partenaire — deux back-offices web et une API centrale qui orchestre commandes, courses et paiements. Suivi des livraisons en temps réel, notifications push, files de tâches et commissions calculées à la course.",
-        tags: ['Flutter', 'Node.js', 'PostgreSQL', 'Socket.IO', 'Redis', 'Docker'],
+        tags: ['Flutter', 'Node.js', 'PostgreSQL', 'Socket.IO', 'Redis', 'Docker', 'Git'],
         // « Ma participation » : role + duree s'affichent sur la ligne du
         // projet ; la fiche ouverte ajoute le statut et le texte.
         participation: {
@@ -177,7 +177,7 @@ export const content = {
         badge: 'En ligne',
         blurb:
           "Boutique en ligne de prêt-à-porter féminin à Abidjan, avec son espace de gestion : catalogue de 27 pièces par famille, panier, commande finalisée sur WhatsApp, suivi de commande par lien et avis déposés après livraison. Côté gérante : tableau de bord, articles et photos, commandes avec export Excel, promotions et newsletter. Site, API Express et PostgreSQL, administration en React, hébergés sur Cloudflare et Railway.",
-        tags: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Drizzle', 'Cloudflare'],
+        tags: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Drizzle', 'Cloudflare', 'Git'],
         participation: {
           role: 'Développé seul',
           text: 'Site, serveur, base de données, administration et mise en ligne : tout est de moi.',
@@ -193,7 +193,7 @@ export const content = {
         badge: 'En production',
         blurb:
           "Boutique e-commerce complète de matériel apicole pour l'Afrique de l'Ouest : catalogue filtré par catégorie, panier, checkout et suivi de commande. Le tout doublé d'un back-office admin complet — gestion des produits, commandes en temps réel et analytics (chiffre d'affaires, panier moyen, top produits). Next.js, PostgreSQL/Prisma et authentification NextAuth.",
-        tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'NextAuth'],
+        tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'NextAuth', 'Git'],
         participation: { role: 'Développé seul', text: 'Boutique, back-office, base de données et authentification : tout est de moi.' },
         links: [{ label: 'Voir le site', url: 'https://apicore-eta.vercel.app/' }],
         url: 'https://apicore-eta.vercel.app/',
@@ -205,7 +205,7 @@ export const content = {
         category: 'Mobile',
         blurb:
           "Suivi d'habitudes 100 % hors-ligne : séries, heatmap sur six mois et statistiques par habitude.",
-        tags: ['Flutter', 'Dart', 'Riverpod', 'SQLite'],
+        tags: ['Flutter', 'Dart', 'Riverpod', 'SQLite', 'Git'],
         participation: { role: 'Développé seul', text: 'Conception, développement et stockage hors-ligne : tout est de moi.' },
         url: 'https://github.com/hermeskongo/flutter-habit-tracker',
         image: '/projects/flutter-habit-tracker.webp',
@@ -216,7 +216,7 @@ export const content = {
         category: 'Web · Fullstack',
         blurb:
           "Plateforme d'échange linguistique : matching par langues, messagerie temps réel et appels vidéo.",
-        tags: ['React', 'Express', 'PostgreSQL', 'Stream SDK'],
+        tags: ['React', 'Express', 'PostgreSQL', 'Stream SDK', 'Git'],
         participation: { role: 'Développé seul', text: 'Front, API, base de données, messagerie et appels vidéo : tout est de moi.' },
         url: 'https://github.com/hermeskongo/fluently',
         image: '/projects/fluently-cover.webp',
@@ -228,7 +228,7 @@ export const content = {
         badge: 'Open source · npm',
         blurb:
           'Projet open source, publié sur npm : génère des jeux de données PostgreSQL cohérents en lisant le schéma — clés étrangères, contraintes et données réalistes, sans fichiers de seed à maintenir.',
-        tags: ['TypeScript', 'PostgreSQL', 'Node.js', 'CLI'],
+        tags: ['TypeScript', 'PostgreSQL', 'Node.js', 'CLI', 'Git'],
         participation: { role: 'Développé seul', text: 'Conception, développement, documentation et publication sur npm : tout est de moi.' },
         install: 'npm i @elirames/seedly',
         links: [
@@ -247,7 +247,7 @@ export const content = {
         badgeColor: '#ffa657',
         blurb:
           "Station météo connectée, primée au concours Smart-Elec 2026 : température, humidité, pression et luminosité en temps réel, avec pilotage automatique et manuel d'un ventilateur. Arduino et capteurs, backend Python, dashboard web live.",
-        tags: ['Arduino', 'Python', 'Flask-SocketIO', 'IoT'],
+        tags: ['Arduino', 'Python', 'Flask-SocketIO', 'IoT', 'Git'],
         participation: { role: 'Développé seul', text: 'Capteurs Arduino, backend Python et dashboard web : tout est de moi.' },
         url: 'https://github.com/hermeskongo/IoT_weather_project',
         image: '/projects/iot-cover.webp',
