@@ -95,12 +95,14 @@ export const content = {
     ],
   },
 
-  // Rendered inside a dark code-editor window (the signature panel).
+  // Quatre domaines. Les projets affiches en face de chaque domaine se deduisent
+  // des `tags` des projets (work.projects) : pas besoin de les ecrire ici.
   expertise: {
-    lead: 'Ce que je maîtrise, présenté comme je le vis : dans le *code*.',
-    filename: 'expertise.ts',
+    lead: 'Ce que je maîtrise, et les projets qui le *prouvent*.',
     groups: [
-      { key: 'frontend', label: 'Front-end', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion'] },
+      // `exclude` : projets a ne pas montrer comme preuve de ce domaine. Seedly utilise
+      // TypeScript mais c'est un outil en ligne de commande, pas du front-end.
+      { key: 'frontend', label: 'Front-end', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion'], exclude: ['Seedly'] },
       { key: 'mobile', label: 'Mobile', items: ['Flutter', 'React Native'] },
       { key: 'backend', label: 'Back-end', items: ['Node.js', 'Express', 'PostgreSQL', 'REST API'] },
       { key: 'tools', label: 'Outils', items: ['Git', 'Docker', 'Figma', 'Vite'] },

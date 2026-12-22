@@ -1,8 +1,7 @@
-import { Fragment } from 'react'
+import { useState } from 'react'
 import { content } from '../content'
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
-import CodeWindow from '../components/CodeWindow'
 
 const ACCENTS = {
   frontend: '#79c0ff',
@@ -48,66 +47,99 @@ function Logo({ item }) {
   )
 }
 
-export default function Expertise() {
-  const { expertise } = content
-  const g = expertise.groups
-  const kw = Math.max(...g.map((x) => x.key.length))
+/*
+  Les competences, avec leurs preuves. Quatre grandes lignes editoriales :
+  le domaine, les outils en grand titre, et a droite les projets ou ils ont
+  vraiment servi. Les projets ne sont pas ecrits a la main : ils se deduisent
+  des `tags` de chaque projet dans content.js, donc rien n'est affirme sans
+  projet derriere. Un outil sans projet (Git, Figma…) reste liste, sans preuve.
+  Survol (ou focus) d'un outil : seuls les projets qui l'utilisent restent
+  allumes. Survol d'une ligne : les autres s'estompent.
+*/
+const norm = (t) => t.trim().toLowerCase()
 
-  const lines = [
-    <span className="text-code-comment">// stack &amp; expertise — de l'idée à la prod</span>,
-    <>
-      <span className="text-code-kw">export const</span> <span className="text-code-fn">hermes</span> = {'{'}
-    </>,
-    ...g.map((grp) => (
-      <>
-        {'  '}
-        <span className="text-code-fn">{grp.key.padEnd(kw)}</span>: [
-        {grp.items.map((it, idx) => (
-          <Fragment key={it}>
-            <span className="text-code-str">'{it}'</span>
-            {idx < grp.items.length - 1 ? ', ' : ''}
-          </Fragment>
-        ))}
-        ],
-      </>
-    )),
-    <>
-      {'}'} <span className="text-code-kw">satisfies</span> <span className="text-code-fn">Expertise</span>
-    </>,
-    ' ',
-    <span className="text-code-comment">// web &amp; mobile · de bout en bout</span>,
-  ]
+function Row({ grp, i, projects }) {
+  const [tool, setTool] = useState(null)
+  const accent = ACCENTS[grp.key]
+  const used = (name) =>
+    projects.filter((p) => !grp.exclude?.includes(p.name) && p.tags?.some((t) => norm(t) === norm(name))).map((p) => p.name)
+  const proofs = projects.filter((p) => !grp.exclude?.includes(p.name) && grp.items.some((it) => p.tags?.some((t) => norm(t) === norm(it))))
+  const lit = tool ? used(tool) : null
+
+  return (
+    <li className="grid grid-cols-1 gap-x-10 gap-y-5 border-t border-sand/15 py-8 sm:py-10 lg:grid-cols-[13rem_minmax(0,1fr)_minmax(0,18rem)] lg:items-start">
+      <div>
+        <div className="flex items-center gap-4 lg:block">
+          <span className="font-mono text-xs tabular text-clay">{String(i + 1).padStart(2, '0')}</span>
+          <h3 className="font-display text-xl font-semibold text-sand lg:mt-3">{grp.label}</h3>
+        </div>
+        <span aria-hidden="true" className="mt-2 block h-[3px] w-10 rounded-full" style={{ background: accent }} />
+      </div>
+
+      <ul className="flex flex-wrap items-baseline gap-x-5 gap-y-1 font-display text-[clamp(1.9rem,3.6vw,3.1rem)] font-semibold leading-[1.15] tracking-[-0.03em]">
+        {grp.items.map((it) => {
+          const has = used(it).length > 0
+          const on = tool === it
+          return (
+            <li
+              key={it}
+              tabIndex={has ? 0 : undefined}
+              onMouseEnter={() => has && setTool(it)}
+              onMouseLeave={() => setTool(null)}
+              onFocus={() => has && setTool(it)}
+              onBlur={() => setTool(null)}
+              className={`rounded-md outline-offset-4 transition-colors duration-300 ${
+                on ? 'text-clay' : 'text-sand'
+              }`}
+            >
+              {it}
+            </li>
+          )
+        })}
+      </ul>
+
+      <div>
+        {proofs.length > 0 && (
+          <>
+            <p className="font-mono text-xs uppercase tracking-[0.18em] text-sand/60">Utilisé dans</p>
+          <ul className="mt-3 flex flex-wrap gap-2">
+            {proofs.map((p) => {
+              const dim = lit && !lit.includes(p.name)
+              return (
+                <li
+                  key={p.name}
+                  className={`rounded-full px-3.5 py-1.5 font-mono text-xs ring-1 transition-all duration-300 ${
+                    lit && !dim ? 'bg-clay text-cocoa ring-clay' : 'text-sand ring-sand/30'
+                  } ${dim ? 'opacity-30' : ''}`}
+                >
+                  {p.name}
+                </li>
+              )
+            })}
+          </ul>
+          </>
+        )}
+      </div>
+    </li>
+  )
+}
+
+export default function Expertise() {
+  const { expertise, work } = content
 
   return (
     <Section id="expertise" kicker="Expertise" lead={expertise.lead} tone="cocoa" className="[--accent:#F08A4B]">
-      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1.4fr_0.6fr]">
-        <Reveal soft>
-          <CodeWindow filename={expertise.filename} badge="TypeScript" lines={lines} />
-        </Reveal>
-
-        <Reveal soft delay={0.1}>
-          <div className="flex flex-col gap-7">
-            {g.map((grp) => (
-              <div key={grp.key}>
-                <div className="inline-block">
-                  <span className="font-display text-xl font-semibold text-sand">{grp.label}</span>
-                  <span
-                    className="mt-1 block h-[3px] w-full rounded-full"
-                    style={{ background: ACCENTS[grp.key] }}
-                  />
-                </div>
-                <p className="mt-2 font-mono text-xs leading-relaxed text-sand/60">
-                  {grp.items.join(' · ')}
-                </p>
-              </div>
-            ))}
-          </div>
-        </Reveal>
-      </div>
+      <Reveal soft>
+        <ul className="dimlist border-b border-sand/15">
+          {expertise.groups.map((grp, i) => (
+            <Row key={grp.key} grp={grp} i={i} projects={work.projects} />
+          ))}
+        </ul>
+      </Reveal>
 
       {/* Deux bandes de logos qui defilent en sens inverse ; elles s'arretent
           au survol (pour lire) et restent immobiles sous « animations reduites ». */}
-      <div className="marquee-mask mt-16 space-y-3 border-t border-sand/15 pt-10">
+      <div className="marquee-mask mt-16 space-y-3 pt-4">
         {[false, true].map((reverse) => (
           <div key={String(reverse)} className="marquee group/m overflow-hidden">
             <div className={`marquee-track flex w-max gap-2.5 ${reverse ? 'marquee-reverse' : ''}`}>
