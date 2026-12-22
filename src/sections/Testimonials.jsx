@@ -4,13 +4,14 @@ import Section from '../components/Section'
 import Reveal from '../components/Reveal'
 
 /*
-  Les avis clients, traites comme des citations d'article : la phrase forte
-  prend la place du titre de section, les avis se lisent dessous, cote a cote.
-  Chaque avis est une carte ; la rangee defile a l'horizontale (defilement
-  natif avec accroche, fleches rondes quand il y a plus d'avis que de place).
-  Avec deux avis, tout tient a l'ecran sur ordinateur ; les suivants
-  s'ajoutent a droite sans rien changer. Fond vert olive : il fait respirer la
-  page entre le papier et le sable, et laisse l'orange des etoiles chanter.
+  Les avis clients, traites comme des citations d'article : chaque carte porte
+  en titre une phrase forte de l'avis (`pull`), puis l'avis lui-meme, replie,
+  et l'auteur. Les cartes se lisent cote a cote ; la rangee defile a
+  l'horizontale (defilement natif avec accroche, fleches rondes quand il y a
+  plus d'avis que de place). Avec deux avis, tout tient a l'ecran sur
+  ordinateur ; les suivants s'ajoutent a droite sans rien changer. Fond vert
+  olive : il fait respirer la page entre le papier et le sable, et laisse
+  l'orange des etoiles chanter.
 */
 
 function Stars({ n }) {
@@ -116,16 +117,24 @@ function Quote({ t }) {
 function Card({ t }) {
   return (
     <article className="flex h-full flex-col rounded-[1.6rem] bg-olive2 p-6 ring-1 ring-sand/15 sm:p-8">
-      {t.rating && (
-        <div className="flex items-center gap-3">
-          <Stars n={t.rating} />
-          <span className="font-mono text-sm tabular text-sand/60">{t.rating.toFixed(1)} / 5</span>
-        </div>
+      {t.pull && (
+        <h3
+          lang={t.lang}
+          className="text-balance font-display text-[clamp(1.5rem,2.4vw,2rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-sand sm:min-h-[2.2em]"
+        >
+          « {t.pull} »
+        </h3>
       )}
-      <div className={`flex-1 ${t.rating ? 'mt-6' : ''}`}>
+      <div className={`flex-1 ${t.pull ? 'mt-5' : ''}`}>
         <Quote t={t} />
       </div>
       <footer className="mt-8 border-t border-sand/15 pt-6">
+        {t.rating && (
+          <div className="mb-4 flex items-center gap-3">
+            <Stars n={t.rating} />
+            <span className="font-mono text-sm tabular text-sand/60">{t.rating.toFixed(1)} / 5</span>
+          </div>
+        )}
         <p className="font-display text-xl font-semibold tracking-tight text-sand">{t.author}</p>
         <p className="mt-1.5 font-mono text-xs uppercase tracking-[0.14em] text-sand/60">{t.meta}</p>
         {t.source && (
@@ -195,7 +204,7 @@ export default function Testimonials() {
   const scrollable = !(edge.start && edge.end)
 
   return (
-    <Section id="avis" kicker={t.kicker} lead={`« ${t.pull} »`} tone="olive">
+    <Section id="avis" kicker={t.kicker} lead={t.lead} tone="olive">
       <Reveal soft>
         <ul
           ref={trackRef}
