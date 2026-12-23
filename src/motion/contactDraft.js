@@ -1,24 +1,26 @@
 import { useEffect, useState } from 'react'
 
 /*
-  Le type de projet choisi ailleurs dans la page (une carte de services, le
-  bandeau « Intégrer votre équipe ») arrive ici, puis le formulaire du contact
-  le reprend. Le lien de la carte pointe vers #contact : le defilement se fait
-  tout seul, ce relais ne fait que transmettre le choix.
+  Le choix fait ailleurs dans la page arrive ici, puis le formulaire du contact
+  le reprend : une carte de services ou le bandeau « Intégrer votre équipe »
+  donnent un type de projet ; le bouton « Le même pour moi » d'un projet donne
+  en plus le projet de reference. Le lien pointe vers #contact : le defilement
+  se fait tout seul, ce relais ne fait que transmettre le choix.
 */
-let current = ''
+let current = null
+let n = 0
 const listeners = new Set()
 
-export function chooseProject(type) {
-  current = type
-  listeners.forEach((fn) => fn(type))
+export function chooseProject(type, ref = '') {
+  current = { type, ref, n: ++n } // `n` : deux clics de suite comptent tous les deux
+  listeners.forEach((fn) => fn(current))
 }
 
 export function useChosenProject() {
-  const [type, setType] = useState(current)
+  const [choice, setChoice] = useState(current)
   useEffect(() => {
-    listeners.add(setType)
-    return () => listeners.delete(setType)
+    listeners.add(setChoice)
+    return () => listeners.delete(setChoice)
   }, [])
-  return type
+  return choice
 }

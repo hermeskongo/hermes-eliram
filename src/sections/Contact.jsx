@@ -22,14 +22,49 @@ const field =
   'block w-full rounded-xl bg-sand/[0.07] px-4 text-base text-sand ring-1 ring-sand/20 transition-shadow duration-300 placeholder:text-sand/40 focus:outline-none focus:ring-2 focus:ring-clay'
 const label = 'mb-2 block font-mono text-[0.7rem] uppercase tracking-[0.16em] text-sand/70'
 
+// Une rangee de pastilles a choix unique (boutons radio caches derriere leur
+// etiquette) : un clic suffit, rien a taper.
+function Chips({ name, legend, options, value, onChange, optional }) {
+  return (
+    <fieldset className="sm:col-span-2">
+      <legend className={label}>
+        {legend} {optional && <span className="normal-case tracking-normal text-sand/45">(facultatif)</span>}
+      </legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <label key={o} className="relative cursor-pointer">
+            <input
+              type="radio"
+              name={name}
+              value={o}
+              checked={value === o}
+              onChange={() => onChange(o)}
+              onClick={() => optional && value === o && onChange('')}
+              className="peer sr-only"
+            />
+            <span className="inline-flex min-h-[40px] items-center rounded-full px-4 text-sm text-sand/85 ring-1 ring-sand/25 transition-colors duration-300 hover:ring-sand/50 peer-checked:bg-sand peer-checked:text-cocoa peer-checked:ring-sand peer-focus-visible:ring-2 peer-focus-visible:ring-clay">
+              {o}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  )
+}
+
 function ContactForm({ identity, contact }) {
   const chosen = useChosenProject()
-  const [type, setType] = useState(chosen || contact.types[0])
+  const [type, setType] = useState(chosen?.type || contact.types[0])
+  const [when, setWhen] = useState('')
+  const [message, setMessage] = useState('')
   const via = useRef('whatsapp')
 
-  // Une carte de services choisie plus haut change le type de projet.
+  // Un choix fait plus haut (carte de services, « Le même pour moi ») change le
+  // type de projet ; un projet de reference ouvre le message s'il est vide.
   useEffect(() => {
-    if (chosen) setType(chosen)
+    if (!chosen) return
+    setType(chosen.type)
+    if (chosen.ref) setMessage((m) => (m.trim() ? m : `Un projet comme ${chosen.ref}\u00a0: `))
   }, [chosen])
 
   const onSubmit = (e) => {
@@ -37,9 +72,9 @@ function ContactForm({ identity, contact }) {
     const f = new FormData(e.currentTarget)
     const name = String(f.get('name') || '').trim()
     const company = String(f.get('company') || '').trim()
-    const message = String(f.get('message') || '').trim()
     const who = company ? `${name} (${company})` : name
-    const text = `Bonjour Hermès,\n\nJe suis ${who}.\nProjet : ${type}\n\n${message}`
+    const lines = [`Projet\u00a0: ${type}`, when && `Délai\u00a0: ${when}`].filter(Boolean).join('\n')
+    const text = `Bonjour Hermès,\n\nJe suis ${who}.\n${lines}${message.trim() ? `\n\n${message.trim()}` : ''}`
     if (via.current === 'whatsapp') {
       window.open(`${identity.whatsapp.url}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
     } else {
@@ -53,7 +88,9 @@ function ContactForm({ identity, contact }) {
       aria-label="Décrire votre projet"
       className="rounded-[1.6rem] bg-cocoa p-6 text-sand shadow-[0_30px_60px_-30px_rgba(36,21,13,0.8)] sm:p-8"
     >
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        <Chips name="type" legend="Type de projet" options={contact.types} value={type} onChange={setType} />
+        <Chips name="when" legend="Pour quand ?" options={contact.when} value={when} onChange={setWhen} optional />
         <div>
           <label htmlFor="c-name" className={label}>Nom</label>
           <input id="c-name" name="name" required autoComplete="name" className={`${field} min-h-[48px]`} />
@@ -65,34 +102,16 @@ function ContactForm({ identity, contact }) {
           <input id="c-company" name="company" autoComplete="organization" className={`${field} min-h-[48px]`} />
         </div>
         <div className="sm:col-span-2">
-          <label htmlFor="c-type" className={label}>Type de projet</label>
-          <div className="relative">
-            <select
-              id="c-type"
-              name="type"
-              value={type}
-              onChange={(e) => setType(e.target.value)}
-              className={`${field} min-h-[48px] appearance-none pr-10`}
-            >
-              {contact.types.map((t) => (
-                <option key={t} value={t} className="bg-cocoa text-sand">
-                  {t}
-                </option>
-              ))}
-            </select>
-            <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sand/60">
-              ▾
-            </span>
-          </div>
-        </div>
-        <div className="sm:col-span-2">
-          <label htmlFor="c-message" className={label}>Votre besoin</label>
+          <label htmlFor="c-message" className={label}>
+            En quelques mots <span className="normal-case tracking-normal text-sand/45">(facultatif)</span>
+          </label>
           <textarea
             id="c-message"
             name="message"
-            required
-            rows={4}
-            placeholder="Ce que vous voulez construire, et pour quand."
+            rows={3}
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            placeholder="Ce que vous voulez construire."
             className={`${field} resize-y py-3 leading-relaxed`}
           />
         </div>
@@ -116,11 +135,12 @@ function ContactForm({ identity, contact }) {
         </button>
       </div>
       <p className="mt-4 text-pretty text-sm font-light leading-relaxed text-sand/60">
-        Le bouton ouvre WhatsApp ou votre messagerie avec le message déjà écrit : il ne reste qu'à l'envoyer.
+        Le bouton ouvre WhatsApp ou votre messagerie avec le message déjà écrit : il ne reste qu'à l'envoyer.
       </p>
     </form>
   )
 }
+
 export default function Contact() {
   const { contact, identity } = content
   const ref = useRef(null)

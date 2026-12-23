@@ -403,7 +403,7 @@ export const content = {
   },
 
   // Le formulaire n'envoie rien lui-meme : il ouvre WhatsApp ou l'e-mail avec
-  // le message deja ecrit. `types` : les choix du menu « Type de projet ».
+  // le message deja ecrit. `types` : les pastilles « Type de projet ».
   contact: {
     lead: 'Un projet en *tête* ?',
     body: 'Dites-moi en quelques lignes ce que vous voulez construire.',
@@ -412,11 +412,15 @@ export const content = {
       'Site vitrine',
       'Boutique en ligne',
       'Application mobile',
+      'Plateforme web',
       'SaaS et outils métier',
       'API et intégrations',
+      'Serveur et mise en production',
       'Reprise de projet',
       'Collaboration à distance',
       'Autre',
     ],
+    // « Pour quand ? » : facultatif, ajoute une ligne « Délai » au message.
+    when: ['Urgent', 'Sous 1 mois', '2 à 3 mois', 'Flexible'],
   },
 }
