@@ -1,16 +1,126 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { content } from '../content'
-import Magnetic from '../motion/Magnetic'
 import { parseAccent } from '../motion/RevealText'
+import { useChosenProject } from '../motion/contactDraft'
 
 const ease = [0.16, 1, 0.3, 1]
 
 /*
   Le bloc orange du contact. En entrant a l'ecran il s'elargit jusqu'aux bords
   (echelle 0,9 → 1, coins qui s'adoucissent), comme une page qui se pose. Le
-  titre monte mot par mot ; le grand bouton rond est aimante.
+  titre monte mot par mot.
+
+  A gauche : les moyens directs (WhatsApp, e-mail), le delai de reponse, le CV.
+  A droite : un court formulaire. Il n'envoie rien a un serveur : il ouvre
+  WhatsApp ou la messagerie avec le message deja ecrit, ce qui marche aussi sur
+  un telephone sans appli e-mail configuree. Une carte de services choisie plus
+  haut preremplit le type de projet.
 */
+
+const field =
+  'block w-full rounded-xl bg-sand/[0.07] px-4 text-base text-sand ring-1 ring-sand/20 transition-shadow duration-300 placeholder:text-sand/40 focus:outline-none focus:ring-2 focus:ring-clay'
+const label = 'mb-2 block font-mono text-[0.7rem] uppercase tracking-[0.16em] text-sand/70'
+
+function ContactForm({ identity, contact }) {
+  const chosen = useChosenProject()
+  const [type, setType] = useState(chosen || contact.types[0])
+  const via = useRef('whatsapp')
+
+  // Une carte de services choisie plus haut change le type de projet.
+  useEffect(() => {
+    if (chosen) setType(chosen)
+  }, [chosen])
+
+  const onSubmit = (e) => {
+    e.preventDefault()
+    const f = new FormData(e.currentTarget)
+    const name = String(f.get('name') || '').trim()
+    const company = String(f.get('company') || '').trim()
+    const message = String(f.get('message') || '').trim()
+    const who = company ? `${name} (${company})` : name
+    const text = `Bonjour Hermès,\n\nJe suis ${who}.\nProjet : ${type}\n\n${message}`
+    if (via.current === 'whatsapp') {
+      window.open(`${identity.whatsapp.url}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
+    } else {
+      window.location.href = `mailto:${identity.email}?subject=${encodeURIComponent(`Projet : ${type}`)}&body=${encodeURIComponent(text)}`
+    }
+  }
+
+  return (
+    <form
+      onSubmit={onSubmit}
+      aria-label="Décrire votre projet"
+      className="rounded-[1.6rem] bg-cocoa p-6 text-sand shadow-[0_30px_60px_-30px_rgba(36,21,13,0.8)] sm:p-8"
+    >
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        <div>
+          <label htmlFor="c-name" className={label}>Nom</label>
+          <input id="c-name" name="name" required autoComplete="name" className={`${field} min-h-[48px]`} />
+        </div>
+        <div>
+          <label htmlFor="c-company" className={label}>
+            Entreprise <span className="normal-case tracking-normal text-sand/45">(facultatif)</span>
+          </label>
+          <input id="c-company" name="company" autoComplete="organization" className={`${field} min-h-[48px]`} />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="c-type" className={label}>Type de projet</label>
+          <div className="relative">
+            <select
+              id="c-type"
+              name="type"
+              value={type}
+              onChange={(e) => setType(e.target.value)}
+              className={`${field} min-h-[48px] appearance-none pr-10`}
+            >
+              {contact.types.map((t) => (
+                <option key={t} value={t} className="bg-cocoa text-sand">
+                  {t}
+                </option>
+              ))}
+            </select>
+            <span aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sand/60">
+              ▾
+            </span>
+          </div>
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="c-message" className={label}>Votre besoin</label>
+          <textarea
+            id="c-message"
+            name="message"
+            required
+            rows={4}
+            placeholder="Ce que vous voulez construire, et pour quand."
+            className={`${field} resize-y py-3 leading-relaxed`}
+          />
+        </div>
+      </div>
+
+      <div className="mt-6 flex flex-col gap-3 sm:flex-row">
+        <button
+          type="submit"
+          onClick={() => (via.current = 'whatsapp')}
+          className="group inline-flex min-h-[52px] flex-1 items-center justify-center gap-3 whitespace-nowrap rounded-full bg-sand px-5 font-mono text-sm uppercase tracking-[0.1em] text-cocoa transition-colors duration-300 hover:bg-clay"
+        >
+          Envoyer sur WhatsApp
+          <span aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45">↗</span>
+        </button>
+        <button
+          type="submit"
+          onClick={() => (via.current = 'email')}
+          className="inline-flex min-h-[52px] items-center justify-center gap-3 whitespace-nowrap rounded-full px-7 font-mono text-sm uppercase tracking-[0.1em] text-sand ring-1 ring-sand/30 transition-colors duration-300 hover:bg-sand/10"
+        >
+          Par e-mail
+        </button>
+      </div>
+      <p className="mt-4 text-pretty text-sm font-light leading-relaxed text-sand/60">
+        Le bouton ouvre WhatsApp ou votre messagerie avec le message déjà écrit : il ne reste qu'à l'envoyer.
+      </p>
+    </form>
+  )
+}
 export default function Contact() {
   const { contact, identity } = content
   const ref = useRef(null)
@@ -39,10 +149,10 @@ export default function Contact() {
             <span>Contact</span>
           </div>
 
-          <div className="mt-8 grid grid-cols-1 items-end gap-12 lg:grid-cols-[1fr_auto]">
-            <div>
+          <div className="mt-8 grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,31rem)] lg:gap-16">
+            <div className="min-w-0">
               <motion.h2
-                className="font-display text-[clamp(3rem,9vw,7.5rem)] font-extrabold leading-[0.92] tracking-[-0.045em]"
+                className="font-display text-[clamp(3rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-[-0.045em]"
                 aria-label={parseAccent(contact.lead).map((p) => p.t).join('')}
                 initial="hidden"
                 whileInView="show"
@@ -61,17 +171,42 @@ export default function Contact() {
                 ))}
               </motion.h2>
               <p className="mt-8 max-w-lg text-pretty text-xl font-light text-paper/90">{contact.body}</p>
-              <a
-                href={`mailto:${identity.email}`}
-                className="group mt-8 inline-flex max-w-full items-center gap-3 font-display text-[clamp(1.2rem,3.6vw,2.4rem)] font-semibold tracking-[-0.02em]"
-              >
-                <span className="relative truncate">
-                  {identity.email}
-                  <span className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 bg-paper transition-transform duration-500 ease-out group-hover:scale-x-100" />
-                </span>
-                <span aria-hidden="true" className="transition-transform duration-300 group-hover:translate-x-1">→</span>
-              </a>
-              <ul className="mt-10 flex flex-wrap gap-x-8 gap-y-2">
+              <p className="mt-4 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-paper">
+                <span className="h-px w-8 bg-paper/60" aria-hidden="true" />
+                {contact.response}
+              </p>
+
+              {/* Les moyens directs, du plus rapide au plus formel. */}
+              <ul className="mt-10 space-y-3">
+                <li>
+                  <a
+                    href={identity.whatsapp.url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group inline-flex max-w-full items-baseline gap-3 font-display text-[clamp(1.2rem,3vw,2rem)] font-semibold tracking-[-0.02em]"
+                  >
+                    <span className="shrink-0 font-mono text-xs font-normal uppercase tracking-[0.16em] text-paper/75">WhatsApp</span>
+                    <span className="relative truncate">
+                      {identity.whatsapp.label}
+                      <span className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 bg-paper transition-transform duration-500 ease-out group-hover:scale-x-100" />
+                    </span>
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href={`mailto:${identity.email}`}
+                    className="group inline-flex max-w-full items-baseline gap-3 font-display text-[clamp(1.2rem,3vw,2rem)] font-semibold tracking-[-0.02em]"
+                  >
+                    <span className="shrink-0 font-mono text-xs font-normal uppercase tracking-[0.16em] text-paper/75">E-mail</span>
+                    <span className="relative truncate">
+                      {identity.email}
+                      <span className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 bg-paper transition-transform duration-500 ease-out group-hover:scale-x-100" />
+                    </span>
+                  </a>
+                </li>
+              </ul>
+
+              <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-2">
                 <li>
                   <a
                     href={identity.cv.url}
@@ -96,18 +231,7 @@ export default function Contact() {
               </ul>
             </div>
 
-            <Magnetic strength={0.45} className="justify-self-start lg:justify-self-end">
-              <a
-                href={`mailto:${identity.email}`}
-                data-cursor="Écrire"
-                className="group grid h-40 w-40 place-items-center rounded-full bg-cocoa text-sand shadow-[0_30px_60px_-25px_rgba(36,21,13,0.8)] transition-transform duration-500 hover:scale-105 sm:h-48 sm:w-48"
-              >
-                <span className="flex flex-col items-center gap-1 font-mono text-sm uppercase tracking-[0.14em]">
-                  <span className="text-2xl transition-transform duration-500 group-hover:rotate-45">↗</span>
-                  Démarrer
-                </span>
-              </a>
-            </Magnetic>
+            <ContactForm identity={identity} contact={contact} />
           </div>
         </div>
       </motion.div>

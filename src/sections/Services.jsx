@@ -2,6 +2,7 @@ import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { content } from '../content'
 import Section from '../components/Section'
+import { chooseProject } from '../motion/contactDraft'
 
 const ease = [0.16, 1, 0.3, 1]
 
@@ -10,9 +11,9 @@ const ease = [0.16, 1, 0.3, 1]
   quatre cartes compactes (2 × 2) sur fond sable : une icone dessinee au trait,
   le titre, une courte description et une fleche, sur une seule ligne. Au
   survol, un aplat orange monte du bas, l'icone grossit legerement et la fleche
-  tourne ; tout revient en place quand la souris s'en va. Chaque carte ouvre un
-  e-mail deja titre avec le service choisi. Sur telephone, elles s'empilent sur
-  une colonne.
+  tourne ; tout revient en place quand la souris s'en va. Chaque carte descend
+  au formulaire du contact avec le service deja choisi. Sur telephone, elles
+  s'empilent sur une colonne.
 */
 const stroke = {
   fill: 'none',
@@ -92,19 +93,12 @@ const ICONS = {
 }
 
 export default function Services() {
-  const { services, identity } = content
+  const { services } = content
   const [tab, setTab] = useState(0)
   const tabRefs = useRef([])
   const active = services.audiences[tab]
-  const mail = (title) =>
-    `mailto:${identity.email}?subject=${encodeURIComponent(`Projet : ${title} (${active.label})`)}&body=${encodeURIComponent(
-      `Bonjour Hermes,\n\nJe souhaite un projet de type « ${title} » (${active.label.toLowerCase()}).\n\nMon besoin : `
-    )}`
-
-  const joinMail = (j) =>
-    `mailto:${identity.email}?subject=${encodeURIComponent(j.subject)}&body=${encodeURIComponent(
-      `Bonjour Hermes,\n\nNous aimerions échanger sur une collaboration à distance.\n\nNotre entreprise : \nLe poste ou la mission : `
-    )}`
+  // Le nom du service tel qu'il apparait dans le menu du formulaire.
+  const typeFor = (title) => (title === 'Application e-commerce' ? 'Boutique en ligne' : title)
 
   // Fleches gauche/droite, Debut, Fin : le focus suit l'onglet choisi.
   const onKeyDown = (e) => {
@@ -168,8 +162,9 @@ export default function Services() {
             >
               {/* Carte compacte : l'icone, le texte, la fleche, sur une seule ligne. */}
               <a
-                href={mail(s.title)}
-                data-cursor="Écrire"
+                href="#contact"
+                onClick={() => chooseProject(typeFor(s.title))}
+                data-cursor="Choisir"
                 className="group relative flex h-full items-center gap-4 overflow-hidden rounded-[1.6rem] bg-paper p-4 ring-1 ring-ink/10 transition-shadow duration-500 hover:shadow-[0_24px_50px_-28px_rgba(36,21,13,0.45)] sm:gap-5 sm:p-5"
               >
                 {/* l'aplat orange qui monte au survol */}
@@ -206,8 +201,9 @@ export default function Services() {
         {active.join && (
           <motion.a
             key={`${active.id}-join`}
-            href={joinMail(active.join)}
-            data-cursor="Écrire"
+            href="#contact"
+            onClick={() => chooseProject(active.join.type)}
+            data-cursor="Choisir"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}

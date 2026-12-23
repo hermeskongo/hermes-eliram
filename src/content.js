@@ -18,6 +18,8 @@ export const content = {
       { value: 2, suffix: 'ᵉ', label: 'place au concours Smart-Elec 2026' },
     ],
     email: 'hermeskongo@gmail.com',
+    // WhatsApp : `url` ouvre la conversation (format wa.me, sans + ni espaces).
+    whatsapp: { label: '+226 07 42 59 08', url: 'https://wa.me/22607425908' },
     // CV en PDF, servi depuis public/cv/. Pour le mettre a jour : remplacer le fichier.
     cv: { label: 'Télécharger mon CV', url: '/cv/CV-Hermes-KONGO.pdf', filename: 'CV-Hermes-KONGO.pdf' },
     status: 'Disponible',
@@ -323,7 +325,7 @@ export const content = {
           title: 'Intégrer votre équipe, à distance',
           desc: 'Je suis aussi ouvert à une collaboration plus durable : rejoindre votre entreprise comme développeur, en remote, et travailler avec vos équipes.',
           cta: 'Proposer une collaboration',
-          subject: 'Collaboration à distance',
+          type: 'Collaboration à distance', // choix du formulaire du contact
         },
       },
     ],
@@ -361,8 +363,21 @@ export const content = {
     ],
   },
 
+  // Le formulaire n'envoie rien lui-meme : il ouvre WhatsApp ou l'e-mail avec
+  // le message deja ecrit. `types` : les choix du menu « Type de projet ».
   contact: {
     lead: 'Un projet en *tête* ?',
-    body: 'Écrivez-moi — je réponds vite.',
+    body: 'Dites-moi en quelques lignes ce que vous voulez construire.',
+    response: 'Réponse sous 24 h',
+    types: [
+      'Site vitrine',
+      'Boutique en ligne',
+      'Application mobile',
+      'SaaS et outils métier',
+      'API et intégrations',
+      'Reprise de projet',
+      'Collaboration à distance',
+      'Autre',
+    ],
   },
 }
