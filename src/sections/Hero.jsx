@@ -12,8 +12,8 @@ const ease = [0.16, 1, 0.3, 1]
 /*
   Premier ecran : a gauche, le nom en tres grand, qui s'ecrit lettre par lettre
   a la fin de l'ouverture, puis la phrase (mots d'accent en italique orange),
-  a qui elle s'adresse, puis les boutons : demarrer un projet d'abord, puis le
-  CV et les projets. A droite, l'orbite : le portrait au centre, ses outils
+  a qui elle s'adresse, puis les boutons (demarrer un projet, le CV) et le
+  projet phare en une ligne, qui mene aux projets. A droite, l'orbite : le portrait au centre, ses outils
   qui gravitent autour. Au defilement, texte et orbite s'ecartent legerement
   (profondeur), sur grand ecran seulement.
 */
@@ -72,9 +72,9 @@ export default function Hero() {
       <motion.div style={{ y: wide ? textY : 0 }}>
         <motion.p {...fade(go, 0)} className="mb-6 flex items-center gap-3 font-mono text-sm uppercase tracking-[0.22em] text-muted">
           <span className="h-px w-8 bg-ember" aria-hidden="true" />
-          {identity.role}
-          <span aria-hidden="true">·</span>
-          {identity.location}
+          <span>
+            {identity.role} · {identity.location}
+          </span>
         </motion.p>
 
         <h1 className="font-display text-[clamp(3.4rem,11vw,8.2rem)] font-extrabold leading-[0.88] tracking-[-0.045em] text-ink">
@@ -121,16 +121,24 @@ export default function Hero() {
               <span aria-hidden="true" className="transition-transform duration-300 ease-out group-hover:translate-y-0.5">↓</span>
             </a>
           </Magnetic>
-          <a
-            href="#work"
-            className="group inline-flex min-h-[52px] items-center gap-2 px-2 font-mono text-sm uppercase tracking-[0.1em] text-ink"
-          >
-            <span className="underline decoration-ink/30 underline-offset-[6px] transition-colors duration-300 group-hover:decoration-ember">
-              Voir les projets
-            </span>
-            <span className="transition-transform duration-300 ease-out group-hover:translate-x-1">→</span>
-          </a>
         </motion.div>
+
+        {/* Le projet phare, en une ligne : la preuve avant meme de defiler. */}
+        {identity.highlight && (
+          <motion.a
+            {...fade(go, 1.05)}
+            href={identity.highlight.href}
+            className="group mt-9 flex max-w-xl items-start gap-3 border-t border-line pt-5 text-pretty"
+          >
+            <span className="mt-[0.55em] h-px w-6 shrink-0 bg-ember" aria-hidden="true" />
+            <span className="leading-relaxed text-graphite">
+              <span className="font-display text-lg font-semibold tracking-[-0.01em] text-ink">{identity.highlight.name}</span>
+              {' — '}
+              <span className="font-light">{identity.highlight.text}</span>
+              <span aria-hidden="true" className="ml-2 inline-block text-ember transition-transform duration-300 group-hover:translate-x-1">→</span>
+            </span>
+          </motion.a>
+        )}
       </motion.div>
 
       <motion.div style={{ y: wide ? deckY : 0, rotate: wide ? deckR : 0 }} className="w-full">

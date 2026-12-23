@@ -18,6 +18,12 @@ export const content = {
     tagline: 'Je conçois et livre des produits *complets*, du premier écran à la *production*.',
     // Sous la phrase du hero : a qui je m'adresse en premier.
     audience: 'Pour les entreprises et les équipes produit : une mission, un produit à construire de bout en bout, ou un développeur de plus dans votre équipe, à distance.',
+    // Ligne de preuve sous les boutons du hero : le projet phare.
+    highlight: {
+      name: 'Elgo',
+      text: 'conçu et développé seul · 3 apps publiées sur les stores',
+      href: '#work',
+    },
     // Repères de la section À propos : seulement des faits verifiables dans les projets ci-dessous.
     stats: [
       { value: 8, label: 'projets réalisés' },
@@ -145,6 +151,7 @@ export const content = {
     projects: [
       {
         name: 'Elgo',
+        featured: true, // carte vedette, plus large, en tete des projets
         year: '2026',
         category: 'Mobile · Plateforme',
         badge: 'En production',

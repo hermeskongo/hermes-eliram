@@ -99,6 +99,8 @@ function Links({ p, dark = false, onClose, limit }) {
   fiche) ; dessous : numero, annee, categorie, nom, texte court, tags, boutons.
 */
 const CARD_TAGS = 4
+// La carte vedette (`featured`) a une image en 2:1 au lieu de 3:2 : elle est
+// 4/3 plus large pour la meme hauteur, et porte l'etiquette « Projet phare ».
 
 function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
   const extra = (p.tags?.length || 0) - CARD_TAGS
@@ -109,7 +111,7 @@ function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
         onClick={() => onOpen(i)}
         data-cursor="Ouvrir"
         aria-label={`Ouvrir la fiche — ${p.name}`}
-        className="group relative block aspect-[3/2] w-full overflow-hidden rounded-[1.6rem] bg-paper2"
+        className={`group relative block w-full overflow-hidden rounded-[1.6rem] bg-paper2 ${p.featured ? 'aspect-[3/2] sm:aspect-[2/1]' : 'aspect-[3/2]'}`}
       >
         {!open && <Cover p={p} className="absolute inset-0 h-full w-full object-cover" />}
         <span className="absolute inset-0 bg-cocoa/0 transition-colors duration-500 group-hover:bg-cocoa/15" />
@@ -123,6 +125,7 @@ function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
           <span className="font-mono text-xs tabular text-muted">{p.year}</span>
         </div>
         <div className="mt-3 flex min-h-[1.75rem] flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-muted">
+          {p.featured && <span className="rounded-full bg-ember px-2.5 py-0.5 text-paper">Projet phare</span>}
           {p.category}
           <Badge p={p} />
         </div>
@@ -317,7 +320,7 @@ function SwipeRow({ projects, open, onOpen }) {
         className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 pb-2 sm:-mx-10 sm:scroll-px-10 sm:px-10"
       >
         {projects.map((p, i) => (
-          <ProjectCard key={p.name} p={p} i={i} onOpen={onOpen} open={open === i} className="w-[84%] snap-start sm:w-[58%] md:w-[44%]" />
+          <ProjectCard key={p.name} p={p} i={i} onOpen={onOpen} open={open === i} className={p.featured ? 'w-[84%] snap-start sm:w-[72%] md:w-[60%]' : 'w-[84%] snap-start sm:w-[58%] md:w-[44%]'} />
         ))}
       </div>
       <div className="mt-6 flex items-center justify-between gap-4">
@@ -402,7 +405,9 @@ function PinnedRow({ projects, open, onOpen }) {
               onOpen={onOpen}
               open={open === i}
               onFocus={() => reveal(i)}
-              className="w-[clamp(380px,min(40vw,60svh),600px)]"
+              className={
+                p.featured ? 'w-[clamp(507px,min(53.3vw,80svh),800px)]' : 'w-[clamp(380px,min(40vw,60svh),600px)]'
+              }
             />
           ))}
         </motion.div>
