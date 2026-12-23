@@ -151,6 +151,7 @@ export const content = {
     projects: [
       {
         name: 'Elgo',
+        similar: 'Application mobile', // « Le même pour moi » : type preselectionne dans le contact
         featured: true, // carte vedette, plus large, en tete des projets
         year: '2026',
         category: 'Mobile · Plateforme',
@@ -176,6 +177,7 @@ export const content = {
       },
       {
         name: 'La Kollection',
+        similar: 'Boutique en ligne', // « Le même pour moi » : type preselectionne dans le contact
         year: '2026',
         category: 'E-commerce · Fullstack',
         badge: 'En ligne',
@@ -193,6 +195,7 @@ export const content = {
       },
       {
         name: 'Apicore',
+        similar: 'Boutique en ligne', // « Le même pour moi » : type preselectionne dans le contact
         year: '2026',
         category: 'E-commerce · Fullstack',
         badge: 'En production',
@@ -207,6 +210,7 @@ export const content = {
       },
       {
         name: 'QuakBox',
+        similar: 'Serveur et mise en production', // « Le même pour moi » : type preselectionne dans le contact
         year: '2026',
         category: 'Infrastructure · Mission',
         badge: 'Travail en équipe',
@@ -228,6 +232,7 @@ export const content = {
       },
       {
         name: 'Habitudes',
+        similar: 'Application mobile', // « Le même pour moi » : type preselectionne dans le contact
         year: '2026',
         category: 'Mobile',
         pitch: "Une application mobile pour suivre ses habitudes, qui fonctionne entièrement sans connexion : séries, historique sur six mois et statistiques.",
@@ -240,6 +245,7 @@ export const content = {
       },
       {
         name: 'Fluently',
+        similar: 'Plateforme web', // « Le même pour moi » : type preselectionne dans le contact
         year: '2026',
         category: 'Web · Fullstack',
         pitch: "Une plateforme pour pratiquer une langue avec d'autres personnes : mise en relation par langues, messagerie instantanée et appels vidéo.",

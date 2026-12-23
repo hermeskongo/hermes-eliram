@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { content } from '../content'
 import Section from '../components/Section'
 import { useLenis } from '../motion/SmoothScroll'
+import { chooseProject } from '../motion/contactDraft'
 import { useMedia } from '../hooks/useScrub'
 
 const ease = [0.16, 1, 0.3, 1]
@@ -54,7 +55,7 @@ function Cover({ p, className, style, transition }) {
   )
 }
 
-function Links({ p, dark = false, onClose, limit }) {
+function Links({ p, dark = false, onClose, limit, compact = false }) {
   const lenis = useLenis()
   const all = p.links?.length ? p.links : p.url ? [{ label: 'Voir le projet', url: p.url }] : []
   const links = limit ? all.slice(0, limit) : all
@@ -79,17 +80,53 @@ function Links({ p, dark = false, onClose, limit }) {
           key={l.label}
           href={l.url}
           {...(l.internal ? { onClick: (e) => go(e, l.url.slice(1)) } : { target: '_blank', rel: 'noreferrer' })}
-          className={`group/l inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 font-mono text-xs uppercase tracking-[0.1em] ring-1 transition-colors duration-300 ${
-            dark ? 'text-sand ring-sand/25 hover:bg-sand hover:text-cocoa' : 'text-ink ring-ink/15 hover:bg-ink hover:text-paper'
-          }`}
+          {...(compact ? { 'aria-label': l.label, title: l.label } : {})}
+          className={`group/l inline-flex min-h-[44px] items-center rounded-full font-mono text-xs uppercase tracking-[0.1em] ring-1 transition-colors duration-300 ${
+            compact ? 'w-11 justify-center' : 'gap-2 px-4'
+          } ${dark ? 'text-sand ring-sand/25 hover:bg-sand hover:text-cocoa' : 'text-ink ring-ink/15 hover:bg-ink hover:text-paper'}`}
         >
-          {l.label}
+          {!compact && l.label}
           <span className="transition-transform duration-300 group-hover/l:-translate-y-0.5 group-hover/l:translate-x-0.5">
             {l.internal ? '↓' : '↗'}
           </span>
         </a>
       ))}
     </div>
+  )
+}
+
+/*
+  « Le même pour moi » : choisit dans le formulaire du contact le type de
+  projet (`similar`) et le projet de reference, puis descend au contact. Dans
+  la fiche ouverte, on la ferme d'abord.
+*/
+function SameButton({ p, dark = false, onClose }) {
+  const lenis = useLenis()
+  if (!p.similar) return null
+  const onClick = (e) => {
+    chooseProject(p.similar, p.name)
+    if (!onClose) return // sur la carte, le lien #contact fait defiler tout seul
+    e.preventDefault()
+    onClose()
+    setTimeout(() => {
+      const el = document.getElementById('contact')
+      if (!el) return
+      if (lenis) lenis.scrollTo(el, { offset: -76 })
+      else el.scrollIntoView({ behavior: 'smooth' })
+    }, 700)
+  }
+  return (
+    <a
+      href="#contact"
+      onClick={onClick}
+      data-cursor="Choisir"
+      className={`group/s inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full px-4 font-mono text-xs uppercase tracking-[0.1em] transition-colors duration-300 ${
+        dark ? 'bg-clay text-cocoa hover:bg-sand' : 'bg-ember text-paper hover:bg-ember2'
+      }`}
+    >
+      Le même pour moi
+      <span aria-hidden="true" className="transition-transform duration-300 group-hover/s:rotate-45">↗</span>
+    </a>
   )
 }
 
@@ -150,7 +187,8 @@ function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
             Détails
             <span className="transition-transform duration-300 group-hover/d:translate-x-0.5">→</span>
           </button>
-          <Links p={p} limit={1} />
+          <SameButton p={p} />
+          <Links p={p} limit={1} compact={!!p.similar} />
         </div>
       </div>
     </article>
@@ -255,7 +293,8 @@ function Detail({ p, onClose }) {
                 ))}
               </ul>
             )}
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap gap-2.5">
+              <SameButton p={p} dark onClose={onClose} />
               <Links p={p} dark onClose={onClose} />
             </div>
           </div>

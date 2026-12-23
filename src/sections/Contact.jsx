@@ -58,13 +58,19 @@ function ContactForm({ identity, contact }) {
   const [when, setWhen] = useState('')
   const [message, setMessage] = useState('')
   const via = useRef('whatsapp')
+  const auto = useRef('') // dernier debut de message ecrit par nous
 
   // Un choix fait plus haut (carte de services, « Le même pour moi ») change le
-  // type de projet ; un projet de reference ouvre le message s'il est vide.
+  // type de projet ; un projet de reference ouvre le message, sauf si la
+  // personne y a deja ecrit elle-meme.
   useEffect(() => {
     if (!chosen) return
     setType(chosen.type)
-    if (chosen.ref) setMessage((m) => (m.trim() ? m : `Un projet comme ${chosen.ref}\u00a0: `))
+    if (!chosen.ref) return
+    const next = `Un projet comme ${chosen.ref}\u00a0: `
+    const prev = auto.current // lu maintenant : la mise a jour s'execute plus tard
+    auto.current = next
+    setMessage((m) => (!m.trim() || m === prev ? next : m))
   }, [chosen])
 
   const onSubmit = (e) => {
