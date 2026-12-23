@@ -34,6 +34,7 @@ import Services from './sections/Services'
 import Contact from './sections/Contact'
 import SmoothScroll from './motion/SmoothScroll'
 import Cursor from './motion/Cursor'
+import WhatsAppButton from './components/WhatsApp'
 
 export default function App() {
   return (
@@ -64,6 +65,7 @@ export default function App() {
         <Contact />
       </main>
       <Footer />
+      <WhatsAppButton />
     </SmoothScroll>
   )
 }

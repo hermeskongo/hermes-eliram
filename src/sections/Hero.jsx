@@ -5,6 +5,7 @@ import Orbit from '../components/Orbit'
 import Magnetic from '../motion/Magnetic'
 import RevealText from '../motion/RevealText'
 import { useIntroDone } from '../motion/intro'
+import { WhatsAppGlyph, whatsappLink } from '../components/WhatsApp'
 import { useScrub, useMedia } from '../hooks/useScrub'
 
 const ease = [0.16, 1, 0.3, 1]
@@ -109,6 +110,18 @@ export default function Hero() {
               <span className="grid h-9 w-9 place-items-center rounded-full bg-paper text-ember transition-transform duration-300 group-hover:rotate-45">
                 ↗
               </span>
+            </a>
+          </Magnetic>
+          <Magnetic>
+            <a
+              href={whatsappLink()}
+              target="_blank"
+              rel="noreferrer"
+              aria-label="Écrire sur WhatsApp"
+              data-cursor="WhatsApp"
+              className="grid h-[52px] w-[52px] place-items-center rounded-full bg-[#25D366] text-white transition-transform duration-300 hover:scale-105"
+            >
+              <WhatsAppGlyph className="h-6 w-6" />
             </a>
           </Magnetic>
           <Magnetic>
