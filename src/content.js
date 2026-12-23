@@ -144,37 +144,6 @@ export const content = {
     },
   },
 
-  // La bande qui defile entre les projets et les avis : les outils de mes
-  // projets. `logo` : fichier de public/logos/ (la version -color.svg, sauf
-  // `ink: true` pour les logos dont la couleur est presque blanche) ; `img` :
-  // une image toute faite.
-  stack: [
-    { name: 'React', logo: 'react' },
-    { name: 'Next.js', logo: 'nextdotjs', ink: true },
-    { name: 'TypeScript', logo: 'typescript' },
-    { name: 'Tailwind CSS', logo: 'tailwindcss' },
-    { name: 'Flutter', logo: 'flutter' },
-    { name: 'Dart', logo: 'dart' },
-    { name: 'Node.js', logo: 'nodedotjs' },
-    { name: 'Express', logo: 'express', ink: true },
-    { name: 'PostgreSQL', logo: 'postgresql' },
-    { name: 'Prisma', logo: 'prisma' },
-    { name: 'Redis', logo: 'redis' },
-    { name: 'Socket.IO', logo: 'socketdotio' },
-    { name: 'Docker', logo: 'docker' },
-    { name: 'Nginx', logo: 'nginx' },
-    { name: 'Cloudflare', logo: 'cloudflare' },
-    { name: 'Git', logo: 'git' },
-    { name: 'Figma', logo: 'figma' },
-    { name: 'Vite', logo: 'vite' },
-    { name: 'Framer Motion', logo: 'framer' },
-    { name: 'Python', logo: 'python' },
-    { name: 'Arduino', logo: 'arduino' },
-    { name: 'SQLite', logo: 'sqlite' },
-    { name: 'Claude Code', img: '/logos/claudecode.webp' },
-    { name: 'Codex', img: '/logos/codex.webp' },
-  ],
-
   // `pitch` : une phrase en langage client, sur la carte et en tete de la
   // fiche. `blurb` : le detail technique, dans la fiche ouverte.
   work: {
