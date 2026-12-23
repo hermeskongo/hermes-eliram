@@ -29,6 +29,7 @@ import About from './sections/About'
 import Parcours from './sections/Parcours'
 import Expertise from './sections/Expertise'
 import Projects from './sections/Projects'
+import TechStrip from './components/TechStrip'
 import Testimonials from './sections/Testimonials'
 import Services from './sections/Services'
 import Contact from './sections/Contact'
@@ -57,6 +58,7 @@ export default function App() {
             les clients, ce que je propose, puis qui je suis. */}
         <Hero />
         <Projects />
+        <TechStrip />
         <Testimonials />
         <Services />
         <Expertise />
