@@ -175,27 +175,6 @@ export const content = {
         image: '/projects/elgo-cover.webp',
       },
       {
-        name: 'QuakBox',
-        year: '2026',
-        category: 'Infrastructure · Mission',
-        badge: 'Travail en équipe',
-        badgeColor: '#ffa657',
-        pitch: "Une messagerie professionnelle sur le propre serveur du client : envoi et réception vérifiés avec Gmail et Outlook, sans interrompre les six sites déjà en ligne.",
-        blurb:
-          "Serveur mail auto-hébergé pour QuakBox, mis en place sur le serveur du client, au sein de l'équipe de Gatien Georges. Mailcow (Postfix, Dovecot, Rspamd, webmail) branché derrière le nginx existant sans interrompre les six sites déjà en production ; TLS sur tous les ports, authentification complète du domaine (SPF, DKIM, DMARC, DNS inverse), 52 alias, et envoi et réception vérifiés avec Gmail et Outlook.",
-        tags: ['Mailcow', 'Postfix', 'Dovecot', 'Nginx', 'Docker', 'DNS'],
-        // `internal` : lien interne (ancre) ; il ferme la fiche ouverte puis fait defiler.
-        links: [
-          { label: 'Upwork', url: 'https://www.upwork.com/freelancers/~01da2964c90bee8c17' },
-          { label: 'Voir l’avis', url: '#avis', internal: true },
-        ],
-        participation: {
-          role: 'Serveur mail, au sein d’une équipe',
-          status: 'Livré et documenté · août 2026',
-          text: "Je suis intervenu aux côtés des autres développeurs de Gatien Georges, sur la partie messagerie : choix de l'architecture, installation, réglage de la délivrabilité, puis un guide de passation de neuf pages pour que l'équipe puisse exploiter, modifier ou reconstruire le serveur sans dépendre de moi.",
-        },
-      },
-      {
         name: 'La Kollection',
         year: '2026',
         category: 'E-commerce · Fullstack',
@@ -225,6 +204,27 @@ export const content = {
         links: [{ label: 'Voir le site', url: 'https://apicore-eta.vercel.app/' }],
         url: 'https://apicore-eta.vercel.app/',
         image: '/projects/apicore-cover.webp',
+      },
+      {
+        name: 'QuakBox',
+        year: '2026',
+        category: 'Infrastructure · Mission',
+        badge: 'Travail en équipe',
+        badgeColor: '#ffa657',
+        pitch: "Une messagerie professionnelle sur le propre serveur du client : envoi et réception vérifiés avec Gmail et Outlook, sans interrompre les six sites déjà en ligne.",
+        blurb:
+          "Serveur mail auto-hébergé pour QuakBox, mis en place sur le serveur du client, au sein de l'équipe de Gatien Georges. Mailcow (Postfix, Dovecot, Rspamd, webmail) branché derrière le nginx existant sans interrompre les six sites déjà en production ; TLS sur tous les ports, authentification complète du domaine (SPF, DKIM, DMARC, DNS inverse), 52 alias, et envoi et réception vérifiés avec Gmail et Outlook.",
+        tags: ['Mailcow', 'Postfix', 'Dovecot', 'Nginx', 'Docker', 'DNS'],
+        // `internal` : lien interne (ancre) ; il ferme la fiche ouverte puis fait defiler.
+        links: [
+          { label: 'Upwork', url: 'https://www.upwork.com/freelancers/~01da2964c90bee8c17' },
+          { label: 'Voir l’avis', url: '#avis', internal: true },
+        ],
+        participation: {
+          role: 'Serveur mail, au sein d’une équipe',
+          status: 'Livré et documenté · août 2026',
+          text: "Je suis intervenu aux côtés des autres développeurs de Gatien Georges, sur la partie messagerie : choix de l'architecture, installation, réglage de la délivrabilité, puis un guide de passation de neuf pages pour que l'équipe puisse exploiter, modifier ou reconstruire le serveur sans dépendre de moi.",
+        },
       },
       {
         name: 'Habitudes',
