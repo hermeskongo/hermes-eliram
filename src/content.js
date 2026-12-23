@@ -10,7 +10,9 @@ export const content = {
     intro:
       'Ingénieur logiciel. Je conçois et livre des produits complets, du premier écran à la production.',
     // Phrase du hero. Les mots entre *asterisques* passent en italique orange.
-    tagline: 'Je conçois des produits *complets*, du premier écran à la *production*.',
+    tagline: 'Je conçois et livre des produits *complets*, du premier écran à la *production*.',
+    // Sous la phrase du hero : a qui je m'adresse en premier.
+    audience: 'Pour les entreprises et les équipes produit : une mission, un produit à construire de bout en bout, ou un développeur de plus dans votre équipe, à distance.',
     // Repères de la section À propos : seulement des faits verifiables dans les projets ci-dessous.
     stats: [
       { value: 8, label: 'projets livrés' },

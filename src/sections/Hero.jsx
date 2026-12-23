@@ -12,7 +12,8 @@ const ease = [0.16, 1, 0.3, 1]
 /*
   Premier ecran : a gauche, le nom en tres grand, qui s'ecrit lettre par lettre
   a la fin de l'ouverture, puis la phrase (mots d'accent en italique orange),
-  puis les deux boutons. A droite, l'orbite : le portrait au centre, ses outils
+  a qui elle s'adresse, puis les boutons : demarrer un projet d'abord, puis le
+  CV et les projets. A droite, l'orbite : le portrait au centre, ses outils
   qui gravitent autour. Au defilement, texte et orbite s'ecartent legerement
   (profondeur), sur grand ecran seulement.
 */
@@ -92,16 +93,11 @@ export default function Hero() {
           )}
         </div>
 
+        <motion.p {...fade(go, 0.8)} className="mt-5 max-w-xl text-pretty font-light leading-relaxed text-graphite sm:text-lg">
+          {identity.audience}
+        </motion.p>
+
         <motion.div {...fade(go, 0.9)} className="mt-10 flex flex-wrap items-center gap-4">
-          <Magnetic>
-            <a
-              href="#work"
-              className="group inline-flex min-h-[52px] items-center gap-3 rounded-full bg-ink px-7 font-mono text-sm uppercase tracking-[0.1em] text-paper transition-colors duration-300 hover:bg-cocoa"
-            >
-              Voir les projets
-              <span className="transition-transform duration-300 ease-out group-hover:translate-x-1">→</span>
-            </a>
-          </Magnetic>
           <Magnetic>
             <a
               href="#contact"
@@ -123,6 +119,15 @@ export default function Hero() {
               <span aria-hidden="true" className="transition-transform duration-300 ease-out group-hover:translate-y-0.5">↓</span>
             </a>
           </Magnetic>
+          <a
+            href="#work"
+            className="group inline-flex min-h-[52px] items-center gap-2 px-2 font-mono text-sm uppercase tracking-[0.1em] text-ink"
+          >
+            <span className="underline decoration-ink/30 underline-offset-[6px] transition-colors duration-300 group-hover:decoration-ember">
+              Voir les projets
+            </span>
+            <span className="transition-transform duration-300 ease-out group-hover:translate-x-1">→</span>
+          </a>
         </motion.div>
       </motion.div>
 
