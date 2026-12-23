@@ -52,13 +52,15 @@ export default function App() {
       <Header />
       {/* Chaque section porte sa propre largeur : certaines vont d'un bord a l'autre. */}
       <main className="relative">
+        {/* Ordre d'un visiteur qui hesite : ce que j'ai livre, ce qu'en disent
+            les clients, ce que je propose, puis qui je suis. */}
         <Hero />
-        <About />
-        <Parcours />
-        <Expertise />
         <Projects />
         <Testimonials />
         <Services />
+        <Expertise />
+        <About />
+        <Parcours />
         <Contact />
       </main>
       <Footer />

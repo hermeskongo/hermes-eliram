@@ -31,13 +31,15 @@ export const content = {
     ],
   },
 
+  // Meme ordre que les sections de la page (App.jsx) : le numero de chaque
+  // section en decoule.
   nav: [
-    { id: 'about', label: 'À propos' },
-    { id: 'parcours', label: 'Parcours' },
-    { id: 'expertise', label: 'Expertise' },
     { id: 'work', label: 'Projets' },
     { id: 'avis', label: 'Avis' },
     { id: 'services', label: 'Services' },
+    { id: 'expertise', label: 'Expertise' },
+    { id: 'about', label: 'À propos' },
+    { id: 'parcours', label: 'Parcours' },
     { id: 'contact', label: 'Contact' },
   ],
 
