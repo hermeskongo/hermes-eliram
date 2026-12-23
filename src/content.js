@@ -21,7 +21,7 @@ export const content = {
     // Ligne de preuve sous les boutons du hero : le projet phare.
     highlight: {
       name: 'Elgo',
-      text: 'conçu et développé seul · 3 apps publiées sur les stores',
+      text: 'associé et seul développeur · 3 apps publiées sur les stores',
       href: '#work',
     },
     // Repères de la section À propos : seulement des faits verifiables dans les projets ci-dessous.
@@ -100,13 +100,13 @@ export const content = {
       {
         period: '2026',
         title: 'Elgo, une plateforme de livraison',
-        text: 'Conçue et développée seul en environ 8 mois, et je continue d’en assurer le développement. Trois applications mobiles publiées sur l’App Store et Google Play, deux back-offices web et une API centrale testée (près de 1 800 tests d’intégration).',
+        text: 'Une plateforme montée entre associés, dont je suis le seul développeur : environ 8 mois de développement, et j’en assure toujours l’évolution. Trois applications mobiles publiées sur l’App Store et Google Play, deux back-offices web et une API centrale testée (près de 1 800 tests d’intégration).',
         tags: ['Flutter', 'Node.js', 'PostgreSQL', 'Socket.IO'],
       },
       {
         period: 'Aujourd’hui',
         title: 'Freelance, ouvert à une collaboration',
-        text: 'Freelance depuis 2024, à distance. C’est dans ce cadre que j’ai réalisé Apicore, Elgo, La Kollection et le serveur mail de QuakBox. Aujourd’hui, je travaille principalement sur des plateformes e-commerce, avec quelques sites vitrines et logiciels internes. Je suis ouvert à rejoindre une équipe, à distance.',
+        text: 'Freelance depuis 2024, à distance. C’est dans ce cadre que j’ai réalisé Apicore, La Kollection et le serveur mail de QuakBox. Aujourd’hui, je travaille principalement sur des plateformes e-commerce, avec quelques sites vitrines et logiciels internes. Je suis ouvert à rejoindre une équipe, à distance.',
         tags: ['E-commerce', 'Sites vitrines', 'Logiciels internes', 'Remote'],
       },
     ],
@@ -162,10 +162,10 @@ export const content = {
         // « Ma participation » : role + duree s'affichent sur la ligne du
         // projet ; la fiche ouverte ajoute le statut et le texte.
         participation: {
-          role: 'Développé seul, de bout en bout',
+          role: 'Associé, seul développeur',
           duration: 'Environ 8 mois',
           status: 'Toujours en développement',
-          text: "Conception, développement, publication et exploitation : trois applications mobiles, deux back-offices web, l'API et l'infrastructure. J'ai tout écrit seul en environ 8 mois, et j'en assure toujours le développement au quotidien.",
+          text: "Elgo est un projet entre associés, et j'en suis le seul développeur. Conception technique, développement, publication et exploitation : trois applications mobiles, deux back-offices web, l'API et l'infrastructure. J'ai écrit l'ensemble du code en environ 8 mois, et j'en assure toujours le développement au quotidien.",
         },
         links: [
           { label: 'App Store', url: 'https://apps.apple.com/us/developer/elgo/id6790060298' },
