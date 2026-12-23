@@ -58,7 +58,7 @@ export default function Cursor() {
             width: size,
             height: size,
             backgroundColor: label ? 'rgba(84,164,221,0.95)' : 'rgba(84,164,221,0)',
-            borderColor: label ? 'rgba(84,164,221,0)' : 'rgba(23,21,15,0.35)',
+            borderColor: label ? 'rgba(84,164,221,0)' : 'rgba(18,26,36,0.35)',
           }}
           style={{ borderWidth: 1.5, borderStyle: 'solid' }}
           transition={{ type: 'spring', stiffness: 300, damping: 26 }}

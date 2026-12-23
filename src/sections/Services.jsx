@@ -177,7 +177,7 @@ export default function Services() {
                 href="#contact"
                 onClick={() => chooseProject(typeFor(s.title))}
                 data-cursor="Choisir"
-                className="group relative flex h-full items-center gap-4 overflow-hidden rounded-[1.6rem] bg-paper p-4 ring-1 ring-ink/10 transition-shadow duration-500 hover:shadow-[0_24px_50px_-28px_rgba(36,21,13,0.45)] sm:gap-5 sm:p-5"
+                className="group relative flex h-full items-center gap-4 overflow-hidden rounded-[1.6rem] bg-paper p-4 ring-1 ring-ink/10 transition-shadow duration-500 hover:shadow-[0_24px_50px_-28px_rgba(14,34,54,0.45)] sm:gap-5 sm:p-5"
               >
                 {/* l'aplat bleu qui monte au survol */}
                 <span

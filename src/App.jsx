@@ -1,6 +1,6 @@
 /*
   MISE A JOUR 15/11/2026 — « MOTION » : palette chaude ajoutee (orange brule
-  #54A4DD, brun cacao #24150D) sur le papier, defilement doux (Lenis), ouverture
+  #54A4DD, brun cacao #0E2236) sur le papier, defilement doux (Lenis), ouverture
   a rideaux, curseur maison, paquet de projets dans le hero, projets devoiles au
   defilement et ouverts en grand, bloc contact bleu, pied de page brun.
 

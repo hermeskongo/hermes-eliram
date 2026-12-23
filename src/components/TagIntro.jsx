@@ -10,8 +10,8 @@ import { animate, motion, useAnimationControls } from 'framer-motion'
      s'ecartent et s'effacent. L'accueil joue son entree a travers la fenetre.
 */
 // Memes valeurs que tailwind.config.js (cocoa, sand, clay).
-const COCOA = '#24150D'
-const SAND = '#EDE3D3'
+const COCOA = '#0E2236'
+const SAND = '#E6EEF5'
 const CLAY = '#54A4DD'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 // Taille de la balise : suit la largeur de la fenetre.

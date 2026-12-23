@@ -18,7 +18,7 @@ import Section from '../components/Section'
 const MARK = 0.55 // la ligne de repere, en fraction de la hauteur d'ecran
 const DOT_TOP = '0.55rem' // le point est un peu sous le haut de l'etape
 const LIT = '#54A4DD'
-const DIM = '#a8a293'
+const DIM = '#A3ABB5'
 
 function Step({ s, reduce }) {
   const ref = useRef(null)

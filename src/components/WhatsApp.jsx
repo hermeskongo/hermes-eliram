@@ -37,7 +37,7 @@ export default function WhatsAppButton() {
       initial={{ opacity: 0, scale: reduce ? 1 : 0.6 }}
       animate={go ? { opacity: 1, scale: 1 } : { opacity: 0, scale: reduce ? 1 : 0.6 }}
       transition={{ duration: 0.6, delay: 1.2, ease: [0.16, 1, 0.3, 1] }}
-      className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-[25] grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_18px_40px_-14px_rgba(23,21,15,0.55)] ring-1 ring-black/5 transition-transform duration-300 hover:scale-105 sm:right-7"
+      className="fixed bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-5 z-[25] grid h-14 w-14 place-items-center rounded-full bg-[#25D366] text-white shadow-[0_18px_40px_-14px_rgba(18,26,36,0.55)] ring-1 ring-black/5 transition-transform duration-300 hover:scale-105 sm:right-7"
     >
       <WhatsAppGlyph className="h-7 w-7" />
     </motion.a>

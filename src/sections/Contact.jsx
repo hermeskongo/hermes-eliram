@@ -92,7 +92,7 @@ function ContactForm({ identity, contact }) {
     <form
       onSubmit={onSubmit}
       aria-label="Décrire votre projet"
-      className="rounded-[1.6rem] bg-cocoa p-6 text-sand shadow-[0_30px_60px_-30px_rgba(36,21,13,0.8)] sm:p-8"
+      className="rounded-[1.6rem] bg-cocoa p-6 text-sand shadow-[0_30px_60px_-30px_rgba(14,34,54,0.8)] sm:p-8"
     >
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Chips name="type" legend="Type de projet" options={contact.types} value={type} onChange={setType} />
@@ -161,17 +161,17 @@ export default function Contact() {
     <section id="contact" ref={ref} className="scroll-mt-24 overflow-x-clip px-3 py-16 sm:px-5 sm:py-24">
       <motion.div
         style={reduce ? { borderRadius: 28 } : { scale, borderRadius: radius }}
-        className="relative mx-auto max-w-[1600px] overflow-hidden bg-ember px-6 py-20 text-paper sm:px-12 sm:py-28"
+        className="relative mx-auto max-w-[1600px] overflow-hidden bg-ember px-6 py-20 text-cocoa sm:px-12 sm:py-28"
       >
         {/* grain + grand cercle decoratif */}
         <div className="tex-paper pointer-events-none absolute inset-0 opacity-[0.08]" aria-hidden="true" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-paper/20" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[26rem] w-[26rem] rounded-full border border-paper/15" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-cocoa/20" />
+        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[26rem] w-[26rem] rounded-full border border-cocoa/15" />
 
         <div className="relative mx-auto max-w-[1240px]">
-          <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.2em] text-paper/75">
+          <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.2em] text-cocoa/75">
             <span className="tabular">{String(n).padStart(2, '0')}</span>
-            <span className="h-px w-16 bg-paper/50" aria-hidden="true" />
+            <span className="h-px w-16 bg-cocoa/50" aria-hidden="true" />
             <span>Contact</span>
           </div>
 
@@ -188,7 +188,7 @@ export default function Contact() {
                 {words.map(({ w, em }, i) => (
                   <span key={i} aria-hidden="true" className="mr-[0.22em] inline-block overflow-hidden pb-[0.1em] align-bottom">
                     <motion.span
-                      className={`inline-block ${em ? 'font-serif font-normal italic tracking-normal text-cocoa' : ''}`}
+                      className={`inline-block ${em ? 'font-serif font-normal italic tracking-normal text-paper' : ''}`}
                       variants={{ hidden: { y: '110%' }, show: { y: '0%', transition: { duration: 0.9, ease } } }}
                     >
                       {w}
@@ -196,12 +196,12 @@ export default function Contact() {
                   </span>
                 ))}
               </motion.h2>
-              <p className="mt-8 max-w-lg text-pretty text-xl font-light text-paper/90">{contact.body}</p>
-              <p className="mt-4 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-paper">
-                <span className="h-px w-8 bg-paper/60" aria-hidden="true" />
+              <p className="mt-8 max-w-lg text-pretty text-xl font-light text-cocoa/90">{contact.body}</p>
+              <p className="mt-4 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-cocoa">
+                <span className="h-px w-8 bg-cocoa/60" aria-hidden="true" />
                 {contact.response}
               </p>
-              <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-paper/75">
+              <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-cocoa/75">
                 {identity.location} ({identity.timezone}) · à distance
               </p>
 
@@ -214,10 +214,10 @@ export default function Contact() {
                     rel="noreferrer"
                     className="group inline-flex max-w-full items-baseline gap-3 font-display text-[clamp(1.2rem,3vw,2rem)] font-semibold tracking-[-0.02em]"
                   >
-                    <span className="shrink-0 font-mono text-xs font-normal uppercase tracking-[0.16em] text-paper/75">WhatsApp</span>
+                    <span className="shrink-0 font-mono text-xs font-normal uppercase tracking-[0.16em] text-cocoa/75">WhatsApp</span>
                     <span className="relative truncate">
                       {identity.whatsapp.label}
-                      <span className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 bg-paper transition-transform duration-500 ease-out group-hover:scale-x-100" />
+                      <span className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 bg-cocoa transition-transform duration-500 ease-out group-hover:scale-x-100" />
                     </span>
                   </a>
                 </li>
@@ -226,10 +226,10 @@ export default function Contact() {
                     href={`mailto:${identity.email}`}
                     className="group inline-flex max-w-full items-baseline gap-3 font-display text-[clamp(1.2rem,3vw,2rem)] font-semibold tracking-[-0.02em]"
                   >
-                    <span className="shrink-0 font-mono text-xs font-normal uppercase tracking-[0.16em] text-paper/75">E-mail</span>
+                    <span className="shrink-0 font-mono text-xs font-normal uppercase tracking-[0.16em] text-cocoa/75">E-mail</span>
                     <span className="relative truncate">
                       {identity.email}
-                      <span className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 bg-paper transition-transform duration-500 ease-out group-hover:scale-x-100" />
+                      <span className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 bg-cocoa transition-transform duration-500 ease-out group-hover:scale-x-100" />
                     </span>
                   </a>
                 </li>
@@ -240,7 +240,7 @@ export default function Contact() {
                   <a
                     href={identity.cv.url}
                     download={identity.cv.filename}
-                    className="inline-flex min-h-[44px] items-center font-mono text-sm uppercase tracking-[0.14em] text-paper transition-colors hover:text-cocoa"
+                    className="inline-flex min-h-[44px] items-center font-mono text-sm uppercase tracking-[0.14em] text-cocoa transition-colors hover:text-paper"
                   >
                     CV (PDF) ↓
                   </a>
@@ -251,7 +251,7 @@ export default function Contact() {
                       href={s.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex min-h-[44px] items-center font-mono text-sm uppercase tracking-[0.14em] text-paper/80 transition-colors hover:text-paper"
+                      className="inline-flex min-h-[44px] items-center font-mono text-sm uppercase tracking-[0.14em] text-cocoa/80 transition-colors hover:text-cocoa"
                     >
                       {s.label} ↗
                     </a>

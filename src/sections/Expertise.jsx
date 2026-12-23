@@ -4,10 +4,10 @@ import Section from '../components/Section'
 import Reveal from '../components/Reveal'
 
 const ACCENTS = {
-  frontend: '#79c0ff',
-  mobile: '#7ee787',
-  backend: '#ffa657',
-  tools: '#ff7b72',
+  frontend: '#54A4DD',
+  mobile: '#8EC5EC',
+  backend: '#BBDCF3',
+  tools: '#E6EEF5',
 }
 
 /*

@@ -245,7 +245,7 @@ export const content = {
         year: '2026',
         category: 'Infrastructure · Mission',
         badge: 'Travail en équipe',
-        badgeColor: '#ffa657',
+        badgeColor: '#54A4DD',
         pitch: "Une messagerie professionnelle sur le propre serveur du client : envoi et réception vérifiés avec Gmail et Outlook, sans interrompre les six sites déjà en ligne.",
         blurb:
           "Serveur mail auto-hébergé pour QuakBox, mis en place sur le serveur du client, au sein de l'équipe de Gatien Georges. Mailcow (Postfix, Dovecot, Rspamd, webmail) branché derrière le nginx existant sans interrompre les six sites déjà en production ; TLS sur tous les ports, authentification complète du domaine (SPF, DKIM, DMARC, DNS inverse), 52 alias, et envoi et réception vérifiés avec Gmail et Outlook.",
@@ -311,7 +311,7 @@ export const content = {
         year: '2026',
         category: 'IoT · Embarqué',
         badge: '2ᵉ place · Smart-Elec 2026',
-        badgeColor: '#ffa657',
+        badgeColor: '#54A4DD',
         pitch: "Une station météo connectée, primée au concours Smart-Elec 2026 : mesures en direct sur un tableau de bord web et ventilateur piloté automatiquement.",
         blurb:
           "Station météo connectée, primée au concours Smart-Elec 2026 : température, humidité, pression et luminosité en temps réel, avec pilotage automatique et manuel d'un ventilateur. Arduino et capteurs, backend Python, dashboard web live.",
