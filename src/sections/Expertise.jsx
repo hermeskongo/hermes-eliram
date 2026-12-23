@@ -121,7 +121,7 @@ export default function Expertise() {
   const { expertise, work } = content
 
   return (
-    <Section id="expertise" kicker="Expertise" lead={expertise.lead} tone="cocoa" className="[--accent:#F08A4B]">
+    <Section id="expertise" kicker="Expertise" lead={expertise.lead} tone="cocoa" className="[--accent:#54A4DD]">
       <Reveal soft>
         <ul className="dimlist border-b border-sand/15">
           {expertise.groups.map((grp, i) => (

@@ -25,15 +25,15 @@ export default {
           fn: '#79c0ff',
         },
         good: '#3fb950',
-        // Accent chaud : orange brûlé et brun cacao, pensés pour le papier clair.
-        ember: '#C2410C',    // 5.0:1 sur le papier : texte d'accent et boutons
-        ember2: '#9A3412',   // survol, ombres
-        clay: '#F08A4B',     // orange clair, lisible sur le brun
+        // Accent : bleu ciel (choisi le 23/12/2026, il remplace l'orange) et brun cacao.
+        ember: '#54A4DD',    // bleu d'accent : boutons, mots en italique, traits
+        ember2: '#3B8BC6',   // bleu plus soutenu : survol, ombres
+        clay: '#54A4DD',     // meme bleu sur le brun (6.5:1)
         cocoa: '#24150D',    // sections sombres
         cocoa2: '#3A2417',
         sand: '#EDE3D3',     // texte sur le brun
         olive2: '#3A4230',   // carte d'avis : l'olive éclairci de 6 % de sable (le voile du bas s'y fond)
-        olive: '#2E3826',    // fond des temoignages (vert sous-bois, s'accorde au brun et a l'orange)
+        olive: '#2E3826',    // fond des temoignages (vert sous-bois, s'accorde au brun)
         dune: '#E7D8C0',     // fond sable des services
       },
       fontFamily: {

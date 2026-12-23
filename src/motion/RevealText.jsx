@@ -16,7 +16,7 @@ export function parseAccent(text) {
 }
 
 export function Accent({ children }) {
-  return <em className="font-serif font-normal italic tracking-normal text-[var(--accent,#C2410C)]">{children}</em>
+  return <em className="font-serif font-normal italic tracking-normal text-[var(--accent,#54A4DD)]">{children}</em>
 }
 
 /** Texte avec accents, sans animation (paragraphes). */

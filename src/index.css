@@ -87,7 +87,7 @@ body {
 }
 
 ::selection {
-  background: #c2410c;
+  background: #54A4DD;
   color: #f2f0ea;
 }
 
@@ -148,7 +148,7 @@ html.has-cursor select {
 }
 
 *:focus-visible {
-  outline: 2px solid #c2410c;
+  outline: 2px solid #54A4DD;
   outline-offset: 3px;
   border-radius: 2px;
 }

@@ -12,7 +12,7 @@ import { animate, motion, useAnimationControls } from 'framer-motion'
 // Memes valeurs que tailwind.config.js (cocoa, sand, clay).
 const COCOA = '#24150D'
 const SAND = '#EDE3D3'
-const CLAY = '#F08A4B'
+const CLAY = '#54A4DD'
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 // Taille de la balise : suit la largeur de la fenetre.
 const bigSize = () => Math.round(Math.min(208, Math.max(84, window.innerWidth * 0.24)))

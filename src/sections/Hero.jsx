@@ -12,7 +12,7 @@ const ease = [0.16, 1, 0.3, 1]
 
 /*
   Premier ecran : a gauche, le nom en tres grand, qui s'ecrit lettre par lettre
-  a la fin de l'ouverture, puis la phrase (mots d'accent en italique orange),
+  a la fin de l'ouverture, puis la phrase (mots d'accent en italique bleu),
   a qui elle s'adresse, puis les boutons (demarrer un projet, le CV) et le
   projet phare en une ligne, qui mene aux projets. A droite, l'orbite : le portrait au centre, ses outils
   qui gravitent autour. Au defilement, texte et orbite s'ecartent legerement

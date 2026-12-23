@@ -1,8 +1,8 @@
 /*
   MISE A JOUR 15/11/2026 — « MOTION » : palette chaude ajoutee (orange brule
-  #C2410C, brun cacao #24150D) sur le papier, defilement doux (Lenis), ouverture
+  #54A4DD, brun cacao #24150D) sur le papier, defilement doux (Lenis), ouverture
   a rideaux, curseur maison, paquet de projets dans le hero, projets devoiles au
-  defilement et ouverts en grand, bloc contact orange, pied de page brun.
+  defilement et ouverts en grand, bloc contact bleu, pied de page brun.
 
   DIRECTION CONTRACT (d'origine) — "STUDIO / EDITOR"
   THESIS: a warm, black-&-white illustrated editorial portfolio whose only real

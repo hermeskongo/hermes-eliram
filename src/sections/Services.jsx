@@ -10,7 +10,7 @@ const ease = [0.16, 1, 0.3, 1]
   Les services, en deux onglets (Entreprises / Independants et commerces), chacun avec
   quatre cartes compactes (2 × 2) sur fond sable : une icone dessinee au trait,
   le titre, une courte description et une fleche, sur une seule ligne. Au
-  survol, un aplat orange monte du bas, l'icone grossit legerement et la fleche
+  survol, un aplat bleu monte du bas, l'icone grossit legerement et la fleche
   tourne ; tout revient en place quand la souris s'en va. Chaque carte descend
   au formulaire du contact avec le service deja choisi. Sur telephone, elles
   s'empilent sur une colonne.
@@ -179,7 +179,7 @@ export default function Services() {
                 data-cursor="Choisir"
                 className="group relative flex h-full items-center gap-4 overflow-hidden rounded-[1.6rem] bg-paper p-4 ring-1 ring-ink/10 transition-shadow duration-500 hover:shadow-[0_24px_50px_-28px_rgba(36,21,13,0.45)] sm:gap-5 sm:p-5"
               >
-                {/* l'aplat orange qui monte au survol */}
+                {/* l'aplat bleu qui monte au survol */}
                 <span
                   aria-hidden="true"
                   className="absolute inset-0 origin-bottom scale-y-0 bg-ember transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100"

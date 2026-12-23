@@ -156,7 +156,7 @@ function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
 
       <div className="mt-5 flex flex-1 flex-col">
         <div className="flex items-baseline justify-between gap-4">
-          <span className="font-display text-[clamp(2rem,3.2vw,2.8rem)] font-extrabold leading-none tracking-tight text-transparent [-webkit-text-stroke:1.5px_rgb(194,65,12)]">
+          <span className="font-display text-[clamp(2rem,3.2vw,2.8rem)] font-extrabold leading-none tracking-tight text-transparent [-webkit-text-stroke:1.5px_rgb(84,164,221)]">
             {String(i + 1).padStart(2, '0')}
           </span>
           <span className="font-mono text-xs tabular text-muted">{p.year}</span>
