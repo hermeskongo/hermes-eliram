@@ -5,9 +5,9 @@ import Section from '../components/Section'
 
 /*
   Parcours : une frise verticale pilotee par le defilement, dans les deux sens.
-  Un trait suit la lecture : il se remplit en orange jusqu'a une ligne de
+  Un trait suit la lecture : il se remplit en bleu jusqu'a une ligne de
   reperage placee a 55 % de la hauteur de l'ecran. Chaque etape s'allume quand
-  cette ligne la franchit (point orange qui grossit et prend un halo, texte qui
+  cette ligne la franchit (point bleu qui grossit et prend un halo, texte qui
   passe de pale a plein) et s'eteint quand on remonte. Rien n'est declenche une
   fois pour toutes : tout est une fonction de la position dans la page.
 
@@ -17,8 +17,8 @@ import Section from '../components/Section'
 */
 const MARK = 0.55 // la ligne de repere, en fraction de la hauteur d'ecran
 const DOT_TOP = '0.55rem' // le point est un peu sous le haut de l'etape
-const LIT = '#C2410C'
-const DIM = '#a8a293'
+const LIT = '#54A4DD'
+const DIM = '#A3ABB5'
 
 function Step({ s, reduce }) {
   const ref = useRef(null)
@@ -31,8 +31,8 @@ function Step({ s, reduce }) {
     p,
     [0, 1],
     [
-      '0 0 0 4px rgba(242,240,234,1), 0 0 0 4px rgba(194,65,12,0)',
-      '0 0 0 4px rgba(242,240,234,1), 0 0 0 10px rgba(194,65,12,0.22)',
+      '0 0 0 4px rgba(242,240,234,1), 0 0 0 4px rgba(84,164,221,0)',
+      '0 0 0 4px rgba(242,240,234,1), 0 0 0 10px rgba(84,164,221,0.22)',
     ]
   )
   const body = useTransform(p, [0, 1], [0.32, 1])

@@ -37,7 +37,7 @@ function Logo({ slug, angle, r, dur, reverse, delay, go }) {
         {/* le centrage vit sur son propre element : l'animation d'echelle ecrase la transformation */}
         <div className="absolute left-0 top-0 -translate-x-1/2 -translate-y-1/2">
           <motion.span
-            className="grid place-items-center rounded-full bg-paper shadow-[0_10px_25px_-12px_rgba(36,21,13,0.55)] ring-1 ring-ink/10"
+            className="grid place-items-center rounded-full bg-paper shadow-[0_10px_25px_-12px_rgba(14,34,54,0.55)] ring-1 ring-ink/10"
             style={{ width: `${BUBBLE}cqw`, height: `${BUBBLE}cqw` }}
             initial={{ scale: 0, opacity: 0 }}
             animate={go ? { scale: 1, opacity: 1 } : { scale: 0, opacity: 0 }}
@@ -131,7 +131,7 @@ export default function Orbit({ go = true, portrait }) {
 
         {/* le portrait */}
         <motion.div
-          className="absolute left-1/2 top-1/2 aspect-square w-[40%] overflow-hidden rounded-full bg-sand shadow-[0_40px_80px_-30px_rgba(36,21,13,0.6)] ring-[6px] ring-paper"
+          className="absolute left-1/2 top-1/2 aspect-square w-[40%] overflow-hidden rounded-full bg-sand shadow-[0_40px_80px_-30px_rgba(14,34,54,0.6)] ring-[6px] ring-paper"
           initial={{ scale: 0.6, opacity: 0 }}
           animate={go ? { scale: 1, opacity: 1 } : { scale: 0.6, opacity: 0 }}
           transition={{ duration: 1, delay: 0.05, ease }}

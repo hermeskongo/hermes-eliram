@@ -4,10 +4,10 @@ import Section from '../components/Section'
 import Reveal from '../components/Reveal'
 
 const ACCENTS = {
-  frontend: '#79c0ff',
-  mobile: '#7ee787',
-  backend: '#ffa657',
-  tools: '#ff7b72',
+  frontend: '#54A4DD',
+  mobile: '#8EC5EC',
+  backend: '#BBDCF3',
+  tools: '#E6EEF5',
 }
 
 /*
@@ -121,7 +121,7 @@ export default function Expertise() {
   const { expertise, work } = content
 
   return (
-    <Section id="expertise" kicker="Expertise" lead={expertise.lead} tone="cocoa" className="[--accent:#F08A4B]">
+    <Section id="expertise" kicker="Expertise" lead={expertise.lead} tone="cocoa" className="[--accent:#54A4DD]">
       <Reveal soft>
         <ul className="dimlist border-b border-sand/15">
           {expertise.groups.map((grp, i) => (

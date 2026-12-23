@@ -206,7 +206,7 @@ export default function Header() {
       <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
         <div
           className={`pointer-events-auto mx-auto flex min-h-[52px] max-w-[1100px] items-center justify-between gap-3 rounded-full bg-paper/80 py-1.5 pl-5 pr-2 ring-1 ring-ink/10 backdrop-blur-md transition-shadow duration-300 sm:pl-6 ${
-            scrolled && !open ? 'shadow-[0_14px_40px_-18px_rgba(23,21,15,0.45)]' : 'shadow-[0_6px_24px_-16px_rgba(23,21,15,0.25)]'
+            scrolled && !open ? 'shadow-[0_14px_40px_-18px_rgba(18,26,36,0.45)]' : 'shadow-[0_6px_24px_-16px_rgba(18,26,36,0.25)]'
           }`}
         >
           <a

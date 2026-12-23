@@ -1,8 +1,8 @@
 /*
   MISE A JOUR 15/11/2026 — « MOTION » : palette chaude ajoutee (orange brule
-  #C2410C, brun cacao #24150D) sur le papier, defilement doux (Lenis), ouverture
+  #54A4DD, brun cacao #0E2236) sur le papier, defilement doux (Lenis), ouverture
   a rideaux, curseur maison, paquet de projets dans le hero, projets devoiles au
-  defilement et ouverts en grand, bloc contact orange, pied de page brun.
+  defilement et ouverts en grand, bloc contact bleu, pied de page brun.
 
   DIRECTION CONTRACT (d'origine) — "STUDIO / EDITOR"
   THESIS: a warm, black-&-white illustrated editorial portfolio whose only real
@@ -34,6 +34,7 @@ import Services from './sections/Services'
 import Contact from './sections/Contact'
 import SmoothScroll from './motion/SmoothScroll'
 import Cursor from './motion/Cursor'
+import WhatsAppButton from './components/WhatsApp'
 
 export default function App() {
   return (
@@ -52,16 +53,19 @@ export default function App() {
       <Header />
       {/* Chaque section porte sa propre largeur : certaines vont d'un bord a l'autre. */}
       <main className="relative">
+        {/* Ordre d'un visiteur qui hesite : ce que j'ai livre, ce qu'en disent
+            les clients, ce que je propose, puis qui je suis. */}
         <Hero />
-        <About />
-        <Parcours />
-        <Expertise />
         <Projects />
         <Testimonials />
         <Services />
+        <Expertise />
+        <About />
+        <Parcours />
         <Contact />
       </main>
       <Footer />
+      <WhatsAppButton />
     </SmoothScroll>
   )
 }

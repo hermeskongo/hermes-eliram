@@ -16,7 +16,7 @@ export function parseAccent(text) {
 }
 
 export function Accent({ children }) {
-  return <em className="font-serif font-normal italic tracking-normal text-[var(--accent,#C2410C)]">{children}</em>
+  return <em className="font-serif font-normal italic tracking-normal text-[var(--accent,#54A4DD)]">{children}</em>
 }
 
 /** Texte avec accents, sans animation (paragraphes). */
@@ -27,9 +27,17 @@ export function Rich({ text }) {
 export default function RevealText({ text, as = 'h2', className = '', delay = 0, stagger = 0.045, animateOnLoad = false }) {
   const reduce = useReducedMotion()
   const Tag = motion[as] || motion.h2
-  const words = parseAccent(text).flatMap((p) =>
-    p.t.split(/(\s+)/).filter((w) => w.length).map((w) => ({ w, em: p.em }))
-  )
+  // Un mot = un ou plusieurs morceaux colles (ex. « web » en italique suivi de
+  // « , ») : ils montent ensemble, et la ponctuation ne part jamais seule a la ligne.
+  const words = []
+  for (const p of parseAccent(text)) {
+    for (const w of p.t.split(/(\s+)/).filter((x) => x.length)) {
+      const space = /^\s+$/.test(w)
+      const prev = words[words.length - 1]
+      if (!space && prev && !prev.space) prev.parts.push({ w, em: p.em })
+      else words.push({ space, w, parts: [{ w, em: p.em }] })
+    }
+  }
   const plain = parseAccent(text).map((p) => p.t).join('')
 
   if (reduce) {
@@ -52,8 +60,8 @@ export default function RevealText({ text, as = 'h2', className = '', delay = 0,
       {...trigger}
       variants={{ hidden: {}, show: { transition: { staggerChildren: stagger, delayChildren: delay } } }}
     >
-      {words.map(({ w, em }, i) =>
-        /^\s+$/.test(w) ? (
+      {words.map(({ space, w, parts }, i) =>
+        space ? (
           <span key={i} aria-hidden="true">
             {w}
           </span>
@@ -66,7 +74,7 @@ export default function RevealText({ text, as = 'h2', className = '', delay = 0,
                 show: { y: '0%', rotate: 0, transition: { duration: 0.9, ease } },
               }}
             >
-              {em ? <Accent>{w}</Accent> : w}
+              {parts.map((s, j) => (s.em ? <Accent key={j}>{s.w}</Accent> : <span key={j}>{s.w}</span>))}
             </motion.span>
           </span>
         )

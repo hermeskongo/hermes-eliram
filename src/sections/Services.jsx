@@ -2,17 +2,21 @@ import { useRef, useState } from 'react'
 import { motion } from 'framer-motion'
 import { content } from '../content'
 import Section from '../components/Section'
+import { chooseProject } from '../motion/contactDraft'
 
 const ease = [0.16, 1, 0.3, 1]
 
 /*
-  Les services, en deux onglets (Particuliers / En entreprise), chacun avec
+  Les services, en deux onglets (Entreprises / Independants et commerces), chacun avec
   quatre cartes compactes (2 × 2) sur fond sable : une icone dessinee au trait,
   le titre, une courte description et une fleche, sur une seule ligne. Au
-  survol, un aplat orange monte du bas, l'icone grossit legerement et la fleche
-  tourne ; tout revient en place quand la souris s'en va. Chaque carte ouvre un
-  e-mail deja titre avec le service choisi. Sur telephone, elles s'empilent sur
-  une colonne.
+  survol, un aplat bleu monte du bas, l'icone grossit legerement et la fleche
+  tourne ; tout revient en place quand la souris s'en va. Chaque carte descend
+  au formulaire du contact avec le service deja choisi. Sur telephone, elles
+  s'empilent sur une colonne.
+
+  Sous les onglets, le deroule d'un projet en quatre etapes et la mention
+  « sur devis » : ce qu'un client se demande avant d'ecrire.
 */
 const stroke = {
   fill: 'none',
@@ -92,19 +96,12 @@ const ICONS = {
 }
 
 export default function Services() {
-  const { services, identity } = content
+  const { services } = content
   const [tab, setTab] = useState(0)
   const tabRefs = useRef([])
   const active = services.audiences[tab]
-  const mail = (title) =>
-    `mailto:${identity.email}?subject=${encodeURIComponent(`Projet : ${title} (${active.label})`)}&body=${encodeURIComponent(
-      `Bonjour Hermes,\n\nJe souhaite un projet de type « ${title} » (${active.label.toLowerCase()}).\n\nMon besoin : `
-    )}`
-
-  const joinMail = (j) =>
-    `mailto:${identity.email}?subject=${encodeURIComponent(j.subject)}&body=${encodeURIComponent(
-      `Bonjour Hermes,\n\nNous aimerions échanger sur une collaboration à distance.\n\nNotre entreprise : \nLe poste ou la mission : `
-    )}`
+  // Le nom du service tel qu'il apparait dans le menu du formulaire.
+  const typeFor = (title) => (title === 'Application e-commerce' ? 'Boutique en ligne' : title)
 
   // Fleches gauche/droite, Debut, Fin : le focus suit l'onglet choisi.
   const onKeyDown = (e) => {
@@ -149,7 +146,16 @@ export default function Services() {
                   transition={{ duration: 0.5, ease }}
                 />
               )}
-              <span className="relative">{a.label}</span>
+              <span className="relative">
+                {a.short ? (
+                  <>
+                    <span className="sm:hidden">{a.short}</span>
+                    <span className="hidden sm:inline">{a.label}</span>
+                  </>
+                ) : (
+                  a.label
+                )}
+              </span>
             </button>
           )
         })}
@@ -168,11 +174,12 @@ export default function Services() {
             >
               {/* Carte compacte : l'icone, le texte, la fleche, sur une seule ligne. */}
               <a
-                href={mail(s.title)}
-                data-cursor="Écrire"
-                className="group relative flex h-full items-center gap-4 overflow-hidden rounded-[1.6rem] bg-paper p-4 ring-1 ring-ink/10 transition-shadow duration-500 hover:shadow-[0_24px_50px_-28px_rgba(36,21,13,0.45)] sm:gap-5 sm:p-5"
+                href="#contact"
+                onClick={() => chooseProject(typeFor(s.title))}
+                data-cursor="Choisir"
+                className="group relative flex h-full items-center gap-4 overflow-hidden rounded-[1.6rem] bg-paper p-4 ring-1 ring-ink/10 transition-shadow duration-500 hover:shadow-[0_24px_50px_-28px_rgba(14,34,54,0.45)] sm:gap-5 sm:p-5"
               >
-                {/* l'aplat orange qui monte au survol */}
+                {/* l'aplat bleu qui monte au survol */}
                 <span
                   aria-hidden="true"
                   className="absolute inset-0 origin-bottom scale-y-0 bg-ember transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-y-100 group-focus-visible:scale-y-100"
@@ -206,8 +213,9 @@ export default function Services() {
         {active.join && (
           <motion.a
             key={`${active.id}-join`}
-            href={joinMail(active.join)}
-            data-cursor="Écrire"
+            href="#contact"
+            onClick={() => chooseProject(active.join.type)}
+            data-cursor="Choisir"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.4 }}
@@ -230,6 +238,32 @@ export default function Services() {
             </span>
           </motion.a>
         )}
+      </div>
+
+      {/* Le deroule d'un projet, commun aux deux onglets. */}
+      <div className="mt-16 sm:mt-20">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
+          <h3 className="font-display text-[clamp(1.5rem,2.6vw,2rem)] font-semibold tracking-[-0.02em] text-ink">
+            {services.process.title}
+          </h3>
+          <p className="text-pretty font-light text-graphite">{services.process.note}</p>
+        </div>
+        <ol className="mt-8 grid grid-cols-1 gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
+          {services.process.steps.map((st, i) => (
+            <motion.li
+              key={st.title}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.4 }}
+              transition={{ duration: 0.8, delay: i * 0.07, ease }}
+              className="border-t border-ink/15 pt-5"
+            >
+              <span className="tabular font-mono text-xs tracking-[0.16em] text-ember">{String(i + 1).padStart(2, '0')}</span>
+              <h4 className="mt-3 font-display text-lg font-semibold tracking-[-0.01em] text-ink">{st.title}</h4>
+              <p className="mt-2 text-pretty text-sm font-light leading-relaxed text-graphite">{st.text}</p>
+            </motion.li>
+          ))}
+        </ol>
       </div>
     </Section>
   )

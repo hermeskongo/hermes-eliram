@@ -3,6 +3,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScro
 import { content } from '../content'
 import Section from '../components/Section'
 import { useLenis } from '../motion/SmoothScroll'
+import { chooseProject } from '../motion/contactDraft'
 import { useMedia } from '../hooks/useScrub'
 
 const ease = [0.16, 1, 0.3, 1]
@@ -54,7 +55,7 @@ function Cover({ p, className, style, transition }) {
   )
 }
 
-function Links({ p, dark = false, onClose, limit }) {
+function Links({ p, dark = false, onClose, limit, compact = false }) {
   const lenis = useLenis()
   const all = p.links?.length ? p.links : p.url ? [{ label: 'Voir le projet', url: p.url }] : []
   const links = limit ? all.slice(0, limit) : all
@@ -79,11 +80,12 @@ function Links({ p, dark = false, onClose, limit }) {
           key={l.label}
           href={l.url}
           {...(l.internal ? { onClick: (e) => go(e, l.url.slice(1)) } : { target: '_blank', rel: 'noreferrer' })}
-          className={`group/l inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 font-mono text-xs uppercase tracking-[0.1em] ring-1 transition-colors duration-300 ${
-            dark ? 'text-sand ring-sand/25 hover:bg-sand hover:text-cocoa' : 'text-ink ring-ink/15 hover:bg-ink hover:text-paper'
-          }`}
+          {...(compact ? { 'aria-label': l.label, title: l.label } : {})}
+          className={`group/l inline-flex min-h-[44px] items-center rounded-full font-mono text-xs uppercase tracking-[0.1em] ring-1 transition-colors duration-300 ${
+            compact ? 'w-11 justify-center' : 'gap-2 px-4'
+          } ${dark ? 'text-sand ring-sand/25 hover:bg-sand hover:text-cocoa' : 'text-ink ring-ink/15 hover:bg-ink hover:text-paper'}`}
         >
-          {l.label}
+          {!compact && l.label}
           <span className="transition-transform duration-300 group-hover/l:-translate-y-0.5 group-hover/l:translate-x-0.5">
             {l.internal ? '↓' : '↗'}
           </span>
@@ -94,11 +96,48 @@ function Links({ p, dark = false, onClose, limit }) {
 }
 
 /*
+  « Le même pour moi » : choisit dans le formulaire du contact le type de
+  projet (`similar`) et le projet de reference, puis descend au contact. Dans
+  la fiche ouverte, on la ferme d'abord.
+*/
+function SameButton({ p, dark = false, onClose }) {
+  const lenis = useLenis()
+  if (!p.similar) return null
+  const onClick = (e) => {
+    chooseProject(p.similar, p.name)
+    if (!onClose) return // sur la carte, le lien #contact fait defiler tout seul
+    e.preventDefault()
+    onClose()
+    setTimeout(() => {
+      const el = document.getElementById('contact')
+      if (!el) return
+      if (lenis) lenis.scrollTo(el, { offset: -76 })
+      else el.scrollIntoView({ behavior: 'smooth' })
+    }, 700)
+  }
+  return (
+    <a
+      href="#contact"
+      onClick={onClick}
+      data-cursor="Choisir"
+      className={`group/s inline-flex min-h-[44px] items-center gap-2 whitespace-nowrap rounded-full px-4 font-mono text-xs uppercase tracking-[0.1em] transition-colors duration-300 ${
+        dark ? 'bg-clay text-cocoa hover:bg-sand' : 'bg-ember text-paper hover:bg-ember2'
+      }`}
+    >
+      Le même pour moi
+      <span aria-hidden="true" className="transition-transform duration-300 group-hover/s:rotate-45">↗</span>
+    </a>
+  )
+}
+
+/*
   Une carte de projet, dans la rangee horizontale. La couverture ouvre la fiche
   (elle grandit depuis sa place jusqu'au plein ecran, meme layoutId que la
   fiche) ; dessous : numero, annee, categorie, nom, texte court, tags, boutons.
 */
 const CARD_TAGS = 4
+// La carte vedette (`featured`) a une image en 2:1 au lieu de 3:2 : elle est
+// 4/3 plus large pour la meme hauteur, et porte l'etiquette « Projet phare ».
 
 function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
   const extra = (p.tags?.length || 0) - CARD_TAGS
@@ -109,7 +148,7 @@ function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
         onClick={() => onOpen(i)}
         data-cursor="Ouvrir"
         aria-label={`Ouvrir la fiche — ${p.name}`}
-        className="group relative block aspect-[3/2] w-full overflow-hidden rounded-[1.6rem] bg-paper2"
+        className={`group relative block w-full overflow-hidden rounded-[1.6rem] bg-paper2 ${p.featured ? 'aspect-[3/2] sm:aspect-[2/1]' : 'aspect-[3/2]'}`}
       >
         {!open && <Cover p={p} className="absolute inset-0 h-full w-full object-cover" />}
         <span className="absolute inset-0 bg-cocoa/0 transition-colors duration-500 group-hover:bg-cocoa/15" />
@@ -117,17 +156,18 @@ function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
 
       <div className="mt-5 flex flex-1 flex-col">
         <div className="flex items-baseline justify-between gap-4">
-          <span className="font-display text-[clamp(2rem,3.2vw,2.8rem)] font-extrabold leading-none tracking-tight text-transparent [-webkit-text-stroke:1.5px_rgb(194,65,12)]">
+          <span className="font-display text-[clamp(2rem,3.2vw,2.8rem)] font-extrabold leading-none tracking-tight text-transparent [-webkit-text-stroke:1.5px_rgb(84,164,221)]">
             {String(i + 1).padStart(2, '0')}
           </span>
           <span className="font-mono text-xs tabular text-muted">{p.year}</span>
         </div>
         <div className="mt-3 flex min-h-[1.75rem] flex-wrap items-center gap-2.5 font-mono text-xs uppercase tracking-[0.14em] text-muted">
+          {p.featured && <span className="rounded-full bg-ember px-2.5 py-0.5 text-paper">Projet phare</span>}
           {p.category}
           <Badge p={p} />
         </div>
         <h3 className="font-display mt-2 text-[clamp(1.6rem,2.4vw,2.2rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-ink">{p.name}</h3>
-        <p className="mt-3 line-clamp-3 min-h-[4.875em] text-pretty font-light leading-relaxed text-graphite [@media(max-height:780px)]:line-clamp-2 [@media(max-height:780px)]:min-h-[3.25em]">{p.blurb}</p>
+        <p className="mt-3 line-clamp-3 min-h-[4.875em] text-pretty font-light leading-relaxed text-graphite [@media(max-height:780px)]:line-clamp-2 [@media(max-height:780px)]:min-h-[3.25em]">{p.pitch || p.blurb}</p>
         {p.tags?.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-2 [@media(max-height:780px)]:hidden">
             {p.tags.slice(0, CARD_TAGS).map((t) => (
@@ -147,7 +187,8 @@ function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
             Détails
             <span className="transition-transform duration-300 group-hover/d:translate-x-0.5">→</span>
           </button>
-          <Links p={p} limit={1} />
+          <SameButton p={p} />
+          <Links p={p} limit={1} compact={!!p.similar} />
         </div>
       </div>
     </article>
@@ -215,7 +256,13 @@ function Detail({ p, onClose }) {
             <h3 className="font-display mt-3 text-[clamp(2.6rem,6vw,4.6rem)] font-extrabold leading-[0.95] tracking-[-0.04em]">{p.name}</h3>
           </div>
           <div className="md:col-span-7">
-            <p className="text-pretty text-lg font-light leading-relaxed text-sand/85 sm:text-xl">{p.blurb}</p>
+            <p className="text-pretty text-lg font-light leading-relaxed text-sand sm:text-xl">{p.pitch || p.blurb}</p>
+            {p.pitch && (
+              <>
+                <h4 className="mt-8 font-mono text-xs uppercase tracking-[0.18em] text-sand/60">En détail</h4>
+                <p className="mt-3 text-pretty font-light leading-relaxed text-sand/75">{p.blurb}</p>
+              </>
+            )}
             {p.participation && (
               <div className="mt-8 rounded-2xl bg-black/20 p-5 ring-1 ring-sand/10 sm:p-6">
                 <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-clay">Ma participation</h4>
@@ -246,7 +293,8 @@ function Detail({ p, onClose }) {
                 ))}
               </ul>
             )}
-            <div className="mt-8">
+            <div className="mt-8 flex flex-wrap gap-2.5">
+              <SameButton p={p} dark onClose={onClose} />
               <Links p={p} dark onClose={onClose} />
             </div>
           </div>
@@ -311,7 +359,7 @@ function SwipeRow({ projects, open, onOpen }) {
         className="no-scrollbar -mx-6 flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-px-6 px-6 pb-2 sm:-mx-10 sm:scroll-px-10 sm:px-10"
       >
         {projects.map((p, i) => (
-          <ProjectCard key={p.name} p={p} i={i} onOpen={onOpen} open={open === i} className="w-[84%] snap-start sm:w-[58%] md:w-[44%]" />
+          <ProjectCard key={p.name} p={p} i={i} onOpen={onOpen} open={open === i} className={p.featured ? 'w-[84%] snap-start sm:w-[72%] md:w-[60%]' : 'w-[84%] snap-start sm:w-[58%] md:w-[44%]'} />
         ))}
       </div>
       <div className="mt-6 flex items-center justify-between gap-4">
@@ -396,7 +444,9 @@ function PinnedRow({ projects, open, onOpen }) {
               onOpen={onOpen}
               open={open === i}
               onFocus={() => reveal(i)}
-              className="w-[clamp(380px,min(40vw,60svh),600px)]"
+              className={
+                p.featured ? 'w-[clamp(507px,min(53.3vw,80svh),800px)]' : 'w-[clamp(380px,min(40vw,60svh),600px)]'
+              }
             />
           ))}
         </motion.div>

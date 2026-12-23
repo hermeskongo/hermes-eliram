@@ -6,9 +6,10 @@ import { useSectionProgress, useScrub } from '../hooks/useScrub'
 
 /*
   Enveloppe des sections claires : un numero et une etiquette en mono, un trait
-  orange qui se trace a mesure que le titre monte dans l'ecran, puis le titre,
+  bleu qui se trace a mesure que le titre monte dans l'ecran, puis le titre,
   revele mot par mot. Le numero suit l'ordre de la navigation. `tone` choisit le
-  fond pour rythmer la page : paper (clair), dune (sable), cocoa (brun), olive.
+  fond pour rythmer la page : paper (creme), dune (bleu pale), cocoa (bleu nuit),
+  olive (bleu ocean).
   `dark` reste un raccourci pour cocoa.
 */
 const TONES = {
