@@ -133,6 +133,8 @@ export const content = {
     },
   },
 
+  // `pitch` : une phrase en langage client, sur la carte et en tete de la
+  // fiche. `blurb` : le detail technique, dans la fiche ouverte.
   work: {
     lead: 'Une sélection de *projets*.',
     projects: [
@@ -141,6 +143,7 @@ export const content = {
         year: '2026',
         category: 'Mobile · Plateforme',
         badge: 'En production',
+        pitch: "Une plateforme de livraison complète : trois applications publiées sur l'App Store et Google Play, pour les clients, les livreurs et les partenaires, avec un suivi en temps réel.",
         blurb:
           "Plateforme de livraison multi-acteurs, conçue et développée de bout en bout : trois applications mobiles publiées sur l'App Store et Google Play — client, livreur, partenaire — deux back-offices web et une API centrale qui orchestre commandes, courses et paiements. Suivi des livraisons en temps réel, notifications push, files de tâches et commissions calculées à la course.",
         tags: ['Flutter', 'Node.js', 'PostgreSQL', 'Socket.IO', 'Redis', 'Docker', 'Git'],
@@ -165,6 +168,7 @@ export const content = {
         category: 'Infrastructure · Mission',
         badge: 'Travail en équipe',
         badgeColor: '#ffa657',
+        pitch: "Une messagerie professionnelle sur le propre serveur du client : envoi et réception vérifiés avec Gmail et Outlook, sans interrompre les six sites déjà en ligne.",
         blurb:
           "Serveur mail auto-hébergé pour QuakBox, mis en place sur le serveur du client, au sein de l'équipe de Gatien Georges. Mailcow (Postfix, Dovecot, Rspamd, webmail) branché derrière le nginx existant sans interrompre les six sites déjà en production ; TLS sur tous les ports, authentification complète du domaine (SPF, DKIM, DMARC, DNS inverse), 52 alias, et envoi et réception vérifiés avec Gmail et Outlook.",
         tags: ['Mailcow', 'Postfix', 'Dovecot', 'Nginx', 'Docker', 'DNS'],
@@ -184,6 +188,7 @@ export const content = {
         year: '2026',
         category: 'E-commerce · Fullstack',
         badge: 'En ligne',
+        pitch: "La boutique en ligne d'une marque de prêt-à-porter féminin à Abidjan : les clientes commandent et suivent leur commande, la gérante pilote tout depuis son tableau de bord.",
         blurb:
           "Boutique en ligne de prêt-à-porter féminin à Abidjan, avec son espace de gestion : catalogue de 27 pièces par famille, panier, commande finalisée sur WhatsApp, suivi de commande par lien et avis déposés après livraison. Côté gérante : tableau de bord, articles et photos, commandes avec export Excel, promotions et newsletter. Site, API Express et PostgreSQL, administration en React, hébergés sur Cloudflare et Railway.",
         tags: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Drizzle', 'Cloudflare', 'Git'],
@@ -200,6 +205,7 @@ export const content = {
         year: '2026',
         category: 'E-commerce · Fullstack',
         badge: 'En production',
+        pitch: "Une boutique en ligne de matériel apicole pour l'Afrique de l'Ouest, avec un back-office qui suit les commandes en temps réel et le chiffre d'affaires.",
         blurb:
           "Boutique e-commerce complète de matériel apicole pour l'Afrique de l'Ouest : catalogue filtré par catégorie, panier, checkout et suivi de commande. Le tout doublé d'un back-office admin complet — gestion des produits, commandes en temps réel et analytics (chiffre d'affaires, panier moyen, top produits). Next.js, PostgreSQL/Prisma et authentification NextAuth.",
         tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'NextAuth', 'Git'],
@@ -212,6 +218,7 @@ export const content = {
         name: 'Habitudes',
         year: '2026',
         category: 'Mobile',
+        pitch: "Une application mobile pour suivre ses habitudes, qui fonctionne entièrement sans connexion : séries, historique sur six mois et statistiques.",
         blurb:
           "Suivi d'habitudes 100 % hors-ligne : séries, heatmap sur six mois et statistiques par habitude.",
         tags: ['Flutter', 'Dart', 'Riverpod', 'SQLite', 'Git'],
@@ -223,6 +230,7 @@ export const content = {
         name: 'Fluently',
         year: '2026',
         category: 'Web · Fullstack',
+        pitch: "Une plateforme pour pratiquer une langue avec d'autres personnes : mise en relation par langues, messagerie instantanée et appels vidéo.",
         blurb:
           "Plateforme d'échange linguistique : matching par langues, messagerie temps réel et appels vidéo.",
         tags: ['React', 'Express', 'PostgreSQL', 'Stream SDK', 'Git'],
@@ -235,6 +243,7 @@ export const content = {
         year: '2026',
         category: 'Outil · CLI',
         badge: 'Open source · npm',
+        pitch: "Un outil open source pour développeurs, publié sur npm : il remplit une base PostgreSQL de données réalistes en lisant sa structure.",
         blurb:
           'Projet open source, publié sur npm : génère des jeux de données PostgreSQL cohérents en lisant le schéma — clés étrangères, contraintes et données réalistes, sans fichiers de seed à maintenir.',
         tags: ['TypeScript', 'PostgreSQL', 'Node.js', 'CLI', 'Git'],
@@ -254,6 +263,7 @@ export const content = {
         category: 'IoT · Embarqué',
         badge: '2ᵉ place · Smart-Elec 2026',
         badgeColor: '#ffa657',
+        pitch: "Une station météo connectée, primée au concours Smart-Elec 2026 : mesures en direct sur un tableau de bord web et ventilateur piloté automatiquement.",
         blurb:
           "Station météo connectée, primée au concours Smart-Elec 2026 : température, humidité, pression et luminosité en temps réel, avec pilotage automatique et manuel d'un ventilateur. Arduino et capteurs, backend Python, dashboard web live.",
         tags: ['Arduino', 'Python', 'Flask-SocketIO', 'IoT', 'Git'],

@@ -127,7 +127,7 @@ function ProjectCard({ p, i, onOpen, open, onFocus, className = '' }) {
           <Badge p={p} />
         </div>
         <h3 className="font-display mt-2 text-[clamp(1.6rem,2.4vw,2.2rem)] font-semibold leading-[1.04] tracking-[-0.03em] text-ink">{p.name}</h3>
-        <p className="mt-3 line-clamp-3 min-h-[4.875em] text-pretty font-light leading-relaxed text-graphite [@media(max-height:780px)]:line-clamp-2 [@media(max-height:780px)]:min-h-[3.25em]">{p.blurb}</p>
+        <p className="mt-3 line-clamp-3 min-h-[4.875em] text-pretty font-light leading-relaxed text-graphite [@media(max-height:780px)]:line-clamp-2 [@media(max-height:780px)]:min-h-[3.25em]">{p.pitch || p.blurb}</p>
         {p.tags?.length > 0 && (
           <ul className="mt-4 flex flex-wrap gap-2 [@media(max-height:780px)]:hidden">
             {p.tags.slice(0, CARD_TAGS).map((t) => (
@@ -215,7 +215,13 @@ function Detail({ p, onClose }) {
             <h3 className="font-display mt-3 text-[clamp(2.6rem,6vw,4.6rem)] font-extrabold leading-[0.95] tracking-[-0.04em]">{p.name}</h3>
           </div>
           <div className="md:col-span-7">
-            <p className="text-pretty text-lg font-light leading-relaxed text-sand/85 sm:text-xl">{p.blurb}</p>
+            <p className="text-pretty text-lg font-light leading-relaxed text-sand sm:text-xl">{p.pitch || p.blurb}</p>
+            {p.pitch && (
+              <>
+                <h4 className="mt-8 font-mono text-xs uppercase tracking-[0.18em] text-sand/60">En détail</h4>
+                <p className="mt-3 text-pretty font-light leading-relaxed text-sand/75">{p.blurb}</p>
+              </>
+            )}
             {p.participation && (
               <div className="mt-8 rounded-2xl bg-black/20 p-5 ring-1 ring-sand/10 sm:p-6">
                 <h4 className="font-mono text-xs uppercase tracking-[0.18em] text-clay">Ma participation</h4>
