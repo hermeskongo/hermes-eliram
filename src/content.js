@@ -15,9 +15,9 @@ export const content = {
     intro:
       'Ingénieur logiciel. Je conçois et livre des produits complets, du premier écran à la production.',
     // Phrase du hero. Les mots entre *asterisques* passent en italique orange.
-    tagline: 'Je conçois et livre des produits *complets*, du premier écran à la *production*.',
+    tagline: 'Je crée des *sites web*, des boutiques en ligne et des *applications*, de la maquette à la mise en ligne.',
     // Sous la phrase du hero : a qui je m'adresse en premier.
-    audience: 'Pour les entreprises et les équipes produit : une mission, un produit à construire de bout en bout, ou un développeur de plus dans votre équipe, à distance.',
+    audience: 'Pour les entreprises et les commerces, à Ouagadougou comme à distance. Je m’occupe de tout, de l’interface au serveur.',
     // Ligne de preuve sous les boutons du hero : le projet phare.
     highlight: {
       name: 'Elgo',
