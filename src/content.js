@@ -270,37 +270,22 @@ export const content = {
   // dans Services.jsx (vitrine, saas, ecom, mobile, api, reprise).
   services: {
     lead: 'Ce que je *conçois* pour vous.',
+    // Le deroule d'un projet, sous les cartes. Pas de prix affiche : sur devis.
+    process: {
+      title: 'Comment on travaille',
+      note: 'Tarif sur devis : le prix et le délai sont fixés avant de commencer.',
+      steps: [
+        { title: 'On échange', text: 'Par message ou en appel : votre besoin, vos délais et votre budget.' },
+        { title: 'Un devis clair', text: 'Ce qui sera livré, le prix et le délai, par écrit.' },
+        { title: 'Le développement', text: 'Après validation et acompte, je construis et je vous montre l’avancement régulièrement.' },
+        { title: 'La mise en ligne', text: 'Livraison, prise en main, et je reste joignable pour la suite.' },
+      ],
+    },
+    // Le premier onglet est celui ouvert par defaut : les entreprises.
     audiences: [
       {
-        id: 'particuliers',
-        label: 'Particuliers',
-        intro: 'Indépendant, artisan, créateur : un outil à votre mesure, que vous pouvez faire vivre seul.',
-        items: [
-          {
-            icon: 'vitrine',
-            title: 'Site vitrine',
-            desc: 'Un site rapide et soigné qui présente votre activité et transforme les visiteurs en contacts.',
-          },
-          {
-            icon: 'ecom',
-            title: 'Boutique en ligne',
-            desc: 'Catalogue, panier et paiement en ligne pour vendre sans intermédiaire, avec un espace pour tout gérer.',
-          },
-          {
-            icon: 'mobile',
-            title: 'Application mobile',
-            desc: 'iOS et Android, de la maquette à la publication sur les stores.',
-          },
-          {
-            icon: 'reprise',
-            title: 'Reprise de projet',
-            desc: 'Un site ou une application à terminer, un bug à corriger : je reprends, je stabilise et je mets en ligne.',
-          },
-        ],
-      },
-      {
         id: 'entreprises',
-        label: 'En entreprise',
+        label: 'Entreprises',
         intro: 'Un produit, un outil interne ou un développeur de plus dans votre équipe : un back-end solide, testé, et une vraie collaboration à distance.',
         items: [
           {
@@ -327,10 +312,38 @@ export const content = {
         // Bandeau sous les cartes : l'offre d'integrer l'equipe, a distance.
         join: {
           title: 'Intégrer votre équipe, à distance',
-          desc: 'Je suis aussi ouvert à une collaboration plus durable : rejoindre votre entreprise comme développeur, en remote, et travailler avec vos équipes.',
+          desc: 'Je suis aussi ouvert à une collaboration plus durable : rejoindre votre entreprise comme développeur, à distance, et travailler avec vos équipes.',
           cta: 'Proposer une collaboration',
           type: 'Collaboration à distance', // choix du formulaire du contact
         },
+      },
+      {
+        id: 'commerces',
+        label: 'Indépendants et commerces',
+        short: 'Commerces', // libelle de l'onglet sur telephone
+        intro: 'Commerçant, artisan, indépendant, créateur : un outil à votre mesure, que vous pouvez faire vivre seul.',
+        items: [
+          {
+            icon: 'vitrine',
+            title: 'Site vitrine',
+            desc: 'Un site rapide et soigné qui présente votre activité et transforme les visiteurs en contacts.',
+          },
+          {
+            icon: 'ecom',
+            title: 'Boutique en ligne',
+            desc: 'Catalogue, panier et paiement en ligne pour vendre sans intermédiaire, avec un espace pour tout gérer.',
+          },
+          {
+            icon: 'mobile',
+            title: 'Application mobile',
+            desc: 'iOS et Android, de la maquette à la publication sur les stores.',
+          },
+          {
+            icon: 'reprise',
+            title: 'Reprise de projet',
+            desc: 'Un site ou une application à terminer, un bug à corriger : je reprends, je stabilise et je mets en ligne.',
+          },
+        ],
       },
     ],
   },
