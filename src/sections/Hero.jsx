@@ -73,6 +73,8 @@ export default function Hero() {
         <motion.p {...fade(go, 0)} className="mb-6 flex items-center gap-3 font-mono text-sm uppercase tracking-[0.22em] text-muted">
           <span className="h-px w-8 bg-ember" aria-hidden="true" />
           {identity.role}
+          <span aria-hidden="true">·</span>
+          {identity.location}
         </motion.p>
 
         <h1 className="font-display text-[clamp(3.4rem,11vw,8.2rem)] font-extrabold leading-[0.88] tracking-[-0.045em] text-ink">
@@ -132,7 +134,7 @@ export default function Hero() {
       </motion.div>
 
       <motion.div style={{ y: wide ? deckY : 0, rotate: wide ? deckR : 0 }} className="w-full">
-        <Orbit go={go} portrait={{ src: '/personal-brand.webp', alt: 'Portrait de Hermes' }} />
+        <Orbit go={go} portrait={{ src: '/personal-brand.webp', alt: `Portrait de ${identity.name}` }} />
       </motion.div>
     </section>
   )

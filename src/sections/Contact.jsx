@@ -175,6 +175,9 @@ export default function Contact() {
                 <span className="h-px w-8 bg-paper/60" aria-hidden="true" />
                 {contact.response}
               </p>
+              <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-paper/75">
+                {identity.location} ({identity.timezone}) · à distance
+              </p>
 
               {/* Les moyens directs, du plus rapide au plus formel. */}
               <ul className="mt-10 space-y-3">

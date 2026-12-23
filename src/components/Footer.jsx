@@ -11,7 +11,7 @@ const ease = [0.16, 1, 0.3, 1]
 export default function Footer() {
   const { identity, nav } = content
   const reduce = useReducedMotion()
-  const name = identity.given
+  const name = identity.name
 
   return (
     <footer className="relative overflow-hidden bg-cocoa text-sand">
@@ -24,6 +24,9 @@ export default function Footer() {
             </p>
             <a href={`mailto:${identity.email}`} className="mt-6 inline-flex min-h-[44px] items-center font-mono text-sm text-clay underline decoration-clay/40 underline-offset-4 hover:decoration-clay">
               {identity.email}
+            </a>
+            <a href={identity.whatsapp.url} target="_blank" rel="noreferrer" className="mt-1 flex min-h-[44px] w-fit items-center font-mono text-sm text-sand/70 transition-colors hover:text-sand">
+              WhatsApp {identity.whatsapp.label} ↗
             </a>
           </div>
           <nav aria-label="Pied de page">
@@ -61,14 +64,14 @@ export default function Footer() {
 
         {/*
           Le nom remplit la largeur de son conteneur, jamais plus : la taille se
-          calcule en cqw (largeur du conteneur), pas en vw, pour que « Hermes
-          Eliram » tienne en entier a toutes les tailles d'ecran. 15 cqw laisse de la
+          calcule en cqw (largeur du conteneur), pas en vw, pour que « Hermès
+          Kongo » tienne en entier a toutes les tailles d'ecran. 15 cqw laisse de la
           marge : Bricolage Grotesque s'elargit a petite taille (axe optique), le
           texte n'est donc pas strictement proportionnel a la taille.
         */}
         <div className="[container-type:inline-size]">
           <motion.p
-            aria-label={`${identity.family} ${name}`}
+            aria-label={name}
             className="flex select-none justify-center overflow-hidden whitespace-nowrap pt-6 font-display text-[15cqw] font-extrabold leading-[0.85] tracking-[-0.05em] text-sand"
             initial="hidden"
             whileInView="show"
@@ -89,7 +92,7 @@ export default function Footer() {
         </div>
 
         <div className="border-t border-sand/15 py-6 font-mono text-[0.7rem] uppercase tracking-[0.16em] text-sand/55">
-          <span>© {new Date().getFullYear()} {identity.family} {identity.given}</span>
+          <span>© {new Date().getFullYear()} {identity.name} · {identity.location}</span>
         </div>
       </div>
     </footer>

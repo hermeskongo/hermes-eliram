@@ -3,10 +3,15 @@
 
 export const content = {
   identity: {
+    // Nom public, ecrit pareil partout (accueil, pied de page, onglet, apercu).
+    name: 'Hermès Kongo',
     family: 'KONGO',
-    given: 'Hermes Eliram',
-    display: 'Hermes\nEliram', // hero name, \n = line break
-    role: 'Fullstack Engineer',
+    given: 'Hermès Eliram',
+    display: 'Hermès\nKongo', // hero name, \n = line break
+    role: 'Ingénieur logiciel',
+    // Ou je suis : utile a un client local comme a une equipe a distance.
+    location: 'Ouagadougou',
+    timezone: 'GMT',
     intro:
       'Ingénieur logiciel. Je conçois et livre des produits complets, du premier écran à la production.',
     // Phrase du hero. Les mots entre *asterisques* passent en italique orange.
@@ -15,7 +20,7 @@ export const content = {
     audience: 'Pour les entreprises et les équipes produit : une mission, un produit à construire de bout en bout, ou un développeur de plus dans votre équipe, à distance.',
     // Repères de la section À propos : seulement des faits verifiables dans les projets ci-dessous.
     stats: [
-      { value: 8, label: 'projets livrés' },
+      { value: 8, label: 'projets réalisés' },
       { value: 3, label: 'apps publiées sur les stores' },
       { value: 2, suffix: 'ᵉ', label: 'place au concours Smart-Elec 2026' },
     ],
