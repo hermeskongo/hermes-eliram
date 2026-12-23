@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { motion, useReducedMotion, useScroll } from 'framer-motion'
+import { motion, useScroll } from 'framer-motion'
 import { content } from '../content'
 import Orbit from '../components/Orbit'
 import Magnetic from '../motion/Magnetic'
@@ -11,41 +11,13 @@ import { useScrub, useMedia } from '../hooks/useScrub'
 const ease = [0.16, 1, 0.3, 1]
 
 /*
-  Premier ecran : a gauche, le nom en tres grand, qui s'ecrit lettre par lettre
-  a la fin de l'ouverture, puis la phrase (mots d'accent en italique bleu),
-  a qui elle s'adresse, puis les boutons (demarrer un projet, le CV) et le
+  Premier ecran : a gauche, ce que je fais en grand titre (mots d'accent en
+  italique bleu), qui s'ecrit mot par mot a la fin de l'ouverture ; au-dessus,
+  en petit, le nom, le metier et la ville ; puis a qui ca s'adresse, puis les boutons (demarrer un projet, le CV) et le
   projet phare en une ligne, qui mene aux projets. A droite, l'orbite : le portrait au centre, ses outils
   qui gravitent autour. Au defilement, texte et orbite s'ecartent legerement
   (profondeur), sur grand ecran seulement.
 */
-function Name({ text, go, delay }) {
-  const reduce = useReducedMotion()
-  if (reduce) return <span className="block">{text}</span>
-  return (
-    <motion.span
-      className="block overflow-hidden pb-[0.06em]"
-      aria-label={text}
-      initial="hidden"
-      animate={go ? 'show' : 'hidden'}
-      variants={{ hidden: {}, show: { transition: { staggerChildren: 0.05, delayChildren: delay } } }}
-    >
-      {text.split('').map((c, i) => (
-        <motion.span
-          key={i}
-          aria-hidden="true"
-          className="inline-block will-change-transform"
-          variants={{
-            hidden: { y: '110%', rotate: 8 },
-            show: { y: '0%', rotate: 0, transition: { duration: 1, ease } },
-          }}
-        >
-          {c}
-        </motion.span>
-      ))}
-    </motion.span>
-  )
-}
-
 const fade = (go, delay) => ({
   initial: { opacity: 0, y: 24 },
   animate: go ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 },
@@ -54,7 +26,6 @@ const fade = (go, delay) => ({
 
 export default function Hero() {
   const { identity } = content
-  const [line1, line2] = identity.display.split('\n')
   const go = useIntroDone()
   const wide = useMedia('(min-width: 1024px)')
 
@@ -74,33 +45,24 @@ export default function Hero() {
         <motion.p {...fade(go, 0)} className="mb-6 flex items-center gap-3 font-mono text-sm uppercase tracking-[0.22em] text-muted">
           <span className="h-px w-8 bg-ember" aria-hidden="true" />
           <span>
-            {identity.role} · {identity.location}
+            {identity.name} · {identity.role} · {identity.location}
           </span>
         </motion.p>
 
-        <h1 className="font-display text-[clamp(3.4rem,11vw,8.2rem)] font-extrabold leading-[0.88] tracking-[-0.045em] text-ink">
-          <Name text={line1} go={go} delay={0.05} />
-          <Name text={line2} go={go} delay={0.25} />
+        {/* Le grand titre : ce que je fais, pas mon nom. */}
+        <h1 className="max-w-[13.5em] text-pretty font-display text-[clamp(2.4rem,min(5vw,9svh),4.4rem)] font-extrabold leading-[1] tracking-[-0.04em] text-ink">
+          {go ? (
+            <RevealText as="span" animateOnLoad delay={0.05} stagger={0.05} text={identity.tagline} className="block" />
+          ) : (
+            <span className="invisible block">{identity.tagline.replace(/\*/g, '')}</span>
+          )}
         </h1>
 
-        <div className="mt-8 max-w-xl">
-          {go && (
-            <RevealText
-              as="p"
-              animateOnLoad
-              delay={0.55}
-              stagger={0.03}
-              text={identity.tagline}
-              className="font-display text-[clamp(1.35rem,2.4vw,1.9rem)] font-medium leading-snug tracking-[-0.015em] text-graphite"
-            />
-          )}
-        </div>
-
-        <motion.p {...fade(go, 0.8)} className="mt-5 max-w-xl text-pretty font-light leading-relaxed text-graphite sm:text-lg">
+        <motion.p {...fade(go, 0.6)} className="mt-7 max-w-xl text-pretty font-light leading-relaxed text-graphite sm:text-lg">
           {identity.audience}
         </motion.p>
 
-        <motion.div {...fade(go, 0.9)} className="mt-10 flex flex-wrap items-center gap-4">
+        <motion.div {...fade(go, 0.7)} className="mt-10 flex flex-wrap items-center gap-4">
           <Magnetic>
             <a
               href="#contact"
@@ -139,7 +101,7 @@ export default function Hero() {
         {/* Le projet phare, en une ligne : la preuve avant meme de defiler. */}
         {identity.highlight && (
           <motion.a
-            {...fade(go, 1.05)}
+            {...fade(go, 0.85)}
             href={identity.highlight.href}
             className="group mt-9 flex max-w-xl items-start gap-3 border-t border-line pt-5 text-pretty"
           >

@@ -7,7 +7,6 @@ export const content = {
     name: 'Hermès Kongo',
     family: 'KONGO',
     given: 'Hermès Eliram',
-    display: 'Hermès\nKongo', // hero name, \n = line break
     role: 'Ingénieur logiciel',
     // Ou je suis : utile a un client local comme a une equipe a distance.
     location: 'Ouagadougou',
@@ -15,9 +14,9 @@ export const content = {
     intro:
       'Ingénieur logiciel. Je conçois et livre des produits complets, du premier écran à la production.',
     // Phrase du hero. Les mots entre *asterisques* passent en italique bleu.
-    tagline: 'Je crée des *sites web*, des boutiques en ligne et des *applications*, de la maquette à la mise en ligne.',
+    tagline: 'Je crée des *sites web*, des boutiques en ligne et des *applications*.',
     // Sous la phrase du hero : a qui je m'adresse en premier.
-    audience: 'Pour les entreprises et les commerces, à Ouagadougou comme à distance. Je m’occupe de tout, de l’interface au serveur.',
+    audience: 'De la maquette à la mise en ligne, pour les entreprises et les commerces, à Ouagadougou comme à distance. Je m’occupe de tout, de l’interface au serveur.',
     // Ligne de preuve sous les boutons du hero : le projet phare.
     highlight: {
       name: 'Elgo',
@@ -49,15 +48,16 @@ export const content = {
     { id: 'avis', label: 'Avis' },
     { id: 'services', label: 'Services' },
     { id: 'expertise', label: 'Expertise' },
-    { id: 'about', label: 'À propos' },
+    { id: 'about', label: 'Qui suis-je' },
     { id: 'parcours', label: 'Parcours' },
     { id: 'contact', label: 'Contact' },
   ],
 
   about: {
-    lead: 'Neuf ou déjà en route, je livre un produit qui *tient* en production.',
+    // « Qui suis-je » : le nom est ici, plus en grand dans l'accueil.
+    lead: 'Moi, c’est *Hermès Kongo*.',
     paragraphs: [
-      "Depuis plusieurs années, je construis des applications complètes : interfaces soignées, back-ends solides, et tout ce qu'il y a entre les deux — web, mobile, API et infrastructure.",
+      "Ingénieur logiciel à Ouagadougou. Depuis plusieurs années, je construis des applications complètes : interfaces soignées, back-ends solides, et tout ce qu'il y a entre les deux — web, mobile, API et infrastructure.",
       "Je reprends aussi l'existant : terminer un projet en cours, corriger des bugs, stabiliser, améliorer un segment puis mettre en production. J'aime le travail bien fait — un code lisible, des produits rapides, des détails qui tiennent la route.",
     ],
   },

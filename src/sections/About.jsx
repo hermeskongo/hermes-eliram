@@ -5,7 +5,7 @@ import Section from '../components/Section'
 import Stat from '../components/Stat'
 
 /*
-  A propos : a gauche, trois reperes en tres grands chiffres qui se comptent a
+  Qui suis-je : le nom (sorti de l'accueil), puis a gauche trois reperes en tres grands chiffres qui se comptent a
   l'arrivee ; a droite les paragraphes, dont chaque mot s'allume a mesure qu'on
   lit (opacite liee a la position dans l'ecran). On lit au rythme du defilement.
 */
@@ -38,7 +38,7 @@ function Word({ children, progress, range }) {
 export default function About() {
   const { about, identity } = content
   return (
-    <Section id="about" kicker="À propos" lead={about.lead}>
+    <Section id="about" kicker="Qui suis-je" lead={about.lead}>
       <div className="grid grid-cols-1 gap-14 lg:grid-cols-[0.8fr_1.2fr] lg:gap-20">
         <div className="grid grid-cols-1 gap-8 sm:grid-cols-3 lg:grid-cols-1 lg:self-start">
           {identity.stats.map((s) => (
