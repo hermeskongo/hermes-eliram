@@ -4,31 +4,18 @@ import Icon from '../src/ui/icons'
 import { api, ApiError, call, messageOf, type Demande, type RequestList, type Status } from './api'
 import { shortDate } from './dates'
 import Detail from './Detail'
+import { replaceRoute } from './route'
 import { STATUS } from './status'
 import { field, Notice } from './ui'
 
 const REFRESH = 60_000 // de nouvelles demandes peuvent arriver page ouverte
 
-/* La demande ouverte est dans l'adresse (#12) : le bouton retour du téléphone la
-   referme, et recharger la page la garde. */
-const readHash = () => Number(/^#(\d+)$/.exec(location.hash)?.[1]) || null
-function useOpenId() {
-  const [id, setId] = useState(readHash)
-  useEffect(() => {
-    const onChange = () => setId(readHash())
-    addEventListener('hashchange', onChange)
-    return () => removeEventListener('hashchange', onChange)
-  }, [])
-  return id
-}
-
-export default function Requests() {
+export default function Requests({ openId }: { openId: number | null }) {
   const [status, setStatus] = useState<Status>()
   const [search, setSearch] = useState('')
   const [q, setQ] = useState('') // la recherche, une fois la frappe terminée
   const [found, setFound] = useState<{ key: string; list: RequestList }>()
   const [error, setError] = useState('')
-  const openId = useOpenId()
   const [opened, setOpened] = useState<Demande | 'gone'>()
   const turn = useRef(0) // seule la dernière question posée a le droit de répondre
 
@@ -94,10 +81,7 @@ export default function Requests() {
     return () => void (live = false)
   }, [openId])
 
-  const close = () => {
-    history.replaceState(null, '', location.pathname)
-    dispatchEvent(new HashChangeEvent('hashchange')) // replaceState ne prévient personne
-  }
+  const close = () => replaceRoute(location.pathname)
   const edit = (items: (all: Demande[]) => Demande[]) => setFound((f) => f && { ...f, list: { ...f.list, items: items(f.list.items) } })
 
   const changed = (item: Demande) => {

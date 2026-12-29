@@ -1,4 +1,4 @@
-// All copy / data lives here. Edit this, not the components.
+// All copy lives here, except the projects (see /admin). Edit this, not the components.
 // [À REMPLIR] marks a placeholder for Hermes to fill in.
 
 export const content = {
@@ -149,156 +149,11 @@ export const content = {
     },
   },
 
-  // `pitch` : une phrase en langage client, sur la carte et en tete de la
-  // fiche. `blurb` : le detail technique, dans la fiche ouverte.
+  // Les projets eux-memes vivent dans la base : ils s'ecrivent dans /admin.
   work: {
-    lead: 'Des projets réels, de l’application au serveur',
-    text: 'Applications mobiles, plateformes web, infrastructure, outil open source, objet connecté : voici ce que j’ai construit récemment.',
+    lead: 'Des projets réels, de l’application au serveur',
+    text: 'Applications mobiles, plateformes web, infrastructure, outil open source, objet connecté : voici ce que j’ai construit récemment.',
     more: 'Et aussi',
-    projects: [
-      {
-        name: 'Elgo',
-        // Trois points sur la grande carte ; un projet sans `points` va dans « Et aussi ».
-        points: ['Trois applications publiées sur les stores', 'Deux back-offices web et une API centrale', 'Suivi des livraisons en temps réel'],
-        similar: 'Application mobile', // « Le même pour moi » : type preselectionne dans le contact
-        year: '2026',
-        category: 'Mobile · Plateforme',
-        badge: 'En production',
-        pitch: "Une plateforme de livraison complète : trois applications publiées sur l'App Store et Google Play, pour les clients, les livreurs et les partenaires, avec un suivi en temps réel.",
-        blurb:
-          "Plateforme de livraison multi-acteurs, conçue et développée de bout en bout : trois applications mobiles publiées sur l'App Store et Google Play — client, livreur, partenaire — deux back-offices web et une API centrale qui orchestre commandes, courses et paiements. Suivi des livraisons en temps réel, notifications push, files de tâches et commissions calculées à la course.",
-        tags: ['Flutter', 'Node.js', 'PostgreSQL', 'Socket.IO', 'Redis', 'Docker', 'Git'],
-        // « Ma participation » : role + duree s'affichent sur la ligne du
-        // projet ; la fiche ouverte ajoute le statut et le texte.
-        participation: {
-          role: 'Associé, seul développeur',
-          duration: 'Environ 8 mois',
-          status: 'Toujours en développement',
-          text: "Elgo est un projet entre associés, et j'en suis le seul développeur. Conception technique, développement, publication et exploitation : trois applications mobiles, deux back-offices web, l'API et l'infrastructure. J'ai écrit l'ensemble du code en environ 8 mois, et j'en assure toujours le développement au quotidien.",
-        },
-        links: [
-          { label: 'App Store', url: 'https://apps.apple.com/us/developer/elgo/id6790060298' },
-          { label: 'Google Play', url: 'https://play.google.com/store/apps/developer?id=Elgo' },
-        ],
-        url: 'https://apps.apple.com/us/developer/elgo/id6790060298',
-        image: '/projects/elgo-cover.webp',
-      },
-      {
-        name: 'La Kollection',
-        points: ['Commande finalisée sur WhatsApp', 'Suivi de commande par lien', 'Tableau de bord, promotions et newsletter'],
-        similar: 'Boutique en ligne', // « Le même pour moi » : type preselectionne dans le contact
-        year: '2026',
-        category: 'E-commerce · Fullstack',
-        badge: 'En ligne',
-        pitch: "La boutique en ligne d'une marque de prêt-à-porter féminin à Abidjan : les clientes commandent et suivent leur commande, la gérante pilote tout depuis son tableau de bord.",
-        blurb:
-          "Boutique en ligne de prêt-à-porter féminin à Abidjan, avec son espace de gestion : catalogue de 27 pièces par famille, panier, commande finalisée sur WhatsApp, suivi de commande par lien et avis déposés après livraison. Côté gérante : tableau de bord, articles et photos, commandes avec export Excel, promotions et newsletter. Site, API Express et PostgreSQL, administration en React, hébergés sur Cloudflare et Railway.",
-        tags: ['React', 'TypeScript', 'Express', 'PostgreSQL', 'Drizzle', 'Cloudflare', 'Git'],
-        participation: {
-          role: 'Développé seul',
-          text: 'Site, serveur, base de données, administration et mise en ligne : tout est de moi.',
-        },
-        links: [{ label: 'Voir le site', url: 'https://la-kollection.com' }],
-        url: 'https://la-kollection.com',
-        image: '/projects/la-kollection-cover.webp',
-      },
-      {
-        name: 'Apicore',
-        points: ['Catalogue, panier et suivi de commande', 'Commandes en temps réel au back-office', 'Chiffre d’affaires et meilleurs produits'],
-        similar: 'Boutique en ligne', // « Le même pour moi » : type preselectionne dans le contact
-        year: '2026',
-        category: 'E-commerce · Fullstack',
-        badge: 'En production',
-        pitch: "Une boutique en ligne de matériel apicole pour l'Afrique de l'Ouest, avec un back-office qui suit les commandes en temps réel et le chiffre d'affaires.",
-        blurb:
-          "Boutique e-commerce complète de matériel apicole pour l'Afrique de l'Ouest : catalogue filtré par catégorie, panier, checkout et suivi de commande. Le tout doublé d'un back-office admin complet — gestion des produits, commandes en temps réel et analytics (chiffre d'affaires, panier moyen, top produits). Next.js, PostgreSQL/Prisma et authentification NextAuth.",
-        tags: ['Next.js', 'TypeScript', 'PostgreSQL', 'Prisma', 'NextAuth', 'Git'],
-        participation: { role: 'Développé seul', text: 'Boutique, back-office, base de données et authentification : tout est de moi.' },
-        links: [{ label: 'Voir le site', url: 'https://apicore-eta.vercel.app/' }],
-        url: 'https://apicore-eta.vercel.app/',
-        image: '/projects/apicore-cover.webp',
-      },
-      {
-        name: 'QuakBox',
-        points: ['Six sites restés en ligne pendant l’installation', 'Domaine authentifié : SPF, DKIM, DMARC', 'Guide de passation de neuf pages'],
-        similar: 'Serveur et mise en production', // « Le même pour moi » : type preselectionne dans le contact
-        year: '2026',
-        category: 'Infrastructure · Mission',
-        badge: 'Travail en équipe',
-        pitch: "Une messagerie professionnelle sur le propre serveur du client : envoi et réception vérifiés avec Gmail et Outlook, sans interrompre les six sites déjà en ligne.",
-        blurb:
-          "Serveur mail auto-hébergé pour QuakBox, mis en place sur le serveur du client, au sein de l'équipe de Gatien Georges. Mailcow (Postfix, Dovecot, Rspamd, webmail) branché derrière le nginx existant sans interrompre les six sites déjà en production ; TLS sur tous les ports, authentification complète du domaine (SPF, DKIM, DMARC, DNS inverse), 52 alias, et envoi et réception vérifiés avec Gmail et Outlook.",
-        tags: ['Mailcow', 'Postfix', 'Dovecot', 'Nginx', 'Docker', 'DNS'],
-        // `internal` : lien interne (ancre) ; il ferme la fiche ouverte puis fait defiler.
-        links: [
-          { label: 'Upwork', url: 'https://www.upwork.com/freelancers/~01da2964c90bee8c17' },
-          { label: 'Voir l’avis', url: '#avis', internal: true },
-        ],
-        participation: {
-          role: 'Serveur mail, au sein d’une équipe',
-          status: 'Livré et documenté · août 2026',
-          text: "Je suis intervenu aux côtés des autres développeurs de Gatien Georges, sur la partie messagerie : choix de l'architecture, installation, réglage de la délivrabilité, puis un guide de passation de neuf pages pour que l'équipe puisse exploiter, modifier ou reconstruire le serveur sans dépendre de moi.",
-        },
-      },
-      {
-        name: 'Habitudes',
-        similar: 'Application mobile', // « Le même pour moi » : type preselectionne dans le contact
-        year: '2026',
-        category: 'Mobile',
-        pitch: "Une application mobile pour suivre ses habitudes, qui fonctionne entièrement sans connexion : séries, historique sur six mois et statistiques.",
-        blurb:
-          "Suivi d'habitudes 100 % hors-ligne : séries, heatmap sur six mois et statistiques par habitude.",
-        tags: ['Flutter', 'Dart', 'Riverpod', 'SQLite', 'Git'],
-        participation: { role: 'Développé seul', text: 'Conception, développement et stockage hors-ligne : tout est de moi.' },
-        url: 'https://github.com/hermeskongo/flutter-habit-tracker',
-        image: '/projects/flutter-habit-tracker.webp',
-      },
-      {
-        name: 'Fluently',
-        similar: 'Plateforme web', // « Le même pour moi » : type preselectionne dans le contact
-        year: '2026',
-        category: 'Web · Fullstack',
-        pitch: "Une plateforme pour pratiquer une langue avec d'autres personnes : mise en relation par langues, messagerie instantanée et appels vidéo.",
-        blurb:
-          "Plateforme d'échange linguistique : matching par langues, messagerie temps réel et appels vidéo.",
-        tags: ['React', 'Express', 'PostgreSQL', 'Stream SDK', 'Git'],
-        participation: { role: 'Développé seul', text: 'Front, API, base de données, messagerie et appels vidéo : tout est de moi.' },
-        url: 'https://github.com/hermeskongo/fluently',
-        image: '/projects/fluently-cover.webp',
-      },
-      {
-        name: 'Seedly',
-        year: '2026',
-        category: 'Outil · CLI',
-        badge: 'Open source · npm',
-        pitch: "Un outil open source pour développeurs, publié sur npm : il remplit une base PostgreSQL de données réalistes en lisant sa structure.",
-        blurb:
-          'Projet open source, publié sur npm : génère des jeux de données PostgreSQL cohérents en lisant le schéma — clés étrangères, contraintes et données réalistes, sans fichiers de seed à maintenir.',
-        tags: ['TypeScript', 'PostgreSQL', 'Node.js', 'CLI', 'Git'],
-        participation: { role: 'Développé seul', text: 'Conception, développement, documentation et publication sur npm : tout est de moi.' },
-        install: 'npm i @elirames/seedly',
-        links: [
-          { label: 'npm', url: 'https://www.npmjs.com/package/@elirames/seedly' },
-          { label: 'Documentation', url: 'https://hermeskongo.github.io/seedly' },
-          { label: 'GitHub', url: 'https://github.com/hermeskongo/seedly' },
-        ],
-        url: 'https://github.com/hermeskongo/seedly',
-        image: '/projects/seedly-cover.webp',
-      },
-      {
-        name: 'Station météo IoT',
-        year: '2026',
-        category: 'IoT · Embarqué',
-        badge: '2ᵉ place · Smart-Elec 2026',
-        pitch: "Une station météo connectée, primée au concours Smart-Elec 2026 : mesures en direct sur un tableau de bord web et ventilateur piloté automatiquement.",
-        blurb:
-          "Station météo connectée, primée au concours Smart-Elec 2026 : température, humidité, pression et luminosité en temps réel, avec pilotage automatique et manuel d'un ventilateur. Arduino et capteurs, backend Python, dashboard web live.",
-        tags: ['Arduino', 'Python', 'Flask-SocketIO', 'IoT', 'Git'],
-        participation: { role: 'Développé seul', text: 'Capteurs Arduino, backend Python et dashboard web : tout est de moi.' },
-        url: 'https://github.com/hermeskongo/IoT_weather_project',
-        image: '/projects/iot-cover.webp',
-      },
-    ],
   },
 
   // Services : volontairement simple, sans prix ni options. Chaque ligne ouvre

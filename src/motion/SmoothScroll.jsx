@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 import Lenis from 'lenis'
+import { useArrival } from './arrival'
 
 /*
   Defilement doux (Lenis). Lenis lisse le defilement natif de la fenetre : les
@@ -19,6 +20,7 @@ export const HEADER_OFFSET = -112
 
 export default function SmoothScroll({ children }) {
   const [lenis, setLenis] = useState(null)
+  useArrival(HEADER_OFFSET)
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return

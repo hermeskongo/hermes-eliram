@@ -1,4 +1,5 @@
 import { content } from '../content'
+import { HOME, PROJECT } from '../data'
 import { Wrap } from './Section'
 
 function Column({ title, links }) {
@@ -24,13 +25,13 @@ function Column({ title, links }) {
 
 export default function Footer() {
   const { identity, nav } = content
-  const pages = nav.map((n) => ({ label: n.label, url: `#${n.id}` }))
+  const pages = nav.map((n) => ({ label: n.label, url: `${HOME}#${n.id}` }))
   return (
     <footer className="pb-24 pt-16 sm:pb-12 sm:pt-20">
       <Wrap>
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[2fr_1fr_1fr_1fr]">
           <div className="col-span-2 md:col-span-1">
-            <a href="#top" aria-label="Haut de page" className="inline-flex min-h-[44px] items-center text-lg font-semibold tracking-[-0.02em]">
+            <a href={HOME || '#top'} aria-label={PROJECT ? 'Accueil' : 'Haut de page'} className="inline-flex min-h-[44px] items-center text-lg font-semibold tracking-[-0.02em]">
               HK<span aria-hidden="true" className="text-accent">_</span>
             </a>
             <p className="mt-2 max-w-[260px] text-pretty text-[15px] leading-relaxed text-soft">

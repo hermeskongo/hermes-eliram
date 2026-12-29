@@ -42,3 +42,47 @@ export const requests = sqliteTable(
     check('requests_status_valid', sql`${t.status} IN ('nouvelle', 'en_cours', 'gagnee', 'perdue')`),
   ]
 )
+
+/* Projets du portfolio (modules/projects). `position` : le plus petit s'affiche en premier. */
+export const PROJECT_STATUSES = ['brouillon', 'publie'] as const
+export type ProjectLink = { label: string; url: string }
+export type Shot = { src: string; w: number; h: number; alt: string }
+
+export const projects = sqliteTable(
+  'projects',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+    publishedAt: integer('published_at', { mode: 'timestamp_ms' }), // première publication : l'adresse est figée depuis
+    slug: text().notNull().unique(), // l'adresse de la page : /projets/<slug>
+    status: text({ enum: PROJECT_STATUSES }).notNull().default('brouillon'),
+    position: integer().notNull(),
+    featured: integer({ mode: 'boolean' }).notNull().default(false), // grande carte sur l'accueil
+
+    name: text().notNull(),
+    pitch: text().notNull().default(''), // le résumé, sur la carte et en tête de page
+    category: text().notNull().default(''),
+    year: text().notNull().default(''),
+    badge: text().notNull().default(''),
+    image: text().notNull().default(''),
+
+    context: text().notNull().default(''), // client ou contexte
+    need: text().notNull().default(''),
+    work: text().notNull().default(''),
+    result: text().notNull().default(''),
+    points: text({ mode: 'json' }).$type<string[]>().notNull().default([]),
+    shots: text({ mode: 'json' }).$type<Shot[]>().notNull().default([]),
+
+    role: text().notNull().default(''),
+    duration: text().notNull().default(''),
+    stage: text().notNull().default(''), // où en est le projet
+    part: text().notNull().default(''), // ma participation, en détail
+
+    tags: text({ mode: 'json' }).$type<string[]>().notNull().default([]),
+    links: text({ mode: 'json' }).$type<ProjectLink[]>().notNull().default([]),
+    install: text().notNull().default(''),
+    similar: text().notNull().default(''), // type choisi dans le contact par « Le même pour moi »
+  },
+  (t) => [index('projects_order').on(t.position), check('projects_status_valid', sql`${t.status} IN ('brouillon', 'publie')`)]
+)

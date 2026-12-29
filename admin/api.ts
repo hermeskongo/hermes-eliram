@@ -11,11 +11,13 @@ export const api = client.api
 export type RequestList = InferResponseType<typeof api.admin.requests.$get, 200>
 export type Demande = RequestList['items'][number]
 export type Status = Demande['status']
+export type Projet = InferResponseType<typeof api.admin.projects.$get, 200>['items'][number]
 
 export class ApiError extends Error {
   constructor(
     readonly status: number, // 0 : le serveur n'a pas répondu
-    message: string
+    message: string,
+    readonly field?: string // le champ à corriger
   ) {
     super(message)
   }
@@ -40,7 +42,8 @@ export async function call<T>(response: Promise<{ ok: boolean; status: number; j
   const body = await res.json().catch(() => null)
   if (res.ok && body !== null) return body
   if (res.status === 401) signedOut.forEach((fn) => fn())
-  throw new ApiError(res.status, (body as { error?: string } | null)?.error ?? 'Le service est momentanément indisponible.')
+  const { error, field } = (body ?? {}) as { error?: string; field?: string }
+  throw new ApiError(res.status, error ?? 'Le service est momentanément indisponible.', field)
 }
 
 export const messageOf = (e: unknown) => (e instanceof ApiError ? e.message : 'Une erreur est survenue.')

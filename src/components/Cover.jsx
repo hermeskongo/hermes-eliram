@@ -36,14 +36,24 @@ function MailServer() {
   )
 }
 
+/* Pas encore d'image : le nom du projet, sur le quadrillage du site. */
+const NameOnly = ({ name }) => (
+  <span className="absolute inset-0 grid place-items-center bg-card">
+    <span aria-hidden="true" className="paper-grid absolute inset-0" />
+    <span className="relative line-clamp-2 break-words px-[8%] text-center text-[clamp(1.5rem,4vw,2.5rem)] font-medium leading-[1.15] tracking-[-0.03em]">{name}</span>
+  </span>
+)
+
 /* Le visuel d'un projet, toujours au format 3:2. */
 export default function Cover({ p, eager = false, className = '' }) {
   return (
     <div className={`relative aspect-[3/2] w-full overflow-hidden bg-line ${className}`}>
       {p.image ? (
         <img src={p.image} alt={`Aperçu de ${p.name}`} loading={eager ? 'eager' : 'lazy'} decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-      ) : (
+      ) : p.slug === 'quakbox' ? (
         <MailServer />
+      ) : (
+        <NameOnly name={p.name} />
       )}
     </div>
   )

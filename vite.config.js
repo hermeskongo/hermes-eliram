@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  base: './', // le site construit marche depuis n'importe quel hebergeur statique
+  base: '/', // les pages des projets sont dans /projets/ : les fichiers se demandent depuis la racine
   plugins: [react()],
   build: {
     // Vite 8 viserait Safari 16.4 et plus : on garde les iPhone plus anciens.
@@ -13,6 +13,6 @@ export default defineConfig({
     // L'API tourne a cote (npm run dev:api) ; le site l'appelle a la meme adresse.
     // Forme longue voulue : la courte (une simple adresse) change l'hote transmis,
     // et l'API refuserait nos propres pages comme venant d'un autre site.
-    proxy: { '/api': { target: 'http://localhost:8788' } },
+    proxy: { '/api': { target: 'http://localhost:8788' }, '/images': { target: 'http://localhost:8788' } },
   },
 })

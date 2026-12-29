@@ -9,9 +9,10 @@
 */
 import Header from './components/Header'
 import Footer from './components/Footer'
-import ProjectSheet from './components/ProjectSheet'
 import WhatsAppButton from './components/WhatsApp'
+import { PROJECT } from './data'
 import SmoothScroll from './motion/SmoothScroll'
+import ProjectPage from './pages/ProjectPage'
 import Hero from './sections/Hero'
 import Projects from './sections/Projects'
 import Services from './sections/Services'
@@ -22,30 +23,35 @@ import About from './sections/About'
 import Parcours from './sections/Parcours'
 import Contact from './sections/Contact'
 
+const Home = () => (
+  <>
+    <Hero />
+    <Projects />
+    <Services />
+    <Expertise />
+    <Numbers />
+    <Testimonials />
+    <About />
+    <Parcours />
+  </>
+)
+
 export default function App() {
   return (
     <SmoothScroll>
       <a
-        href="#work"
+        href={PROJECT ? '#projet' : '#work'}
         className="sr-only focus:not-sr-only focus:fixed focus:left-5 focus:top-5 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:text-onink"
       >
         Aller au contenu
       </a>
       <Header />
       <main>
-        <Hero />
-        <Projects />
-        <Services />
-        <Expertise />
-        <Numbers />
-        <Testimonials />
-        <About />
-        <Parcours />
+        {PROJECT ? <ProjectPage slug={PROJECT} /> : <Home />}
         <Contact />
       </main>
       <Footer />
       <WhatsAppButton />
-      <ProjectSheet />
     </SmoothScroll>
   )
 }
