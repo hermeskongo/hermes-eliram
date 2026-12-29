@@ -6,6 +6,7 @@ export default defineConfig({
   plugins: [react()],
   build: {
     // Vite 8 viserait Safari 16.4 et plus : on garde les iPhone plus anciens.
+    rolldownOptions: { input: ['index.html', 'admin.html'] }, // le site, et l'espace prive (/admin)
     target: ['es2020', 'edge88', 'firefox78', 'chrome87', 'safari14'],
   },
   server: {

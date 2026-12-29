@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { REQUEST_STATUSES } from '../../db/schema'
 
 const EMAIL = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>".]{2,}$/
 const PHONE = /^\+?[\d\s().-]+$/
@@ -32,4 +33,20 @@ export const newRequest = z.object({
   delay: line(40).default(''),
   message: paragraph(4000, 'Votre message dépasse 4 000 caractères.').default(''),
   website: z.string().default(''), // champ piège, invisible : seul un robot le remplit
+})
+
+/* Ce que l'espace privé peut changer sur une demande. */
+export const requestChanges = z
+  .object({
+    status: z.enum(REQUEST_STATUSES, 'Statut inconnu.'),
+    notes: paragraph(4000, 'Vos notes dépassent 4 000 caractères.'),
+  })
+  .partial()
+  .refine((c) => c.status !== undefined || c.notes !== undefined, 'Rien à modifier.')
+
+/* Les filtres de la liste. `before` : identifiant de la dernière demande affichée. */
+export const requestFilters = z.object({
+  status: z.enum(REQUEST_STATUSES).optional(),
+  q: z.string().trim().max(100).optional(),
+  before: z.coerce.number().int().positive().optional(),
 })

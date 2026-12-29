@@ -21,3 +21,10 @@ export const smallBody = bodyLimit({
     throw new AppError(413, 'Message trop long.')
   },
 })
+
+/* Vérifie les paramètres de l'adresse (?status=…). Ils viennent de nos pages :
+   une valeur inattendue ne mérite pas de message détaillé. */
+export const query = <T extends ZodType>(schema: T) =>
+  zValidator('query', schema, (result) => {
+    if (!result.success) throw new AppError(400, 'Demande illisible.')
+  })

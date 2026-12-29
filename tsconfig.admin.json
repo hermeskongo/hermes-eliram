@@ -1,0 +1,12 @@
+{
+  // L'espace privé : tourne dans le navigateur, avec les types du serveur.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "jsx": "react-jsx",
+    "allowJs": true,
+    "checkJs": false
+  },
+  "include": ["admin"]
+}

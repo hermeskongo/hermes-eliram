@@ -1,4 +1,4 @@
-import { lt, sql } from 'drizzle-orm'
+import { eq, lt, sql } from 'drizzle-orm'
 import type { Context } from 'hono'
 import { database } from '../db/client'
 import { limits } from '../db/schema'
@@ -25,8 +25,9 @@ type Rule = { name: string; max: number; seconds: number; message: string }
   Compte un essai pour ce visiteur et refuse au-delà de `max` par période.
   L'ajout et la lecture sont une seule instruction : des envois simultanés sont
   tous comptés. La base ne garde qu'une empreinte, jamais l'adresse IP.
+  Rend de quoi remettre ce compteur à zéro.
 */
-export async function limit(c: Context<AppEnv>, { name, max, seconds, message }: Rule): Promise<void> {
+export async function limit(c: Context<AppEnv>, { name, max, seconds, message }: Rule): Promise<() => Promise<void>> {
   const db = database(c.env)
   const now = Date.now()
   const slot = Math.floor(now / (seconds * 1000))
@@ -42,4 +43,7 @@ export async function limit(c: Context<AppEnv>, { name, max, seconds, message }:
   const count = row?.count ?? Infinity
   if (count === 1) await db.delete(limits).where(lt(limits.expiresAt, new Date(now))) // ménage au passage
   if (count > max) throw new AppError(429, message)
+  return async () => {
+    await db.delete(limits).where(eq(limits.key, key))
+  }
 }

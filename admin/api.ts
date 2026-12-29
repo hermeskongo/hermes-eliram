@@ -1,0 +1,46 @@
+import { hc, type InferResponseType } from 'hono/client'
+import type { AppType } from '../server/app'
+
+/*
+  Le client de l'API. Ses types viennent du serveur : si une route change, la
+  vérification des types échoue ici avant la mise en ligne.
+*/
+const client = hc<AppType>('/')
+export const api = client.api
+
+export type RequestList = InferResponseType<typeof api.admin.requests.$get, 200>
+export type Demande = RequestList['items'][number]
+export type Status = Demande['status']
+
+export class ApiError extends Error {
+  constructor(
+    readonly status: number, // 0 : le serveur n'a pas répondu
+    message: string
+  ) {
+    super(message)
+  }
+}
+
+const signedOut = new Set<() => void>()
+/* Prévient quand le serveur ne reconnaît plus la session. */
+export function onSignedOut(fn: () => void) {
+  signedOut.add(fn)
+  return () => void signedOut.delete(fn)
+}
+
+/* Attend une réponse et rend ses données, ou lève une ApiError avec une phrase à
+   montrer telle quelle. */
+export async function call<T>(response: Promise<{ ok: boolean; status: number; json(): Promise<T> }>): Promise<T> {
+  let res
+  try {
+    res = await response
+  } catch {
+    throw new ApiError(0, 'Pas de réponse. Vérifiez votre connexion.')
+  }
+  const body = await res.json().catch(() => null)
+  if (res.ok && body !== null) return body
+  if (res.status === 401) signedOut.forEach((fn) => fn())
+  throw new ApiError(res.status, (body as { error?: string } | null)?.error ?? 'Le service est momentanément indisponible.')
+}
+
+export const messageOf = (e: unknown) => (e instanceof ApiError ? e.message : 'Une erreur est survenue.')

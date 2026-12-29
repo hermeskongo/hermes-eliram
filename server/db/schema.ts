@@ -13,6 +13,12 @@ export const limits = sqliteTable('limits', {
   expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
 })
 
+/* Appareils connectés à l'espace privé : l'empreinte du jeton, jamais le jeton. */
+export const sessions = sqliteTable('sessions', {
+  tokenHash: text('token_hash').primaryKey(),
+  expiresAt: integer('expires_at', { mode: 'timestamp_ms' }).notNull(),
+})
+
 /* Demandes envoyées depuis le formulaire de contact (modules/requests). */
 export const REQUEST_STATUSES = ['nouvelle', 'en_cours', 'gagnee', 'perdue'] as const
 

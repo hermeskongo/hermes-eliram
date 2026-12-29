@@ -5,7 +5,8 @@ import { AppError } from './errors'
 /* Un réglage oublié à la mise en ligne doit se voir tout de suite, pas affaiblir
    la sécurité en silence. */
 export const requireConfig: MiddlewareHandler<AppEnv> = async (c, next) => {
-  if (!c.env.DB || !c.env.APP_SECRET) throw new Error('Configuration incomplète : DB ou APP_SECRET manque.')
+  const missing = (['DB', 'APP_SECRET', 'ADMIN_PASSWORD_HASH'] as const).filter((name) => !c.env[name])
+  if (missing.length) throw new Error(`Configuration incomplète : ${missing.join(', ')}`)
   await next()
 }
 

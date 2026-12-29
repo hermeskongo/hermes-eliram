@@ -3,7 +3,10 @@ import { secureHeaders } from 'hono/secure-headers'
 import { onError, onNotFound } from './core/errors'
 import { requireConfig, sameOrigin } from './core/guards'
 import type { AppEnv } from './env'
+import { auth } from './modules/auth/routes'
+import { requireSession } from './modules/auth/session'
 import { health } from './modules/health/routes'
+import { adminRequests } from './modules/requests/admin'
 import { requests } from './modules/requests/routes'
 
 /*
@@ -23,7 +26,15 @@ base.use(sameOrigin)
 base.onError(onError)
 base.notFound(onNotFound)
 
+/* Tout ce qui est branché ici exige d'être connecté : une nouvelle brique de
+   l'espace privé n'a rien à ajouter pour être protégée. */
+const admin = new Hono<AppEnv>().use(requireSession).route('/requests', adminRequests)
+
 // Enchaîné : c'est ce qui donne à l'espace privé les types exacts de l'API.
-export const app = base.route('/health', health).route('/requests', requests)
+export const app = base
+  .route('/health', health)
+  .route('/requests', requests)
+  .route('/session', auth)
+  .route('/admin', admin)
 
 export type AppType = typeof app
