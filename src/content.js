@@ -417,8 +417,7 @@ export const content = {
     ],
   },
 
-  // Le formulaire n'envoie rien lui-meme : il ouvre WhatsApp ou l'e-mail avec
-  // le message deja ecrit. `types` : les pastilles « Type de projet ».
+  // `types` : les pastilles « Type de projet » du formulaire.
   contact: {
     lead: 'Un projet en tête ?',
     body: 'Application, plateforme, site ou serveur : décrivez votre besoin en quelques lignes.',

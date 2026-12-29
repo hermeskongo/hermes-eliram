@@ -4,6 +4,7 @@ import { onError, onNotFound } from './core/errors'
 import { requireConfig, sameOrigin } from './core/guards'
 import type { AppEnv } from './env'
 import { health } from './modules/health/routes'
+import { requests } from './modules/requests/routes'
 
 /*
   Le monolithe : un seul serveur, un dossier par brique dans modules/.
@@ -23,6 +24,6 @@ base.onError(onError)
 base.notFound(onNotFound)
 
 // Enchaîné : c'est ce qui donne à l'espace privé les types exacts de l'API.
-export const app = base.route('/health', health)
+export const app = base.route('/health', health).route('/requests', requests)
 
 export type AppType = typeof app

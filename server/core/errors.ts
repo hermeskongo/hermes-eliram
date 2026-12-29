@@ -1,4 +1,5 @@
 import type { ErrorHandler, NotFoundHandler } from 'hono'
+import { HTTPException } from 'hono/http-exception'
 import type { AppEnv } from '../env'
 
 type Status = 400 | 401 | 403 | 404 | 409 | 413 | 415 | 429
@@ -21,6 +22,8 @@ export type ErrorBody = { error: string; field?: string }
    jamais à l'écran. */
 export const onError: ErrorHandler<AppEnv> = (err, c) => {
   if (err instanceof AppError) return c.json<ErrorBody>({ error: err.message, field: err.field }, err.status)
+  // Une demande que Hono n'a pas pu lire (JSON abîmé) : faute de l'appelant, pas une panne.
+  if (err instanceof HTTPException && err.status < 500) return c.json<ErrorBody>({ error: 'Demande illisible.' }, err.status)
   console.error(err)
   return c.json<ErrorBody>({ error: 'Le service est momentanément indisponible.' }, 500)
 }
