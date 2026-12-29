@@ -1,28 +1,25 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { content } from '../content'
-import { parseAccent } from '../motion/RevealText'
 import { useChosenProject } from '../motion/contactDraft'
-import { useMedia } from '../hooks/useScrub'
+import { useMedia } from '../hooks/useMedia'
 import MoreButton from '../components/MoreButton'
-
-const ease = [0.16, 1, 0.3, 1]
+import Reveal from '../components/Reveal'
+import { WhatsAppGlyph } from '../components/WhatsApp'
+import Button from '../ui/Button'
+import Field from '../ui/Field'
 
 /*
-  Le bloc orange du contact. En entrant a l'ecran il s'elargit jusqu'aux bords
-  (echelle 0,9 → 1, coins qui s'adoucissent), comme une page qui se pose. Le
-  titre monte mot par mot.
-
-  A gauche : les moyens directs (WhatsApp, e-mail), le delai de reponse, le CV.
-  A droite : un court formulaire. Il n'envoie rien a un serveur : il ouvre
-  WhatsApp ou la messagerie avec le message deja ecrit, ce qui marche aussi sur
-  un telephone sans appli e-mail configuree. Une carte de services choisie plus
-  haut preremplit le type de projet.
+  Le contact reprend le cadre lumineux de l'accueil : le titre, les moyens
+  directs, puis le formulaire dans sa fenetre. Il n'envoie rien a un serveur : il
+  ouvre WhatsApp ou la messagerie avec le message deja ecrit, ce qui marche aussi
+  sur un telephone sans appli e-mail configuree. Une carte de services choisie
+  plus haut preremplit le type de projet.
 */
 
 const field =
-  'block w-full rounded-xl bg-sand/[0.07] px-4 text-base text-sand ring-1 ring-sand/20 transition-shadow duration-300 placeholder:text-sand/40 focus:outline-none focus:ring-2 focus:ring-clay'
-const label = 'mb-2 block font-mono text-[0.7rem] uppercase tracking-[0.16em] text-sand/70'
+  'block w-full rounded-xl bg-muted px-4 text-base text-ink ring-1 ring-ink/[0.08] transition-shadow duration-200 placeholder:text-soft/80 focus:outline-none focus:ring-2 focus:ring-accent'
+const label = 'mb-2 block text-sm font-medium'
+const Optional = () => <span className="font-normal text-soft">(facultatif)</span>
 
 // Rangees entieres visibles avant « Voir plus », sur telephone.
 const ROWS = 3
@@ -72,8 +69,8 @@ function Chips({ name, legend, options, value, onChange, optional }) {
   return (
     <fieldset className="min-w-0 sm:col-span-2">
       <legend className={label}>
-        {legend} {optional && <span className="normal-case tracking-normal text-sand/45">(facultatif)</span>}
-        {hiddenChoice && <span className="normal-case tracking-normal text-clay">: {value}</span>}
+        {legend} {optional && <Optional />}
+        {hiddenChoice && <span className="font-normal text-accentink">: {value}</span>}
       </legend>
       {/* Marge et retrait de 4px : le contour des pastilles n'est pas rogne. */}
       <div
@@ -95,7 +92,7 @@ function Chips({ name, legend, options, value, onChange, optional }) {
                 onFocus={() => folded && i >= m.visible && setOpen(true)}
                 className="peer sr-only"
               />
-              <span className="inline-flex min-h-[40px] items-center rounded-full px-4 text-sm text-sand/85 ring-1 ring-sand/25 transition-colors duration-300 hover:ring-sand/50 peer-checked:bg-sand peer-checked:text-cocoa peer-checked:ring-sand peer-focus-visible:ring-2 peer-focus-visible:ring-clay">
+              <span className="inline-flex min-h-[40px] items-center rounded-full bg-muted px-4 text-sm text-ink/80 transition-colors duration-200 hover:bg-line peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2">
                 {o}
               </span>
             </label>
@@ -104,7 +101,7 @@ function Chips({ name, legend, options, value, onChange, optional }) {
         {folds && (
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-cocoa to-transparent transition-opacity duration-[700ms] ease-out motion-reduce:transition-none ${
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white to-transparent transition-opacity duration-[700ms] ease-out motion-reduce:transition-none ${
               open ? 'opacity-0' : 'opacity-100'
             }`}
           />
@@ -157,7 +154,7 @@ function ContactForm({ identity, contact }) {
     <form
       onSubmit={onSubmit}
       aria-label="Décrire votre projet"
-      className="rounded-[1.6rem] bg-cocoa p-6 text-sand shadow-[0_30px_60px_-30px_rgba(14,34,54,0.8)] sm:p-8"
+      className="rounded-[18px] border border-ink/[0.06] bg-white p-5 text-left sm:p-8"
     >
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Chips name="type" legend="Type de projet" options={contact.types} value={type} onChange={setType} />
@@ -168,13 +165,13 @@ function ContactForm({ identity, contact }) {
         </div>
         <div>
           <label htmlFor="c-company" className={label}>
-            Entreprise <span className="normal-case tracking-normal text-sand/45">(facultatif)</span>
+            Entreprise <Optional />
           </label>
           <input id="c-company" name="company" autoComplete="organization" className={`${field} min-h-[48px]`} />
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="c-message" className={label}>
-            En quelques mots <span className="normal-case tracking-normal text-sand/45">(facultatif)</span>
+            En quelques mots <Optional />
           </label>
           <textarea
             id="c-message"
@@ -189,23 +186,15 @@ function ContactForm({ identity, contact }) {
       </div>
 
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <button
-          type="submit"
-          onClick={() => (via.current = 'whatsapp')}
-          className="group inline-flex min-h-[52px] flex-1 items-center justify-center gap-3 whitespace-nowrap rounded-full bg-sand px-5 font-mono text-sm uppercase tracking-[0.1em] text-cocoa transition-colors duration-300 hover:bg-clay"
-        >
+        <Button as="button" type="submit" size="lg" onClick={() => (via.current = 'whatsapp')} icon={null} className="sm:flex-1">
+          <WhatsAppGlyph className="h-[18px] w-[18px]" />
           Envoyer sur WhatsApp
-          <span aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45">↗</span>
-        </button>
-        <button
-          type="submit"
-          onClick={() => (via.current = 'email')}
-          className="inline-flex min-h-[52px] items-center justify-center gap-3 whitespace-nowrap rounded-full px-7 font-mono text-sm uppercase tracking-[0.1em] text-sand ring-1 ring-sand/30 transition-colors duration-300 hover:bg-sand/10"
-        >
+        </Button>
+        <Button as="button" type="submit" tone="muted" size="lg" onClick={() => (via.current = 'email')}>
           Par e-mail
-        </button>
+        </Button>
       </div>
-      <p className="mt-4 text-pretty text-sm font-light leading-relaxed text-sand/60">
+      <p className="mt-4 text-pretty text-sm leading-relaxed text-soft">
         Le bouton ouvre WhatsApp ou votre messagerie avec le message déjà écrit : il ne reste qu'à l'envoyer.
       </p>
     </form>
@@ -214,121 +203,27 @@ function ContactForm({ identity, contact }) {
 
 export default function Contact() {
   const { contact, identity } = content
-  const ref = useRef(null)
-  const reduce = useReducedMotion()
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.25'] })
-  const scale = useTransform(scrollYProgress, [0, 1], [0.88, 1])
-  const radius = useTransform(scrollYProgress, [0, 1], [72, 28])
-  const n = content.nav.findIndex((x) => x.id === 'contact') + 1
-  const words = parseAccent(contact.lead).flatMap((p) => p.t.split(' ').filter(Boolean).map((w) => ({ w, em: p.em })))
-
   return (
-    <section id="contact" ref={ref} className="scroll-mt-24 overflow-x-clip px-3 py-16 sm:px-5 sm:py-24">
-      <motion.div
-        style={reduce ? { borderRadius: 28 } : { scale, borderRadius: radius }}
-        className="relative mx-auto max-w-[1600px] overflow-hidden bg-ember px-6 py-20 text-cocoa sm:px-12 sm:py-28"
-      >
-        {/* grain + grand cercle decoratif */}
-        <div className="tex-paper pointer-events-none absolute inset-0 opacity-[0.08]" aria-hidden="true" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-40 -top-40 h-[34rem] w-[34rem] rounded-full border border-cocoa/20" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-24 -top-24 h-[26rem] w-[26rem] rounded-full border border-cocoa/15" />
-
-        <div className="relative mx-auto max-w-[1240px]">
-          <div className="flex items-center gap-4 font-mono text-xs uppercase tracking-[0.2em] text-cocoa/75">
-            <span className="tabular">{String(n).padStart(2, '0')}</span>
-            <span className="h-px w-16 bg-cocoa/50" aria-hidden="true" />
-            <span>Contact</span>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 items-start gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,31rem)] lg:gap-16">
-            <div className="min-w-0">
-              <motion.h2
-                className="font-display text-[clamp(3rem,8vw,6.5rem)] font-extrabold leading-[0.92] tracking-[-0.045em]"
-                aria-label={parseAccent(contact.lead).map((p) => p.t).join('')}
-                initial="hidden"
-                whileInView="show"
-                viewport={{ once: true, amount: 0.5 }}
-                variants={{ hidden: {}, show: { transition: { staggerChildren: 0.07 } } }}
-              >
-                {words.map(({ w, em }, i) => (
-                  <span key={i} aria-hidden="true" className="mr-[0.22em] inline-block overflow-hidden pb-[0.1em] align-bottom">
-                    <motion.span
-                      className={`inline-block ${em ? 'font-serif font-normal italic tracking-normal text-paper' : ''}`}
-                      variants={{ hidden: { y: '110%' }, show: { y: '0%', transition: { duration: 0.9, ease } } }}
-                    >
-                      {w}
-                    </motion.span>
-                  </span>
-                ))}
-              </motion.h2>
-              <p className="mt-8 max-w-lg text-pretty text-xl font-light text-cocoa/90">{contact.body}</p>
-              <p className="mt-4 inline-flex items-center gap-3 font-mono text-xs uppercase tracking-[0.16em] text-cocoa">
-                <span className="h-px w-8 bg-cocoa/60" aria-hidden="true" />
-                {contact.response}
-              </p>
-              <p className="mt-2 font-mono text-xs uppercase tracking-[0.16em] text-cocoa/75">
-                {identity.location} ({identity.timezone}) · à distance
-              </p>
-
-              {/* Les moyens directs, du plus rapide au plus formel. */}
-              <ul className="mt-10 space-y-3">
-                <li>
-                  <a
-                    href={identity.whatsapp.url}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="group inline-flex max-w-full items-baseline gap-3 font-display text-[clamp(1.2rem,3vw,2rem)] font-semibold tracking-[-0.02em]"
-                  >
-                    <span className="shrink-0 font-mono text-xs font-normal uppercase tracking-[0.16em] text-cocoa/75">WhatsApp</span>
-                    <span className="relative truncate">
-                      {identity.whatsapp.label}
-                      <span className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 bg-cocoa transition-transform duration-500 ease-out group-hover:scale-x-100" />
-                    </span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`mailto:${identity.email}`}
-                    className="group inline-flex max-w-full items-baseline gap-3 font-display text-[clamp(1.2rem,3vw,2rem)] font-semibold tracking-[-0.02em]"
-                  >
-                    <span className="shrink-0 font-mono text-xs font-normal uppercase tracking-[0.16em] text-cocoa/75">E-mail</span>
-                    <span className="relative truncate">
-                      {identity.email}
-                      <span className="absolute -bottom-1 left-0 h-[2px] w-full origin-left scale-x-0 bg-cocoa transition-transform duration-500 ease-out group-hover:scale-x-100" />
-                    </span>
-                  </a>
-                </li>
-              </ul>
-
-              <ul className="mt-8 flex flex-wrap gap-x-8 gap-y-2">
-                <li>
-                  <a
-                    href={identity.cv.url}
-                    download={identity.cv.filename}
-                    className="inline-flex min-h-[44px] items-center font-mono text-sm uppercase tracking-[0.14em] text-cocoa transition-colors hover:text-paper"
-                  >
-                    CV (PDF) ↓
-                  </a>
-                </li>
-                {identity.socials.map((s) => (
-                  <li key={s.label}>
-                    <a
-                      href={s.url}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="inline-flex min-h-[44px] items-center font-mono text-sm uppercase tracking-[0.14em] text-cocoa/80 transition-colors hover:text-cocoa"
-                    >
-                      {s.label} ↗
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
+    <section id="contact" className="scroll-mt-20 px-2 sm:px-3">
+      <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[28px] sm:rounded-[36px] lg:rounded-[40px]">
+        <Field className="-z-10" ceiling={820} />
+        <div className="mx-auto flex max-w-[820px] flex-col items-center px-3 pb-16 pt-20 text-center sm:px-6 sm:pb-24 sm:pt-28">
+          <Reveal as="h2" className="text-balance px-2 text-[clamp(2.4rem,5.4vw,4rem)] font-medium leading-[1.04] tracking-[-0.04em]">{contact.lead}</Reveal>
+          <Reveal as="p" delay={0.08} className="mt-5 max-w-[520px] text-pretty px-2 text-[17px] leading-relaxed text-ink/70 sm:text-lg">
+            {contact.body} {contact.response}.
+          </Reveal>
+          <Reveal delay={0.14} className="mt-7 flex flex-wrap justify-center gap-2">
+            <Button tone="white" icon={null} href={identity.whatsapp.url} target="_blank" rel="noreferrer">
+              <WhatsAppGlyph className="h-4 w-4 text-[#1FAF57]" />
+              {identity.whatsapp.label}
+            </Button>
+            <Button tone="soft" icon={null} href={`mailto:${identity.email}`}>{identity.email}</Button>
+          </Reveal>
+          <Reveal y={40} amount={0.1} className="mt-12 w-full rounded-[26px] border border-white/60 bg-white/35 p-2 shadow-window backdrop-blur-md sm:rounded-[30px] sm:p-3">
             <ContactForm identity={identity} contact={contact} />
-          </div>
+          </Reveal>
         </div>
-      </motion.div>
+      </div>
     </section>
   )
 }

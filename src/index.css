@@ -6,92 +6,74 @@
   color-scheme: light;
 }
 
-* {
-  box-sizing: border-box;
-}
-
 html {
-  scroll-behavior: smooth;
-  /* Le conteneur de defilement doit sortir du flux statique : c'est a partir
-     de lui que Framer Motion mesure la position des cibles de useScroll. */
   position: relative;
 }
-
 html,
 body {
   margin: 0;
-  padding: 0;
-  background: #f2f0ea;
+  background: #fff;
+  overflow-x: clip;
 }
-
 body {
-  font-family: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  color: #121A24;
+  @apply font-sans text-ink;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
 }
-
-/* Les effets qui s'agrandissent (bloc contact, orbites) ne doivent jamais
-   ouvrir un defilement horizontal : on coupe sur les cotes, sans creer de
-   conteneur de defilement (clip, pas hidden). */
-html,
-body {
-  overflow-x: clip;
-}
-
-.font-display {
-  font-family: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
-}
-.font-mono {
-  font-family: 'JetBrains Mono', ui-monospace, monospace;
-}
-
-/* Paper grain — the black-orchid texture reads directly on a light ground. */
-.tex-paper {
-  background-image: url('/textures/black-orchid.png');
-  background-repeat: repeat;
-  background-size: 300px 300px;
-  opacity: 0.05;
-}
-
-.tabular {
-  font-variant-numeric: tabular-nums;
-}
-
-/* Hover-one-dims-the-rest list. */
-.dimlist > * {
-  transition: opacity 0.35s ease;
-}
-.dimlist:hover > * {
-  opacity: 0.4;
-}
-.dimlist > *:hover {
-  opacity: 1;
-}
-@media (hover: none) {
-  .dimlist:hover > * {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .orbit-spin,
-  .orbit-counter {
-    animation: none;
-  }
-  html {
-    scroll-behavior: auto;
-  }
-}
-
 ::selection {
-  background: #54A4DD;
-  color: #f2f0ea;
+  background: #bfdef5;
+}
+*:focus-visible {
+  outline: 2px solid #2f86cb;
+  outline-offset: 3px;
 }
 
-/* Lenis : le defilement doux remplace le defilement lisse du navigateur. */
+/* Entree de l'accueil : chaque bloc monte en apparaissant, l'un apres l'autre. */
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(var(--appear-y, 18px));
+  }
+}
+.appear {
+  animation: appear 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* Rangees d'outils : la liste est doublee, on glisse d'une moitie. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.marquee {
+  animation: marquee var(--speed, 50s) linear infinite;
+}
+.marquee-back {
+  animation-direction: reverse;
+}
+.marquee-stage:hover .marquee {
+  animation-play-state: paused;
+}
+
+/* Quadrillage discret derriere les visuels des projets. */
+.paper-grid {
+  background-image: linear-gradient(to right, #e6e6e3 1px, transparent 1px),
+    linear-gradient(to bottom, #e6e6e3 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: center;
+  -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent);
+  mask-image: radial-gradient(closest-side, #000 40%, transparent);
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Lenis : le defilement doux remplace celui du navigateur. */
 html.lenis,
 html.lenis body {
   height: auto;
@@ -106,115 +88,9 @@ html.lenis body {
   overflow: hidden;
 }
 
-/* Curseur maison : le curseur systeme disparait, sauf sur les champs. */
-html.has-cursor,
-html.has-cursor a,
-html.has-cursor button,
-html.has-cursor [role='button'] {
-  cursor: none;
-}
-html.has-cursor input,
-html.has-cursor textarea,
-html.has-cursor select {
-  cursor: auto;
-}
-
-/*
-  Barre de navigation : un seul element, deux etats. Par defaut elle occupe toute
-  la largeur, collee en haut, droite et sans contour, son contenu aligne sur
-  celui du hero. Avec data-floating="true" elle se resserre en pastille. Toutes
-  les proprietes partagent la meme duree et la meme courbe : une seule forme qui
-  se transforme, dans les deux sens.
-*/
-.navbar {
-  --nav-gutter: 1.5rem;
-  --nav-gap: 0.75rem;
-  --nav-top: 0.75rem;
-  --nav-move: 650ms cubic-bezier(0.45, 0, 0.15, 1);
-  padding: 0;
-  transition: padding var(--nav-move);
-}
-.navbar-bar {
-  max-width: 100%;
-  min-height: 64px;
-  /* 580px : la moitie du contenu du hero (1240px moins ses marges). */
-  padding: 6px max(var(--nav-gutter), calc(50% - 580px));
-  border-radius: 0;
-  background-color: rgb(242 240 234 / 0);
-  box-shadow: 0 0 0 1px rgb(18 26 36 / 0), 0 14px 40px -18px rgb(18 26 36 / 0);
-  transition: max-width var(--nav-move), min-height var(--nav-move), padding var(--nav-move),
-    border-radius var(--nav-move), background-color var(--nav-move), box-shadow var(--nav-move);
-}
-.navbar[data-floating='true'] {
-  padding: var(--nav-top) var(--nav-gap) 0;
-}
-.navbar[data-floating='true'] .navbar-bar {
-  max-width: 1100px;
-  min-height: 52px;
-  padding: 6px 0.5rem 6px 1.25rem;
-  border-radius: 28px;
-  background-color: rgb(242 240 234 / 0.8);
-  -webkit-backdrop-filter: blur(12px);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 0 0 1px rgb(18 26 36 / 0.1), 0 14px 40px -18px rgb(18 26 36 / 0.45);
-}
-/* Sous 768px, le bouton du menu porte 11px de marge invisible autour de son
-   icone : on les retire pour que l'icone s'aligne sur le bord du texte. */
-@media (max-width: 767px) {
-  .navbar:not([data-floating='true']) .navbar-bar {
-    padding-right: calc(var(--nav-gutter) - 11px);
-  }
-}
-@media (min-width: 640px) {
-  .navbar {
-    --nav-gutter: 2.5rem;
-    --nav-gap: 1.5rem;
-    --nav-top: 1rem;
-  }
-  .navbar-bar {
-    min-height: 68px;
-  }
-  .navbar[data-floating='true'] .navbar-bar {
-    padding-left: 1.5rem;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
-  .navbar,
-  .navbar-bar {
-    transition: none;
+  .appear,
+  .marquee {
+    animation: none;
   }
-}
-
-/* Orbites du hero : les plateaux tournent, les logos contre-tournent pour rester droits. */
-@keyframes orbit {
-  to { transform: rotate(360deg); }
-}
-.orbit-spin {
-  animation: orbit 40s linear infinite;
-}
-.orbit-spin-rev,
-.orbit-counter {
-  animation: orbit 40s linear infinite reverse;
-}
-.orbit-counter-rev {
-  animation-direction: normal;
-}
-.orbit-stage:hover .orbit-spin,
-.orbit-stage:hover .orbit-counter {
-  animation-play-state: paused;
-}
-
-/* Rangees a defilement horizontal : barre masquee, le defilement reste natif. */
-.no-scrollbar {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-*:focus-visible {
-  outline: 2px solid #54A4DD;
-  outline-offset: 3px;
-  border-radius: 2px;
 }

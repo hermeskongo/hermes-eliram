@@ -15,7 +15,7 @@ const LenisContext = createContext(null)
 export const useLenis = () => useContext(LenisContext)
 
 // Hauteur de l'en-tete fixe : une ancre s'arrete juste dessous.
-const HEADER_OFFSET = -76
+export const HEADER_OFFSET = -112
 
 export default function SmoothScroll({ children }) {
   const [lenis, setLenis] = useState(null)

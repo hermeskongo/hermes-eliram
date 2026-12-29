@@ -1,71 +1,51 @@
 /*
-  MISE A JOUR 15/11/2026 — « MOTION » : palette chaude ajoutee (orange brule
-  #54A4DD, brun cacao #0E2236) sur le papier, defilement doux (Lenis), ouverture
-  a rideaux, curseur maison, paquet de projets dans le hero, projets devoiles au
-  defilement et ouverts en grand, bloc contact bleu, pied de page brun.
-
-  DIRECTION CONTRACT (d'origine) — "STUDIO / EDITOR"
-  THESIS: a warm, black-&-white illustrated editorial portfolio whose only real
-    color comes from embedded dark code-editor panels. Fuses F (light, illustrated,
-    character-led) with B (project grid + code-editor expertise). Refuses the old
-    dark-LED world, and refuses cream+serif+terracotta and SaaS blue/purple.
-  OWN-WORLD: warm paper #F2F0EA, ink near-black, monochrome. Color lives only
-    inside GitHub-dark code panels + the section-title underlines (code hues).
-    Character = Notion-style line-art. Type: Bricolage Grotesque (display),
-    Geist (body), JetBrains Mono (code/labels). Subtle paper grain.
-  STORY: intro reveal → illustrated Hermes + big name → editorial scroll →
-    a striking dark code-editor "expertise" panel → project grid → contact.
-  FIRST VIEWPORT: paper ground; left = // role, huge name (Bricolage) with a
-    hand-drawn underline, intro, dark CTA; right = the illustrated character
-    rising in on load.
-  FORM: illustrated editorial page punctuated by a real code-editor window.
+  DIRECTION (29/12/2026) — « LA FENETRE »
+  Un produit logiciel presente comme un produit logiciel. L'accueil est un grand
+  cadre arrondi ou une lumiere bleue monte derriere une grille ; une fenetre
+  d'application y montre les vrais projets, et on peut s'en servir. Ensuite : fond
+  blanc, cartes gris clair tres arrondies, une seule police (Geist), titres
+  centres. Le mouvement montre le travail : cartes qui s'empilent, petites
+  interfaces qui s'animent, chiffres qui comptent.
 */
-import Loader from './components/Loader'
-import ScrollProgress from './components/ScrollProgress'
 import Header from './components/Header'
 import Footer from './components/Footer'
+import ProjectSheet from './components/ProjectSheet'
+import WhatsAppButton from './components/WhatsApp'
+import SmoothScroll from './motion/SmoothScroll'
 import Hero from './sections/Hero'
+import Projects from './sections/Projects'
+import Services from './sections/Services'
+import Expertise from './sections/Expertise'
+import Numbers from './sections/Numbers'
+import Testimonials from './sections/Testimonials'
 import About from './sections/About'
 import Parcours from './sections/Parcours'
-import Expertise from './sections/Expertise'
-import Projects from './sections/Projects'
-import Testimonials from './sections/Testimonials'
-import Services from './sections/Services'
 import Contact from './sections/Contact'
-import SmoothScroll from './motion/SmoothScroll'
-import Cursor from './motion/Cursor'
-import WhatsAppButton from './components/WhatsApp'
 
 export default function App() {
   return (
     <SmoothScroll>
-      <Loader />
-      <Cursor />
-      <ScrollProgress />
-      {/* Le premier arret au clavier saute la navigation. */}
       <a
-        href="#top"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-5 focus:top-5 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:font-mono focus:text-sm focus:text-paper"
+        href="#work"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-5 focus:top-5 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-sm focus:text-white"
       >
         Aller au contenu
       </a>
-      <div className="tex-paper pointer-events-none fixed inset-0 z-0" aria-hidden="true" />
       <Header />
-      {/* Chaque section porte sa propre largeur : certaines vont d'un bord a l'autre. */}
-      <main className="relative">
-        {/* Ordre d'un visiteur qui hesite : ce que j'ai livre, ce qu'en disent
-            les clients, ce que je propose, puis qui je suis. */}
+      <main>
         <Hero />
         <Projects />
-        <Testimonials />
         <Services />
         <Expertise />
+        <Numbers />
+        <Testimonials />
         <About />
         <Parcours />
         <Contact />
       </main>
       <Footer />
       <WhatsAppButton />
+      <ProjectSheet />
     </SmoothScroll>
   )
 }
