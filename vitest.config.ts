@@ -12,6 +12,7 @@ export default defineConfig(async () => ({
       miniflare: {
         compatibilityDate: '2026-12-01',
         d1Databases: ['DB'],
+        r2Buckets: ['IMAGES'],
         bindings: {
           APP_SECRET: 'secret-de-test',
           ADMIN_PASSWORD_HASH: await hashPassword(PASSWORD),

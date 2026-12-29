@@ -7,7 +7,7 @@ Portfolio en ligne : https://hermes-eliram.pages.dev
 ## Stack
 
 - **Site** : React, Vite, Tailwind CSS, Framer Motion.
-- **Serveur** : TypeScript, Hono, Drizzle, Zod, sur Cloudflare Pages Functions et D1 (SQLite).
+- **Serveur** : TypeScript, Hono, Drizzle, Zod, sur Cloudflare Pages Functions, D1 (SQLite) et R2 (images).
 
 ## Développement
 
@@ -28,10 +28,11 @@ Avant d'enregistrer un changement : `npm run typecheck && npm test`.
 
 ## Structure
 
-- `src/` : le site public. Tout le texte vit dans `src/content.js`.
+- `src/` : le site public. Les textes vivent dans `src/content.js`, sauf les projets, qui s'écrivent dans `/admin`.
 - `admin/` : l'espace privé (`/admin`), en TypeScript. Ses types viennent du serveur.
-- `functions/api/` : la porte d'entrée de Cloudflare, qui passe la main à Hono.
-- `server/app.ts` : assemble les modules.
+- `functions/` : les portes d'entrée de Cloudflare, qui passent la main à Hono.
+- `server/app.ts` : l'API, assemble les modules.
+- `server/site.ts` : les pages publiques ; il glisse dans la page construite les données à jour et l'aperçu du lien.
 - `server/modules/` : un dossier par brique (routes, règles).
 - `server/core/` : erreurs, contrôle d'origine, limites d'envoi.
 - `server/db/` : schéma Drizzle et migrations.
@@ -41,6 +42,13 @@ Une brique de l'espace privé se branche sous `admin` dans `server/app.ts` : ell
 
 Ajouter une brique : créer son dossier dans `server/modules/`, puis la brancher dans `server/app.ts`.
 Changer la base : modifier `server/db/schema.ts`, puis `npm run db:generate` et `npm run db:migrate`.
+
+## Projets et images
+
+- L'accueil et `/projets/<adresse>` reçoivent leurs données dans la page elle-même. Avec `npm run dev`, le site les demande à l'API.
+- Après chaque changement, les projets publiés sont recopiés dans R2 : si la base ne répond plus, le site montre cette copie.
+- Les images choisies dans `/admin` sont réduites et converties en JPEG par le navigateur, puis rangées dans R2. Celles que plus aucun projet n'utilise sont effacées après un jour.
+- Une image posée à la main dans `public/projects/` en `.webp` a besoin de son double en `.jpg`, pour les aperçus de lien.
 
 ## Déploiement
 

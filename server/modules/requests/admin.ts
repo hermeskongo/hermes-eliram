@@ -2,7 +2,7 @@ import { and, count, desc, eq, lt, or, sql } from 'drizzle-orm'
 import type { SQLiteColumn } from 'drizzle-orm/sqlite-core'
 import { Hono } from 'hono'
 import { AppError } from '../../core/errors'
-import { jsonBody, query, smallBody } from '../../core/validate'
+import { idOf, jsonBody, query, smallBody } from '../../core/validate'
 import { database } from '../../db/client'
 import { REQUEST_STATUSES, requests } from '../../db/schema'
 import type { AppEnv } from '../../env'
@@ -11,10 +11,6 @@ import { requestChanges, requestFilters } from './rules'
 const PAGE = 50
 
 const notFound = () => new AppError(404, 'Cette demande n’existe plus.')
-const idOf = (raw: string) => {
-  if (!/^\d{1,15}$/.test(raw)) throw notFound()
-  return Number(raw)
-}
 
 // « % » et « _ » se cherchent comme de simples caractères.
 const contains = (column: SQLiteColumn, text: string) => sql`${column} LIKE ${`%${text.replace(/[\\%_]/g, '\\$&')}%`} ESCAPE '\\'`
@@ -37,7 +33,7 @@ export const adminRequests = new Hono<AppEnv>()
     return c.json({ items: found.slice(0, PAGE), more: found.length > PAGE, counts })
   })
   .get('/:id', async (c) => {
-    const [item] = await database(c.env).select().from(requests).where(eq(requests.id, idOf(c.req.param('id'))))
+    const [item] = await database(c.env).select().from(requests).where(eq(requests.id, idOf(c.req.param('id'), notFound)))
     if (!item) throw notFound()
     return c.json({ item })
   })
@@ -45,13 +41,13 @@ export const adminRequests = new Hono<AppEnv>()
     const [item] = await database(c.env)
       .update(requests)
       .set({ ...c.req.valid('json'), updatedAt: new Date() })
-      .where(eq(requests.id, idOf(c.req.param('id'))))
+      .where(eq(requests.id, idOf(c.req.param('id'), notFound)))
       .returning()
     if (!item) throw notFound()
     return c.json({ item })
   })
   .delete('/:id', async (c) => {
-    const gone = await database(c.env).delete(requests).where(eq(requests.id, idOf(c.req.param('id')))).returning({ id: requests.id })
+    const gone = await database(c.env).delete(requests).where(eq(requests.id, idOf(c.req.param('id'), notFound))).returning({ id: requests.id })
     if (!gone.length) throw notFound()
     return c.json({ ok: true })
   })
