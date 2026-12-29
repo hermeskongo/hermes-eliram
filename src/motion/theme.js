@@ -56,6 +56,16 @@ export function toggleTheme(button) {
   const y = r.top + r.height / 2
   const far = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))
   const t = document.startViewTransition(() => flushSync(() => apply(wanted)))
+
+  // Pendant l'animation, le navigateur envoie les clics a la page entiere et non
+  // au bouton : on reconnait nous-memes un second clic a sa position.
+  const again = (e) => {
+    if (button.contains(e.target)) return
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) toggleTheme(button)
+  }
+  document.addEventListener('click', again)
+  t.finished.finally(() => document.removeEventListener('click', again))
+
   t.ready
     .then(() =>
       root.animate(
