@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "hermes-eliram",
-      "database_id": "00000000-0000-0000-0000-000000000000", // à remplacer à la création de la base en ligne
+      "database_id": "09ba510e-5096-490f-b29a-28b6cad30198", // un simple identifiant : inutile sans l’accès au compte
       "migrations_dir": "server/db/migrations"
     }
   ]
