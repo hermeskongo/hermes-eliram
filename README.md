@@ -6,29 +6,42 @@ Portfolio en ligne : https://hermes-eliram.pages.dev
 
 ## Stack
 
-React + Vite + Tailwind CSS + Framer Motion.
-
-Tout le texte vit dans `src/content.js` — c'est le seul fichier à modifier pour mettre à jour bio, projets, offres et avis.
+- **Site** : React, Vite, Tailwind CSS, Framer Motion.
+- **Serveur** : TypeScript, Hono, Drizzle, Zod, sur Cloudflare Pages Functions et D1 (SQLite).
 
 ## Développement
 
+Il faut Node 22.12 ou plus.
+
 ```bash
 npm install
-npm run dev      # http://127.0.0.1:5173
-npm run build    # sortie dans dist/
-npm run preview
+cp .dev.vars.example .dev.vars   # puis y mettre une valeur au hasard : openssl rand -hex 32
+npm run db:migrate               # crée la base sur l'ordinateur
+npm run build                    # une première fois : dev:api sert le dossier dist/
+
+npm run dev:api                  # l'API, http://localhost:8788
+npm run dev                      # le site, http://localhost:5173 (relaie /api)
 ```
+
+Avant d'enregistrer un changement : `npm run typecheck && npm test`.
 
 ## Structure
 
-- `src/content.js` — tout le contenu éditable
-- `src/sections/` — Hero, About, Expertise, Projects, Testimonials, Services (estimateur), Contact
-- `src/components/` — Section, Reveal, Stat, ServiceIcon, CodeWindow, Character
-- `public/projects/` — visuels des projets
+- `src/` : le site public. Tout le texte vit dans `src/content.js`.
+- `functions/api/` : la porte d'entrée de Cloudflare, qui passe la main à Hono.
+- `server/app.ts` : assemble les modules.
+- `server/modules/` : un dossier par brique (routes, règles).
+- `server/core/` : erreurs, contrôle d'origine, limites d'envoi.
+- `server/db/` : schéma Drizzle et migrations.
+- `tests/` : tests de l'API, dans le moteur de Cloudflare.
+
+Ajouter une brique : créer son dossier dans `server/modules/`, puis la brancher dans `server/app.ts`.
+Changer la base : modifier `server/db/schema.ts`, puis `npm run db:generate` et `npm run db:migrate`.
 
 ## Déploiement
 
-Cloudflare Pages, déploiement automatique depuis `main`.
+Cloudflare Pages, déploiement automatique depuis `main`. Les réglages sont dans `wrangler.jsonc`,
+les secrets dans Cloudflare. Aucun secret ne doit entrer dans ce dépôt.
 
 ## Contact
 

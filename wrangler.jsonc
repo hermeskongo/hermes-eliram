@@ -1,0 +1,18 @@
+{
+  // Réglages du projet Cloudflare Pages existant. Une fois ce fichier en ligne, c'est lui
+  // qui fait foi, plus le tableau de bord. Rien de secret ici : APP_SECRET vit dans les
+  // secrets de Cloudflare, et dans .dev.vars (ignoré par git) sur l'ordinateur.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "hermes-eliram",
+  "compatibility_date": "2026-12-01",
+  "pages_build_output_dir": "./dist",
+  "vars": { "NODE_VERSION": "24" }, // version de Node pour construire le site
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hermes-eliram",
+      "database_id": "00000000-0000-0000-0000-000000000000", // à remplacer à la création de la base en ligne
+      "migrations_dir": "server/db/migrations"
+    }
+  ]
+}
