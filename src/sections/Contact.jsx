@@ -92,7 +92,7 @@ function Chips({ name, legend, options, value, onChange, optional }) {
                 onFocus={() => folded && i >= m.visible && setOpen(true)}
                 className="peer sr-only"
               />
-              <span className="inline-flex min-h-[40px] items-center rounded-full bg-muted px-4 text-sm text-ink/80 transition-colors duration-200 hover:bg-line peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2">
+              <span className="inline-flex min-h-[40px] items-center rounded-full bg-muted px-4 text-sm text-ink/80 transition-colors duration-200 hover:bg-line peer-checked:bg-ink peer-checked:text-onink peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2">
                 {o}
               </span>
             </label>
@@ -101,7 +101,7 @@ function Chips({ name, legend, options, value, onChange, optional }) {
         {folds && (
           <span
             aria-hidden="true"
-            className={`pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-white to-transparent transition-opacity duration-[700ms] ease-out motion-reduce:transition-none ${
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-card to-transparent transition-opacity duration-[700ms] ease-out motion-reduce:transition-none ${
               open ? 'opacity-0' : 'opacity-100'
             }`}
           />
@@ -154,7 +154,7 @@ function ContactForm({ identity, contact }) {
     <form
       onSubmit={onSubmit}
       aria-label="Décrire votre projet"
-      className="rounded-[18px] border border-ink/[0.06] bg-white p-5 text-left sm:p-8"
+      className="rounded-[18px] border border-ink/[0.06] bg-card p-5 text-left sm:p-8"
     >
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Chips name="type" legend="Type de projet" options={contact.types} value={type} onChange={setType} />
@@ -219,7 +219,7 @@ export default function Contact() {
             </Button>
             <Button tone="soft" icon={null} href={`mailto:${identity.email}`}>{identity.email}</Button>
           </Reveal>
-          <Reveal y={40} amount={0.1} className="mt-12 w-full rounded-[26px] border border-white/60 bg-white/35 p-2 shadow-window backdrop-blur-md sm:rounded-[30px] sm:p-3">
+          <Reveal y={40} amount={0.1} className="mt-12 w-full rounded-[26px] border border-white/60 bg-white/35 dark:border-white/10 dark:bg-white/[0.06] p-2 shadow-window backdrop-blur-md sm:rounded-[30px] sm:p-3">
             <ContactForm identity={identity} contact={contact} />
           </Reveal>
         </div>

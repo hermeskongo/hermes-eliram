@@ -2,7 +2,24 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { content } from '../content'
 import { useMedia } from '../hooks/useMedia'
+import { toggleTheme, useDark } from '../motion/theme'
+import Icon from '../ui/icons'
 import { ease } from './Reveal'
+
+function ThemeButton({ className, children }) {
+  const dark = useDark()
+  return (
+    <button
+      type="button"
+      onClick={(e) => toggleTheme(e.currentTarget)}
+      aria-label={dark ? 'Passer au thème clair' : 'Passer au thème sombre'}
+      className={className}
+    >
+      <Icon name={dark ? 'sun' : 'moon'} className="h-[18px] w-[18px]" />
+      {children}
+    </button>
+  )
+}
 
 /*
   Une pastille sombre, toujours flottante. Sur ordinateur, un fond clair glisse
@@ -89,8 +106,9 @@ export default function Header() {
             </ul>
           </nav>
 
-          <div className="ml-auto flex items-center gap-1 lg:ml-8">
-            <a href="#contact" onClick={() => setOpen(false)} className="flex h-10 items-center rounded-full bg-white px-[18px] text-sm font-medium leading-none text-ink transition-colors duration-200 hover:bg-white/85">
+          <div className="ml-auto flex items-center gap-1 lg:ml-6">
+            <ThemeButton className="hidden h-10 w-10 place-items-center rounded-full text-white/75 transition-colors duration-200 hover:bg-white/10 hover:text-white min-[350px]:grid" />
+            <a href="#contact" onClick={() => setOpen(false)} className="flex h-10 items-center rounded-full bg-white px-[18px] text-sm font-medium leading-none text-coal transition-colors duration-200 hover:bg-white/85">
               Démarrer un projet
             </a>
             <button
@@ -129,6 +147,9 @@ export default function Header() {
                     </a>
                   </li>
                 ))}
+                <li className="min-[350px]:hidden">
+                  <ThemeButton className="flex h-12 w-full items-center gap-3 rounded-2xl px-3 text-[17px] text-white/85">Changer de thème</ThemeButton>
+                </li>
                 <li className="mx-3 mt-2 border-t border-white/10 pt-2">
                   <a href={identity.cv.url} download={identity.cv.filename} className="flex h-11 items-center text-[15px] text-white/65">
                     {identity.cv.label}

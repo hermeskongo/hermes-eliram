@@ -24,7 +24,7 @@ function useSteps(count, ms = 1300, hold = 3) {
 }
 
 const Tile = ({ className = '', children }) => (
-  <div className={`rounded-2xl border border-ink/[0.06] bg-white shadow-tile ${className}`}>{children}</div>
+  <div className={`rounded-2xl border border-ink/[0.06] bg-card shadow-tile ${className}`}>{children}</div>
 )
 const Chip = ({ icon }) => (
   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[10px] bg-muted text-ink/70"><Icon name={icon} /></span>
@@ -71,7 +71,7 @@ function Api() {
           <Tile className="flex items-center gap-3 p-2">
             <Chip icon={icon} />
             <span className="min-w-0 flex-1 truncate font-mono text-xs"><span className="text-accentink">{m}</span> {path}</span>
-            <span className="mr-1 rounded-full bg-[#E4F6EC] px-2 py-0.5 font-mono text-[11px] text-[#17683F]">{s}</span>
+            <span className="mr-1 rounded-full bg-[#E4F6EC] dark:bg-[#143526] px-2 py-0.5 font-mono text-[11px] text-[#17683F] dark:text-[#7FDCAB]">{s}</span>
           </Tile>
         </motion.div>
       ))}
@@ -113,8 +113,8 @@ function Ecom() {
 function Mobile() {
   const [ref, n] = useSteps(2, 1500)
   return (
-    <div ref={ref} className="relative mx-auto h-[290px] w-[196px] rounded-[34px] border border-ink/[0.08] bg-white p-3 shadow-tile">
-      <span className="mx-auto block h-[18px] w-16 rounded-full bg-ink" />
+    <div ref={ref} className="relative mx-auto h-[290px] w-[196px] rounded-[34px] border border-ink/[0.08] bg-card p-3 shadow-tile">
+      <span className="mx-auto block h-[18px] w-16 rounded-full bg-coal dark:bg-black" />
       <div className="mt-4 space-y-2.5">
         <span className="block h-20 rounded-xl bg-gradient-to-br from-[#CFE6F7] to-[#7DBDEB]" />
         <span className="block h-2.5 w-3/4 rounded-full bg-line" />
@@ -147,7 +147,7 @@ function Vitrine() {
             <span className="block h-3.5 w-2/3 rounded-full bg-ink/80" />
             <span className="block h-2 w-full rounded-full bg-line" />
             <span className="block h-2 w-4/5 rounded-full bg-line" />
-            <span className={`mt-1 inline-block rounded-full px-3 py-1.5 text-xs font-medium text-white transition-all duration-300 ${n === 1 ? 'scale-95 bg-accent' : 'bg-ink'}`}>Nous écrire</span>
+            <span className={`mt-1 inline-block rounded-full px-3 py-1.5 text-xs font-medium text-onink transition-all duration-300 ${n === 1 ? 'scale-95 bg-accent' : 'bg-ink'}`}>Nous écrire</span>
           </div>
           <span className="h-[150px] rounded-xl bg-gradient-to-br from-[#DCECF8] to-[#7DBDEB]" />
         </div>

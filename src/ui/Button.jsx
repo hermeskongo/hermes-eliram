@@ -1,9 +1,10 @@
 import Icon from './icons'
 
 const TONES = {
-  white: 'bg-white text-ink shadow-tile hover:bg-white/80',
-  dark: 'bg-ink text-white hover:bg-ink/85',
-  soft: 'bg-white/45 text-ink hover:bg-white/70',
+  hero: 'bg-white text-coal shadow-tile hover:bg-white/85', // blanc dans les deux themes
+  white: 'bg-card text-ink shadow-tile hover:bg-card/80',
+  dark: 'bg-ink text-onink hover:bg-ink/85',
+  soft: 'bg-white/45 text-ink hover:bg-white/70 dark:bg-white/10 dark:hover:bg-white/20',
   muted: 'bg-muted text-ink hover:bg-line',
 }
 

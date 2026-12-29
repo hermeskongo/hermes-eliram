@@ -28,7 +28,7 @@ export default function WhatsAppButton() {
       target="_blank"
       rel="noreferrer"
       aria-label="Écrire sur WhatsApp"
-      className="appear fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[25] grid h-12 w-12 place-items-center rounded-full bg-white text-[#1FAF57] shadow-window ring-1 ring-ink/[0.06] transition-colors duration-200 hover:bg-[#25D366] hover:text-white sm:right-6"
+      className="appear fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 z-[25] grid h-12 w-12 place-items-center rounded-full bg-card text-[#1FAF57] shadow-window ring-1 ring-ink/[0.06] transition-colors duration-200 hover:bg-[#25D366] hover:text-white sm:right-6"
       style={{ animationDelay: '900ms' }}
     >
       <WhatsAppGlyph className="h-6 w-6" />

@@ -71,10 +71,10 @@ function useStack(count) {
 function BigCard({ p, n }) {
   const link = linksOf(p).find((l) => !l.internal)
   return (
-    <article className="grid origin-top gap-2 rounded-[28px] bg-muted p-2.5 ring-1 ring-white lg:h-[500px] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:rounded-[32px] lg:p-3">
+    <article className="grid origin-top gap-2 rounded-[28px] bg-muted p-2.5 ring-1 ring-page lg:h-[500px] lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:rounded-[32px] lg:p-3">
       <div className="order-last flex flex-col px-3 pb-4 pt-4 sm:px-6 lg:order-first lg:px-8 lg:py-8">
         <div className="flex items-center gap-3 text-sm text-soft">
-          <span className="grid h-9 w-9 place-items-center rounded-full bg-white font-mono text-xs text-ink/70">{String(n).padStart(2, '0')}</span>
+          <span className="grid h-9 w-9 place-items-center rounded-full bg-card font-mono text-xs text-ink/70">{String(n).padStart(2, '0')}</span>
           {p.category}
         </div>
         <h3 className="mt-4 text-[clamp(1.625rem,2.6vw,2.125rem)] font-medium leading-[1.12] tracking-[-0.03em] lg:mt-5">{p.name}</h3>
@@ -92,13 +92,13 @@ function BigCard({ p, n }) {
           {link && <Button tone="white" icon="out" href={link.url} target="_blank" rel="noreferrer">{link.label}</Button>}
         </div>
       </div>
-      <div className="relative flex items-center justify-center overflow-hidden rounded-[20px] bg-white p-4 sm:p-8 lg:rounded-[22px]">
+      <div className="relative flex items-center justify-center overflow-hidden rounded-[20px] bg-page p-4 sm:p-8 lg:rounded-[22px]">
         <div aria-hidden="true" className="paper-grid absolute inset-0" />
         <div className="relative w-full max-w-[560px]">
           <button type="button" tabIndex={-1} aria-hidden="true" onClick={() => openProject(p)} className="block w-full overflow-hidden rounded-[14px] shadow-window ring-1 ring-ink/[0.06]">
             <Cover p={p} />
           </button>
-          <span className="absolute -bottom-3 right-3 flex h-9 items-center gap-2 rounded-full bg-white px-3.5 text-[13px] font-medium shadow-tile ring-1 ring-ink/[0.06] sm:-right-3">
+          <span className="absolute -bottom-3 right-3 flex h-9 items-center gap-2 rounded-full bg-card px-3.5 text-[13px] font-medium shadow-tile ring-1 ring-ink/[0.06] sm:-right-3">
             <span className="h-2 w-2 rounded-full bg-[#2FB573]" />
             {p.badge}
           </span>

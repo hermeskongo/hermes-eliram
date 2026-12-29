@@ -1,17 +1,23 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
+  darkMode: 'class',
   theme: {
     extend: {
       colors: {
-        ink: '#0C1118', // texte et boutons
-        night: '#0F151E', // barre de navigation, panneaux sombres
-        soft: '#626A74', // texte secondaire (5.4:1 sur blanc)
-        muted: '#F4F4F2', // fond des cartes
-        line: '#E6E6E3',
-        accent: '#2F86CB', // coches, interrupteurs, barres
-        accentsoft: '#E3F0FA',
-        accentink: '#1B5F96', // texte bleu lisible (6.6:1 sur blanc)
+        // Les valeurs claires et sombres sont dans index.css.
+        page: 'rgb(var(--page) / <alpha-value>)', // fond de la page
+        muted: 'rgb(var(--muted) / <alpha-value>)', // grandes cartes
+        card: 'rgb(var(--card) / <alpha-value>)', // surfaces posees sur une carte
+        ink: 'rgb(var(--ink) / <alpha-value>)', // texte et boutons pleins
+        onink: 'rgb(var(--onink) / <alpha-value>)', // texte sur un bouton plein
+        soft: 'rgb(var(--soft) / <alpha-value>)', // texte secondaire
+        line: 'rgb(var(--line) / <alpha-value>)',
+        night: 'rgb(var(--night) / <alpha-value>)', // barre de navigation, panneaux sombres
+        accent: 'rgb(var(--accent) / <alpha-value>)', // coches, interrupteurs, barres
+        accentsoft: 'rgb(var(--accentsoft) / <alpha-value>)',
+        accentink: 'rgb(var(--accentink) / <alpha-value>)', // texte bleu lisible
+        coal: '#0C1118', // texte sur un bouton toujours blanc
       },
       fontFamily: {
         sans: ['Geist', 'ui-sans-serif', 'system-ui', 'sans-serif'],

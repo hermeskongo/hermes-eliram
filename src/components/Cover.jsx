@@ -12,7 +12,7 @@ const MAIL = [
 function MailServer() {
   const reduce = useReducedMotion()
   return (
-    <div className="absolute inset-0 flex flex-col justify-center gap-[3%] bg-gradient-to-b from-white to-[#EAF3FA] px-[7%] pb-[6%] sm:pb-0">
+    <div className="absolute inset-0 flex flex-col justify-center gap-[3%] bg-gradient-to-b from-card to-[#EAF3FA] dark:to-[#14283A] px-[7%] pb-[6%] sm:pb-0">
       {MAIL.map(([icon, t, s], i) => (
         <motion.div
           key={t}
@@ -20,7 +20,7 @@ function MailServer() {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.6, delay: 0.15 + i * 0.12, ease }}
-          className="flex items-center gap-3 rounded-xl border border-ink/[0.06] bg-white p-1.5 shadow-tile sm:p-2.5"
+          className="flex items-center gap-3 rounded-xl border border-ink/[0.06] bg-card p-1.5 shadow-tile sm:p-2.5"
         >
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-accentsoft text-accentink sm:h-9 sm:w-9">
             <Icon name={icon} />

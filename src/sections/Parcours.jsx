@@ -15,7 +15,7 @@ function Step({ s, open, onToggle, id }) {
             <span className="block shrink-0 text-sm text-soft sm:w-24">{s.period}</span>
             <span className="block text-[17px] font-medium leading-snug tracking-[-0.01em]">{s.title}</span>
           </span>
-          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors duration-300 ${open ? 'bg-ink text-white' : 'bg-white text-ink'}`}>
+          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors duration-300 ${open ? 'bg-ink text-onink' : 'bg-card text-ink'}`}>
             <Icon name="plus" className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-45' : ''}`} />
           </span>
         </button>
@@ -36,7 +36,7 @@ function Step({ s, open, onToggle, id }) {
               <p className="text-pretty leading-relaxed text-soft">{s.text}</p>
               {s.tags && (
                 <ul className="mt-4 flex flex-wrap gap-1.5">
-                  {s.tags.map((t) => <li key={t} className="rounded-full bg-white px-3 py-1.5 text-[13px] leading-none">{t}</li>)}
+                  {s.tags.map((t) => <li key={t} className="rounded-full bg-card px-3 py-1.5 text-[13px] leading-none">{t}</li>)}
                 </ul>
               )}
               {s.link && (

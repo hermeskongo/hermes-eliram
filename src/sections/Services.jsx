@@ -49,7 +49,7 @@ export default function Services() {
               onClick={() => setTab(i)}
               className={`relative h-11 rounded-full px-5 text-sm transition-colors duration-300 ${i === tab ? 'font-medium' : 'text-soft hover:text-ink'}`}
             >
-              {i === tab && <motion.span layoutId="tab-mark" aria-hidden="true" className="absolute inset-0 rounded-full bg-white shadow-tile" transition={{ duration: 0.4, ease }} />}
+              {i === tab && <motion.span layoutId="tab-mark" aria-hidden="true" className="absolute inset-0 rounded-full bg-card shadow-tile" transition={{ duration: 0.4, ease }} />}
               <span className="relative">
                 <span className="sm:hidden">{a.short || a.label}</span>
                 <span className="hidden sm:inline">{a.label}</span>
@@ -80,7 +80,7 @@ export default function Services() {
               <Field variant="glow" ceiling={230} className="-z-10" />
               <h3 className="text-balance text-[1.7rem] font-medium leading-[1.12] tracking-[-0.03em]">{active.join.title}</h3>
               <p className="mt-3 text-pretty text-[15px] leading-relaxed text-white/75">{active.join.desc}</p>
-              <span className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-ink">
+              <span className="mt-auto inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-coal">
                 {active.join.cta}
                 <Icon name="arrow" className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
               </span>
@@ -96,7 +96,7 @@ export default function Services() {
       <ol className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
         {services.process.steps.map((st, i) => (
           <Reveal as="li" key={st.title} delay={i * 0.07} className="rounded-[24px] bg-muted p-6">
-            <span className="grid h-9 w-9 place-items-center rounded-full bg-white font-mono text-xs text-ink/70">{String(i + 1).padStart(2, '0')}</span>
+            <span className="grid h-9 w-9 place-items-center rounded-full bg-card font-mono text-xs text-ink/70">{String(i + 1).padStart(2, '0')}</span>
             <h4 className="mt-5 text-lg font-medium tracking-[-0.02em]">{st.title}</h4>
             <p className="mt-1.5 text-pretty text-[15px] leading-relaxed text-soft">{st.text}</p>
           </Reveal>

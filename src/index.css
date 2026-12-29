@@ -4,6 +4,31 @@
 
 :root {
   color-scheme: light;
+  --page: 255 255 255; /* #FFFFFF */
+  --muted: 244 244 242; /* #F4F4F2 */
+  --card: 255 255 255; /* #FFFFFF */
+  --ink: 12 17 24; /* #0C1118 */
+  --onink: 255 255 255; /* #FFFFFF */
+  --soft: 98 106 116; /* #626A74 */
+  --line: 230 230 227; /* #E6E6E3 */
+  --night: 15 21 30; /* #0F151E */
+  --accent: 47 134 203; /* #2F86CB */
+  --accentsoft: 227 240 250; /* #E3F0FA */
+  --accentink: 27 95 150; /* #1B5F96 */
+}
+.dark {
+  color-scheme: dark;
+  --page: 9 11 15; /* #090B0F */
+  --muted: 18 22 28; /* #12161C */
+  --card: 27 32 40; /* #1B2028 */
+  --ink: 243 245 247; /* #F3F5F7 */
+  --onink: 12 17 24; /* #0C1118 */
+  --soft: 156 165 176; /* #9CA5B0 */
+  --line: 42 48 58; /* #2A303A */
+  --night: 28 33 41; /* #1C2129 */
+  --accent: 77 162 227; /* #4DA2E3 */
+  --accentsoft: 21 51 77; /* #15334D */
+  --accentink: 146 202 243; /* #92CAF3 */
 }
 
 html {
@@ -12,7 +37,7 @@ html {
 html,
 body {
   margin: 0;
-  background: #fff;
+  background: rgb(var(--page));
   overflow-x: clip;
 }
 body {
@@ -24,8 +49,11 @@ body {
 ::selection {
   background: #bfdef5;
 }
+.dark ::selection {
+  background: #23577f;
+}
 *:focus-visible {
-  outline: 2px solid #2f86cb;
+  outline: 2px solid rgb(var(--accent));
   outline-offset: 3px;
 }
 
@@ -58,8 +86,8 @@ body {
 
 /* Quadrillage discret derriere les visuels des projets. */
 .paper-grid {
-  background-image: linear-gradient(to right, #e6e6e3 1px, transparent 1px),
-    linear-gradient(to bottom, #e6e6e3 1px, transparent 1px);
+  background-image: linear-gradient(to right, rgb(var(--line)) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--line)) 1px, transparent 1px);
   background-size: 28px 28px;
   background-position: center;
   -webkit-mask-image: radial-gradient(closest-side, #000 40%, transparent);
@@ -86,6 +114,13 @@ html.lenis body {
 }
 .lenis.lenis-stopped {
   overflow: hidden;
+}
+
+/* Changement de theme : theme.js decoupe la nouvelle page en cercle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
 }
 
 @media (prefers-reduced-motion: reduce) {

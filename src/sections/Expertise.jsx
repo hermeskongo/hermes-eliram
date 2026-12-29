@@ -1,12 +1,15 @@
 import { content } from '../content'
 import Section from '../components/Section'
 
+// Logos presque noirs : inverses sur fond sombre.
+const DARK_LOGOS = ['nextdotjs', 'express', 'socketdotio', 'prisma']
+
 function Tool({ name }) {
   const slug = content.expertise.icons[name]
   return (
     <span className="mr-3 flex h-14 shrink-0 items-center gap-3 rounded-2xl bg-muted pl-2 pr-5 text-[15px] font-medium">
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-white shadow-tile">
-        {slug ? <img src={`/logos/${slug}-color.svg`} alt="" width="20" height="20" className="h-5 w-5" /> : <span className="text-xs font-semibold text-soft">{name.slice(0, 2)}</span>}
+      <span className="grid h-10 w-10 place-items-center rounded-xl bg-card shadow-tile">
+        {slug ? <img src={`/logos/${slug}-color.svg`} alt="" width="20" height="20" className={`h-5 w-5 ${DARK_LOGOS.includes(slug) ? 'dark:invert' : 'dark:brightness-125'}`} /> : <span className="text-xs font-semibold text-soft">{name.slice(0, 2)}</span>}
       </span>
       {name}
     </span>

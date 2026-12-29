@@ -65,7 +65,7 @@ export default function Testimonials() {
             </p>
             <div className="mt-5 flex-1"><Quote t={item} /></div>
             <footer className="mt-8 flex items-center gap-3">
-              <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white text-sm font-medium text-accentink">
+              <span aria-hidden="true" className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-card text-sm font-medium text-accentink">
                 {item.author.split(' ').slice(0, 2).map((w) => w[0]).join('')}
               </span>
               <span className="min-w-0 flex-1">

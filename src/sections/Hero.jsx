@@ -47,12 +47,12 @@ function Window() {
   }
 
   return (
-    <div ref={ref} onPointerEnter={(e) => e.pointerType === 'mouse' && setAuto(false)} className="rounded-[26px] border border-white/60 bg-white/35 p-2 shadow-window backdrop-blur-md sm:rounded-[30px] sm:p-3">
+    <div ref={ref} onPointerEnter={(e) => e.pointerType === 'mouse' && setAuto(false)} className="rounded-[26px] border border-white/60 bg-white/35 dark:border-white/10 dark:bg-white/[0.06] p-2 shadow-window backdrop-blur-md sm:rounded-[30px] sm:p-3">
       <div className="overflow-hidden rounded-[18px] border border-ink/[0.06] bg-muted text-left text-[13px] leading-5">
         <div className="grid grid-cols-[minmax(0,1fr)] md:h-[560px] md:grid-cols-[208px_minmax(0,1fr)] xl:grid-cols-[208px_minmax(0,1fr)_264px]">
           <div className="hidden flex-col px-2.5 pt-3 md:flex">
             <div className="flex items-center gap-2 px-1.5 text-sm font-medium">
-              <span className="grid h-7 w-7 place-items-center rounded-lg bg-ink text-[11px] font-semibold text-white">HK</span>
+              <span className="grid h-7 w-7 place-items-center rounded-lg bg-ink text-[11px] font-semibold text-onink">HK</span>
               Hermès Kongo
             </div>
             <p className="mt-5 px-1.5 text-xs text-soft">Projets</p>
@@ -65,7 +65,7 @@ function Window() {
                     aria-pressed={k === i}
                     className={`relative flex h-9 w-full items-center gap-2 rounded-lg px-1.5 text-left transition-colors duration-200 ${k === i ? 'font-medium text-ink' : 'text-soft hover:text-ink'}`}
                   >
-                    {k === i && <motion.span layoutId="win-mark" aria-hidden="true" className="absolute inset-0 rounded-lg bg-white shadow-tile" transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} />}
+                    {k === i && <motion.span layoutId="win-mark" aria-hidden="true" className="absolute inset-0 rounded-lg bg-card shadow-tile" transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }} />}
                     <span className="relative"><Initial p={x} on={k === i} /></span>
                     <span className="relative truncate">{x.name}</span>
                   </button>
@@ -74,7 +74,7 @@ function Window() {
             </ul>
           </div>
 
-          <div className="m-2 flex min-w-0 flex-col rounded-[14px] border border-ink/[0.06] bg-white md:ml-0 xl:mr-0">
+          <div className="m-2 flex min-w-0 flex-col rounded-[14px] border border-ink/[0.06] bg-card md:ml-0 xl:mr-0">
             <div ref={chipsRef} className="no-scrollbar relative flex gap-1.5 overflow-x-auto p-2 md:hidden">
               {projects.map((x, k) => (
                 <button
@@ -82,7 +82,7 @@ function Window() {
                   type="button"
                   onClick={() => pick(k)}
                   aria-pressed={k === i}
-                  className={`h-10 shrink-0 rounded-full px-3.5 transition-colors duration-300 ${k === i ? 'bg-ink font-medium text-white' : 'bg-muted text-soft'}`}
+                  className={`h-10 shrink-0 rounded-full px-3.5 transition-colors duration-300 ${k === i ? 'bg-ink font-medium text-onink' : 'bg-muted text-soft'}`}
                 >
                   {x.name}
                 </button>
@@ -105,7 +105,7 @@ function Window() {
             <p className="line-clamp-3 px-3 py-3 text-soft xl:hidden">{p.pitch}</p>
           </div>
 
-          <div className="m-2 hidden flex-col rounded-[14px] border border-ink/[0.06] bg-white p-4 xl:flex">
+          <div className="m-2 hidden flex-col rounded-[14px] border border-ink/[0.06] bg-card p-4 xl:flex">
             <p className="text-sm font-medium">Détails</p>
             <p className="mt-4 text-xs text-soft">En bref</p>
             <p className="mt-1 line-clamp-6 min-h-[120px]">{p.pitch}</p>
@@ -113,7 +113,7 @@ function Window() {
             <p className="mt-1 truncate">{p.participation.role}</p>
             <p className="mt-4 text-xs text-soft">Outils</p>
             <p className="mt-1 truncate">{p.tags.slice(0, 3).join(', ')}</p>
-            <button type="button" onClick={() => openProject(p)} className="mt-5 flex h-10 items-center justify-center gap-2 rounded-full bg-ink font-medium text-white transition-colors hover:bg-ink/85">
+            <button type="button" onClick={() => openProject(p)} className="mt-5 flex h-10 items-center justify-center gap-2 rounded-full bg-ink font-medium text-onink transition-colors hover:bg-ink/85">
               Ouvrir la fiche <Icon name="arrow" />
             </button>
           </div>
@@ -133,7 +133,7 @@ export default function Hero() {
         <div className="relative mx-auto flex max-w-[960px] flex-col items-center px-5 pt-[7.5rem] text-center sm:pt-36 lg:pt-[9.5rem]">
           <a
             href={identity.announce.href}
-            className="appear group inline-flex h-[34px] whitespace-nowrap items-center gap-2 rounded-full border border-ink/[0.06] bg-white pl-1.5 pr-3 text-[13px] font-medium leading-none shadow-tile"
+            className="appear group inline-flex h-[34px] whitespace-nowrap items-center gap-2 rounded-full border border-ink/[0.06] bg-card pl-1.5 pr-3 text-[13px] font-medium leading-none shadow-tile"
             {...at(80)}
           >
             <span className="flex h-[22px] items-center rounded-full bg-accentsoft px-2 text-xs text-accentink">{identity.announce.tag}</span>
@@ -149,7 +149,7 @@ export default function Hero() {
             {identity.audience}
           </p>
           <div className="appear mt-8 flex flex-wrap justify-center gap-2" {...at(320)}>
-            <Button tone="white" size="lg" href="#contact">Démarrer un projet</Button>
+            <Button tone="hero" size="lg" href="#contact">Démarrer un projet</Button>
             <Button tone="soft" size="lg" icon="down" href={identity.cv.url} download={identity.cv.filename}>Mon CV</Button>
           </div>
         </div>

@@ -59,7 +59,7 @@ function Sheet({ p, goAfter }) {
 
   return (
     <motion.div
-      className="fixed inset-0 z-[80] overflow-y-auto bg-ink/45 px-2 pt-10 sm:px-6 sm:py-12"
+      className="fixed inset-0 z-[80] overflow-y-auto bg-black/50 dark:bg-black/70 px-2 pt-10 sm:px-6 sm:py-12"
       data-lenis-prevent
       onClick={(e) => e.target === e.currentTarget && closeProject()}
       initial={{ opacity: 0 }}
@@ -76,7 +76,7 @@ function Sheet({ p, goAfter }) {
         animate={{ y: 0 }}
         exit={{ y: 40, transition: { duration: 0.3 } }}
         transition={{ duration: 0.55, ease }}
-        className="relative mx-auto max-w-[920px] rounded-t-[28px] bg-white p-2.5 sm:rounded-[32px] sm:p-3"
+        className="relative mx-auto max-w-[920px] rounded-t-[28px] bg-page p-2.5 dark:ring-1 dark:ring-white/10 sm:rounded-[32px] sm:p-3"
       >
         <button
           ref={closeRef}
@@ -98,7 +98,7 @@ function Sheet({ p, goAfter }) {
           {part && (
             <div className="mt-8 rounded-[22px] bg-muted p-5 sm:p-6">
               <h3 className="font-medium">Ma participation</h3>
-              <div className="mt-3"><Tags tone="bg-white" items={[part.role, part.duration, part.status].filter(Boolean)} /></div>
+              <div className="mt-3"><Tags tone="bg-card" items={[part.role, part.duration, part.status].filter(Boolean)} /></div>
               {part.text && <p className="mt-4 text-pretty text-[15px] leading-relaxed text-soft">{part.text}</p>}
             </div>
           )}
