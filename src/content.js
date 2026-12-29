@@ -25,7 +25,7 @@ export const content = {
     stats: [
       { value: 8, label: 'projets réalisés, du web à l’embarqué' },
       { value: 3, label: 'applications publiées sur l’App Store et Google Play' },
-      { value: 1800, prefix: '~', label: 'tests d’intégration sur l’API d’Elgo' },
+      { value: 5, suffix: '/5', label: 'sur Upwork' },
       { value: 2, suffix: 'ᵉ', label: 'place au concours Smart-Elec 2026' },
     ],
     email: 'hermeskongo@gmail.com',
