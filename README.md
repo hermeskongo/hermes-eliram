@@ -52,7 +52,9 @@ Changer la base : modifier `server/db/schema.ts`, puis `npm run db:generate` et 
 
 ## Déploiement
 
-Cloudflare Pages, déploiement automatique depuis `main`. Les réglages sont dans `wrangler.jsonc`,
+Cloudflare Pages, déploiement automatique depuis `main`. Une autre branche poussée ouvre une adresse de test,
+qui a sa propre base et ses propres images (`env.preview`). Une migration s'applique avant de publier le code qui en a
+besoin : `npx wrangler d1 migrations apply DB --remote` (avec `--env preview` pour les essais). Les réglages sont dans `wrangler.jsonc`,
 les secrets dans Cloudflare. Aucun secret ne doit entrer dans ce dépôt.
 
 ## Contact

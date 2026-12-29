@@ -15,5 +15,22 @@
       "migrations_dir": "server/db/migrations"
     }
   ],
-  "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "hermes-eliram-images" }]
+  "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "hermes-eliram-images" }],
+
+  // Les adresses de test (une branche poussée) ont leur propre base et leurs propres
+  // images : un essai ne touche jamais au vrai site.
+  "env": {
+    "preview": {
+      "vars": { "NODE_VERSION": "24" },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "hermes-eliram-essais",
+          "database_id": "d810f976-e428-41ab-ba43-8f59dbedf246",
+          "migrations_dir": "server/db/migrations"
+        }
+      ],
+      "r2_buckets": [{ "binding": "IMAGES", "bucket_name": "hermes-eliram-essais" }]
+    }
+  }
 }
