@@ -21,9 +21,9 @@ export default function Hero() {
             {identity.announce.text}
             <Icon name="chevron" className="-ml-1 h-3.5 w-3.5 opacity-50 transition-transform duration-300 group-hover:translate-x-0.5" />
           </a>
-          <h1 className="appear mt-7 text-balance text-[clamp(2.45rem,5.6vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.04em]" {...at(160)}>
+          <h1 className="appear mt-7 text-balance text-[min(2.6rem,9.2vw)] sm:text-[clamp(2.45rem,5.6vw,4.5rem)] font-medium leading-[1.02] tracking-[-0.04em]" {...at(160)}>
             {identity.tagline.map((l, i) => (
-              <span key={l} className="sm:block">{l}{i < identity.tagline.length - 1 ? ' ' : ''}</span>
+              <span key={l} className="block">{l}{i < identity.tagline.length - 1 ? ' ' : ''}</span>
             ))}
           </h1>
           <p className="appear mt-6 max-w-[620px] text-pretty text-[17px] leading-[1.55] text-ink/70 sm:text-xl sm:leading-[1.5]" {...at(240)}>

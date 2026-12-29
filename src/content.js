@@ -14,9 +14,9 @@ export const content = {
     intro:
       'Ingénieur logiciel. Je conçois et livre des produits complets, du premier écran à la production.',
     // Phrase du hero : une entree par ligne sur grand ecran.
-    tagline: ['Je crée des sites web,', 'des boutiques en ligne', 'et des applications'],
-    // Sous la phrase du hero : a qui je m'adresse en premier.
-    audience: 'De la maquette à la mise en ligne, de l’interface au serveur. Pour les entreprises et les commerces, à Ouagadougou comme à distance.',
+    tagline: ['Je crée des logiciels,', 'du premier écran', 'à la mise en ligne'],
+    // Sous la phrase du hero : ce que je construis, et pour qui.
+    audience: 'Applications web et mobiles, API et serveurs. Pour les entreprises et les commerces, à Ouagadougou comme à distance.',
     // Pastille au-dessus du titre de l'accueil.
     announce: { tag: 'Disponible', text: 'Missions et collaborations', href: '#contact' },
     // Panneau sombre des chiffres : seulement des faits verifiables dans les projets ci-dessous.
@@ -54,8 +54,9 @@ export const content = {
     // « Qui suis-je » : le nom est ici, plus en grand dans l'accueil.
     lead: 'Moi, c’est Hermès Kongo',
     paragraphs: [
-      "Ingénieur logiciel à Ouagadougou. Depuis plusieurs années, je construis des applications complètes : interfaces soignées, back-ends solides, et tout ce qu'il y a entre les deux — web, mobile, API et infrastructure.",
-      "Je reprends aussi l'existant : terminer un projet en cours, corriger des bugs, stabiliser, améliorer un segment puis mettre en production. J'aime le travail bien fait — un code lisible, des produits rapides, des détails qui tiennent la route.",
+      "Ingénieur logiciel à Ouagadougou. Je conçois et livre des produits complets : web, mobile, API et infrastructure.",
+      "Une plateforme de livraison, un serveur de messagerie, un outil pour développeurs, une station météo connectée : les sujets changent, l’exigence reste la même. Un code lisible, un produit rapide, des détails soignés.",
+      "Je reprends aussi l’existant : terminer un projet en cours, corriger des bugs, stabiliser une application, puis la mettre en production.",
     ],
   },
 
@@ -104,8 +105,8 @@ export const content = {
       {
         period: 'Aujourd’hui',
         title: 'Freelance, ouvert à une collaboration',
-        text: 'Freelance depuis 2024, à distance. C’est dans ce cadre que j’ai réalisé Apicore, La Kollection et le serveur mail de QuakBox. Aujourd’hui, je travaille principalement sur des plateformes e-commerce, avec quelques sites vitrines et logiciels internes. Je suis ouvert à rejoindre une équipe, à distance.',
-        tags: ['E-commerce', 'Sites vitrines', 'Logiciels internes', 'Remote'],
+        text: 'Freelance depuis 2024, à distance. C’est dans ce cadre que j’ai réalisé Apicore, La Kollection et le serveur mail de QuakBox. Je travaille sur des plateformes web, des boutiques en ligne, des sites vitrines et des logiciels internes, et je suis ouvert à rejoindre une équipe, à distance.',
+        tags: ['Plateformes web', 'E-commerce', 'Logiciels internes', 'À distance'],
       },
     ],
   },
@@ -151,8 +152,8 @@ export const content = {
   // `pitch` : une phrase en langage client, sur la carte et en tete de la
   // fiche. `blurb` : le detail technique, dans la fiche ouverte.
   work: {
-    lead: 'Des projets livrés, du premier écran à la production',
-    text: 'Applications mobiles, boutiques en ligne, serveurs\u00a0: voici ce que j’ai construit récemment.',
+    lead: 'Des projets réels, de l’application au serveur',
+    text: 'Applications mobiles, plateformes web, infrastructure, outil open source, objet connecté : voici ce que j’ai construit récemment.',
     more: 'Et aussi',
     projects: [
       {
@@ -305,7 +306,7 @@ export const content = {
   // Deux onglets : chacun porte ses quatre services. `icon` designe le dessin
   // dans Services.jsx (vitrine, saas, ecom, mobile, api, reprise).
   services: {
-    lead: 'Ce que je conçois pour vous',
+    lead: 'Ce que je construis pour vous',
     // Le deroule d'un projet, sous les cartes. Pas de prix affiche : sur devis.
     process: {
       title: 'Comment on travaille',
@@ -322,22 +323,22 @@ export const content = {
       {
         id: 'entreprises',
         label: 'Entreprises',
-        intro: 'Un produit, un outil interne ou un développeur de plus dans votre équipe : un back-end solide, testé, et une vraie collaboration à distance.',
+        intro: 'Un produit à lancer, un outil interne à créer ou un développeur de plus dans votre équipe : je prends en charge l’interface, le serveur et la mise en production.',
         items: [
           {
             icon: 'saas',
             title: 'SaaS et outils métier',
-            desc: 'Comptes, rôles, tableau de bord et abonnements : le produit que vous vendez ou l’outil de vos équipes.',
+            desc: 'Comptes, rôles, tableau de bord et abonnements : le produit que vous vendez, ou le logiciel dont vos équipes se servent chaque jour.',
           },
           {
             icon: 'api',
             title: 'API et intégrations',
-            desc: 'Une API REST documentée et testée, avec paiement Mobile Money, notifications et temps réel.',
+            desc: 'Une API documentée et testée, reliée à vos outils : paiement, Mobile Money, notifications et temps réel.',
           },
           {
             icon: 'ecom',
-            title: 'Application e-commerce',
-            desc: 'Catalogue, commandes et paiement en ligne, avec un back-office pour piloter l’activité.',
+            title: 'Plateforme web',
+            desc: 'Vos clients commandent, suivent et échangent en ligne ; vous pilotez l’activité depuis un back-office.',
           },
           {
             icon: 'mobile',
@@ -357,7 +358,7 @@ export const content = {
         id: 'commerces',
         label: 'Indépendants et commerces',
         short: 'Commerces', // libelle de l'onglet sur telephone
-        intro: 'Commerçant, artisan, indépendant, créateur : un outil à votre mesure, que vous pouvez faire vivre seul.',
+        intro: 'Commerçant, artisan, indépendant, créateur : un outil à votre mesure, simple à faire vivre au quotidien.',
         items: [
           {
             icon: 'vitrine',
@@ -420,13 +421,13 @@ export const content = {
   // le message deja ecrit. `types` : les pastilles « Type de projet ».
   contact: {
     lead: 'Un projet en tête ?',
-    body: 'Dites-moi en quelques lignes ce que vous voulez construire.',
+    body: 'Application, plateforme, site ou serveur : décrivez votre besoin en quelques lignes.',
     response: 'Réponse sous 24 h',
     types: [
-      'Site vitrine',
-      'Boutique en ligne',
       'Application mobile',
       'Plateforme web',
+      'Site vitrine',
+      'Boutique en ligne',
       'SaaS et outils métier',
       'API et intégrations',
       'Serveur et mise en production',

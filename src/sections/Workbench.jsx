@@ -6,7 +6,7 @@ import { ease } from '../components/Reveal'
 /*
   La fenetre de l'accueil : le metier, pas les projets (ils ont leur section).
   A gauche le code s'ecrit, a droite l'interface se construit : chaque ligne
-  terminee fait apparaitre son morceau. Trois scenes, dans l'ordre du titre : le
+  terminee fait apparaitre son morceau. Trois scenes, de la plus simple a la plus complete : le
   site d'un atelier de meubles imagine pour l'exemple, sa boutique, son application.
   Choisir un onglet rejoue cette scene et s'y arrete.
 */

@@ -13,7 +13,6 @@ import ServiceVisual from './ServiceVisuals'
   et descend au formulaire avec le service deja choisi. La carte sombre propose
   d'integrer l'equipe. Dessous, le deroule d'un projet.
 */
-const typeFor = (title) => (title === 'Application e-commerce' ? 'Boutique en ligne' : title)
 
 export default function Services() {
   const { services } = content
@@ -62,7 +61,7 @@ export default function Services() {
       <div id="services-panel" role="tabpanel" aria-labelledby={`tab-${active.id}`} key={active.id} className="mt-10 grid gap-4 md:grid-cols-6 lg:gap-5">
         {active.items.map((s, i) => (
           <Reveal key={s.title} delay={(i % 2) * 0.08} className={`md:col-span-3 ${five && i > 1 ? 'lg:col-span-2' : ''}`}>
-            <a href="#contact" onClick={() => chooseProject(typeFor(s.title))} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-muted">
+            <a href="#contact" onClick={() => chooseProject(s.title)} className="group flex h-full flex-col overflow-hidden rounded-[28px] bg-muted">
               <ServiceVisual name={s.icon} />
               <div className="px-6 pb-7 pt-4 sm:px-8 sm:pb-8">
                 <h3 className="flex items-center justify-between gap-3 text-xl font-medium leading-snug tracking-[-0.02em]">
