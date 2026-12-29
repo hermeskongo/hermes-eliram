@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
 import { content } from '../content'
 import { parseAccent } from '../motion/RevealText'
 import { useChosenProject } from '../motion/contactDraft'
+import { useMedia } from '../hooks/useScrub'
+import MoreButton from '../components/MoreButton'
 
 const ease = [0.16, 1, 0.3, 1]
 
@@ -22,32 +24,95 @@ const field =
   'block w-full rounded-xl bg-sand/[0.07] px-4 text-base text-sand ring-1 ring-sand/20 transition-shadow duration-300 placeholder:text-sand/40 focus:outline-none focus:ring-2 focus:ring-clay'
 const label = 'mb-2 block font-mono text-[0.7rem] uppercase tracking-[0.16em] text-sand/70'
 
-// Une rangee de pastilles a choix unique (boutons radio caches derriere leur
-// etiquette) : un clic suffit, rien a taper.
+// Rangees entieres visibles avant « Voir plus », sur telephone.
+const ROWS = 3
+
+/*
+  Des pastilles a choix unique (boutons radio caches derriere leur etiquette) :
+  un clic suffit, rien a taper. Sur telephone, une longue liste se replie comme
+  un avis client : trois rangees, la quatrieme a moitie voilee pour montrer
+  qu'il y a une suite, puis « Voir plus ». Si le choix en cours est dans la
+  partie cachee (carte de services choisie plus haut, liste repliee apres coup),
+  il s'affiche a cote du titre : on sait toujours ce qui sera envoye.
+*/
 function Chips({ name, legend, options, value, onChange, optional }) {
+  const innerRef = useRef(null)
+  const id = useId()
+  const phone = useMedia('(max-width: 639px)')
+  const [open, setOpen] = useState(false)
+  // `visible` : nombre de pastilles dans les rangees entieres de l'etat replie.
+  const [m, setM] = useState({ clamp: 0, full: 0, visible: Infinity })
+
+  useLayoutEffect(() => {
+    const el = innerRef.current
+    if (!el || !phone) return
+    const measure = () => {
+      const chips = [...el.children]
+      const tops = [...new Set(chips.map((c) => c.offsetTop))]
+      // Une seule rangee cachee ne vaut pas un bouton.
+      const long = tops.length > ROWS + 1
+      const next = {
+        full: el.offsetHeight,
+        clamp: long ? Math.round(tops[ROWS] + chips[0].offsetHeight * 0.6) : 0,
+        visible: long ? chips.filter((c) => c.offsetTop < tops[ROWS]).length : Infinity,
+      }
+      setM((p) => (p.clamp === next.clamp && p.full === next.full && p.visible === next.visible ? p : next))
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    ;[...el.children].forEach((c) => ro.observe(c))
+    return () => ro.disconnect()
+  }, [phone, options])
+
+  const folds = phone && m.clamp > 0
+  const folded = folds && !open
+  const hiddenChoice = folded && options.indexOf(value) >= m.visible
+
   return (
-    <fieldset className="sm:col-span-2">
+    <fieldset className="min-w-0 sm:col-span-2">
       <legend className={label}>
         {legend} {optional && <span className="normal-case tracking-normal text-sand/45">(facultatif)</span>}
+        {hiddenChoice && <span className="normal-case tracking-normal text-clay">: {value}</span>}
       </legend>
-      <div className="flex flex-wrap gap-2">
-        {options.map((o) => (
-          <label key={o} className="relative cursor-pointer">
-            <input
-              type="radio"
-              name={name}
-              value={o}
-              checked={value === o}
-              onChange={() => onChange(o)}
-              onClick={() => optional && value === o && onChange('')}
-              className="peer sr-only"
-            />
-            <span className="inline-flex min-h-[40px] items-center rounded-full px-4 text-sm text-sand/85 ring-1 ring-sand/25 transition-colors duration-300 hover:ring-sand/50 peer-checked:bg-sand peer-checked:text-cocoa peer-checked:ring-sand peer-focus-visible:ring-2 peer-focus-visible:ring-clay">
-              {o}
-            </span>
-          </label>
-        ))}
+      {/* Marge et retrait de 4px : le contour des pastilles n'est pas rogne. */}
+      <div
+        id={id}
+        style={{ height: folds ? (open ? m.full : m.clamp) : 'auto' }}
+        className="relative -m-1 overflow-hidden overflow-clip transition-[height] duration-[700ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none"
+      >
+        <div ref={innerRef} className="relative flex flex-wrap gap-2 p-1">
+          {options.map((o, i) => (
+            <label key={o} className="relative cursor-pointer">
+              <input
+                type="radio"
+                name={name}
+                value={o}
+                checked={value === o}
+                onChange={() => onChange(o)}
+                onClick={() => optional && value === o && onChange('')}
+                // Au clavier, atteindre une pastille cachee deplie la liste.
+                onFocus={() => folded && i >= m.visible && setOpen(true)}
+                className="peer sr-only"
+              />
+              <span className="inline-flex min-h-[40px] items-center rounded-full px-4 text-sm text-sand/85 ring-1 ring-sand/25 transition-colors duration-300 hover:ring-sand/50 peer-checked:bg-sand peer-checked:text-cocoa peer-checked:ring-sand peer-focus-visible:ring-2 peer-focus-visible:ring-clay">
+                {o}
+              </span>
+            </label>
+          ))}
+        </div>
+        {folds && (
+          <span
+            aria-hidden="true"
+            className={`pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-cocoa to-transparent transition-opacity duration-[700ms] ease-out motion-reduce:transition-none ${
+              open ? 'opacity-0' : 'opacity-100'
+            }`}
+          />
+        )}
       </div>
+      {folds && (
+        <MoreButton open={open} onToggle={() => setOpen((v) => !v)} controls={id} label={`de choix : ${legend}`} />
+      )}
     </fieldset>
   )
 }
