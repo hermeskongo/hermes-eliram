@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-/* La fiche d'un projet s'ouvre depuis l'accueil ou depuis la section Projets :
-   ce relais garde le projet ouvert, la fiche elle-meme est montee dans App. */
+/* Le projet dont la fiche est ouverte. La section Projets l'ouvre, la fiche
+   elle-meme est montee dans App, au-dessus de tout. */
 let current = null
 const listeners = new Set()
 

@@ -1,8 +1,8 @@
 /*
   DIRECTION (29/12/2026) — « LA FENETRE »
   Un produit logiciel presente comme un produit logiciel. L'accueil est un grand
-  cadre arrondi ou une lumiere bleue monte derriere une grille ; une fenetre
-  d'application y montre les vrais projets, et on peut s'en servir. Ensuite : fond
+  cadre arrondi ou une lumiere bleue monte derriere une grille ; dans une
+  fenetre, le code s'ecrit et l'interface se construit. Ensuite : fond
   blanc, cartes gris clair tres arrondies, une seule police (Geist), titres
   centres. Le mouvement montre le travail : cartes qui s'empilent, petites
   interfaces qui s'animent, chiffres qui comptent.
