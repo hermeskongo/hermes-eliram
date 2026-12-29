@@ -1,6 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
-  content: ['./index.html', './src/**/*.{js,jsx}'],
+  content: ['./index.html', './admin.html', './src/**/*.{js,jsx}', './admin/**/*.{ts,tsx}'],
   darkMode: 'class',
   theme: {
     extend: {
@@ -17,6 +17,7 @@ export default {
         accent: 'rgb(var(--accent) / <alpha-value>)', // coches, interrupteurs, barres
         accentsoft: 'rgb(var(--accentsoft) / <alpha-value>)',
         accentink: 'rgb(var(--accentink) / <alpha-value>)', // texte bleu lisible
+        danger: 'rgb(var(--danger) / <alpha-value>)', // erreurs de formulaire
         coal: '#0C1118', // texte sur un bouton toujours blanc
       },
       fontFamily: {

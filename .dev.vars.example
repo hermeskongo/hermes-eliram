@@ -1,0 +1,4 @@
+# À copier en .dev.vars (ignoré par git), avec une valeur au hasard : openssl rand -hex 32
+APP_SECRET=
+# Écrit par : npm run motdepasse
+ADMIN_PASSWORD_HASH=

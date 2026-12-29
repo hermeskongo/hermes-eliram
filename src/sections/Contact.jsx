@@ -1,4 +1,5 @@
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { sendRequest } from '../api'
 import { content } from '../content'
 import { useChosenProject } from '../motion/contactDraft'
 import { useMedia } from '../hooks/useMedia'
@@ -7,17 +8,17 @@ import Reveal from '../components/Reveal'
 import { WhatsAppGlyph } from '../components/WhatsApp'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
+import Icon from '../ui/icons'
 
 /*
   Le contact reprend le cadre lumineux de l'accueil : le titre, les moyens
-  directs, puis le formulaire dans sa fenetre. Il n'envoie rien a un serveur : il
-  ouvre WhatsApp ou la messagerie avec le message deja ecrit, ce qui marche aussi
-  sur un telephone sans appli e-mail configuree. Une carte de services choisie
-  plus haut preremplit le type de projet.
+  directs, puis le formulaire dans sa fenetre. « Envoyer » enregistre la demande
+  sur le serveur ; « Par WhatsApp » ouvre la conversation avec le message deja
+  ecrit. Une carte de services choisie plus haut preremplit le type de projet.
 */
 
 const field =
-  'block w-full rounded-xl bg-muted px-4 text-base text-ink ring-1 ring-ink/[0.08] transition-shadow duration-200 placeholder:text-soft/80 focus:outline-none focus:ring-2 focus:ring-accent'
+  'block w-full rounded-xl bg-muted px-4 text-base text-ink ring-1 ring-ink/[0.08] transition-shadow duration-200 placeholder:text-soft/80 focus:outline-none focus:ring-2 focus:ring-accent aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger'
 const label = 'mb-2 block text-sm font-medium'
 const Optional = () => <span className="font-normal text-soft">(facultatif)</span>
 
@@ -114,12 +115,41 @@ function Chips({ name, legend, options, value, onChange, optional }) {
   )
 }
 
+/* Apres l'envoi : la confirmation prend la place du formulaire. */
+function Sent({ name, contact, onAgain }) {
+  const ref = useRef(null)
+  // La page vient de raccourcir : on y ramene l'ecran, et la lecture d'ecran.
+  useEffect(() => {
+    ref.current.focus({ preventScroll: true })
+    ref.current.scrollIntoView({ block: 'center' })
+  }, [])
+  return (
+    <div className="flex min-h-[420px] flex-col items-center justify-center rounded-[18px] border border-ink/[0.06] bg-card px-5 py-14 text-center sm:px-8">
+      <span className="appear grid h-14 w-14 place-items-center rounded-full bg-accentsoft text-accentink">
+        <Icon name="check" className="h-6 w-6" width={2.25} />
+      </span>
+      <h3 ref={ref} tabIndex={-1} className="appear mt-6 max-w-full break-words text-balance text-[1.75rem] font-medium leading-tight tracking-[-0.03em] outline-none" style={{ animationDelay: '80ms' }}>
+        Merci {name}, c’est&nbsp;envoyé
+      </h3>
+      <p className="appear mt-3 max-w-[400px] break-words text-pretty text-[17px] leading-relaxed text-soft" style={{ animationDelay: '160ms' }}>
+        Je vous réponds sous 24&nbsp;h à <span className="text-ink">{contact}</span>.
+      </p>
+      <Button as="button" type="button" tone="muted" icon={null} onClick={onAgain} className="appear mt-8" style={{ animationDelay: '240ms' }}>
+        Envoyer une autre demande
+      </Button>
+    </div>
+  )
+}
+
 function ContactForm({ identity, contact }) {
   const chosen = useChosenProject()
   const [type, setType] = useState(chosen?.type || contact.types[0])
   const [when, setWhen] = useState('')
   const [message, setMessage] = useState('')
-  const via = useRef('whatsapp')
+  const [sending, setSending] = useState(false)
+  const [sent, setSent] = useState(null) // { name, contact } une fois la demande partie
+  const [error, setError] = useState(null) // { error, field }
+  const form = useRef(null)
   const auto = useRef('') // dernier debut de message ecrit par nous
 
   // Un choix fait plus haut (carte de services, « Le même pour moi ») change le
@@ -127,6 +157,7 @@ function ContactForm({ identity, contact }) {
   // personne y a deja ecrit elle-meme.
   useEffect(() => {
     if (!chosen) return
+    setSent(null)
     setType(chosen.type)
     if (!chosen.ref) return
     const next = `Un projet comme ${chosen.ref}\u00a0: `
@@ -135,39 +166,85 @@ function ContactForm({ identity, contact }) {
     setMessage((m) => (!m.trim() || m === prev ? next : m))
   }, [chosen])
 
-  const onSubmit = (e) => {
+  const read = () => Object.fromEntries([...new FormData(form.current)].map(([k, v]) => [k, String(v).trim()]))
+
+  const onSubmit = async (e) => {
     e.preventDefault()
-    const f = new FormData(e.currentTarget)
-    const name = String(f.get('name') || '').trim()
-    const company = String(f.get('company') || '').trim()
+    if (sending) return
+    const { name, company, contact: reach, website } = read()
+    setSending(true)
+    setError(null)
+    const res = await sendRequest({ name, company, contact: reach, type, delay: when, message: message.trim(), website })
+    setSending(false)
+    if (res.ok) {
+      setMessage('')
+      setWhen('')
+      auto.current = ''
+      return setSent({ name, contact: reach })
+    }
+    setError(res)
+    form.current?.elements[res.field]?.focus?.()
+  }
+
+  // WhatsApp donne deja le moyen de repondre : seul le nom est demande.
+  const onWhatsApp = () => {
+    if (!form.current.elements.name.reportValidity()) return
+    const { name, company } = read()
     const who = company ? `${name} (${company})` : name
     const lines = [`Projet\u00a0: ${type}`, when && `Délai\u00a0: ${when}`].filter(Boolean).join('\n')
     const text = `Bonjour Hermès,\n\nJe suis ${who}.\n${lines}${message.trim() ? `\n\n${message.trim()}` : ''}`
-    if (via.current === 'whatsapp') {
-      window.open(`${identity.whatsapp.url}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
-    } else {
-      window.location.href = `mailto:${identity.email}?subject=${encodeURIComponent(`Projet : ${type}`)}&body=${encodeURIComponent(text)}`
-    }
+    window.open(`${identity.whatsapp.url}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
   }
 
+  if (sent) return <Sent {...sent} onAgain={() => setSent(null)} />
+
+  // L'erreur s'affiche sous le champ concerne ; sans champ, au-dessus des boutons.
+  const FIELDS = ['name', 'contact', 'company', 'message']
+  const at = FIELDS.includes(error?.field) ? error.field : 'form'
+  const wrong = (name) => (error && at === name ? { 'aria-invalid': true, 'aria-describedby': 'c-error' } : {})
+  const problem = (name) =>
+    error && at === name && (
+      <p id="c-error" role="alert" className="mt-2 text-pretty text-sm font-medium leading-relaxed text-danger">{error.error}</p>
+    )
   return (
     <form
+      ref={form}
       onSubmit={onSubmit}
+      onInput={(e) => error?.field === e.target.name && setError(null)}
       aria-label="Décrire votre projet"
-      className="rounded-[18px] border border-ink/[0.06] bg-card p-5 text-left sm:p-8"
+      className="relative rounded-[18px] border border-ink/[0.06] bg-card p-5 text-left sm:p-8"
     >
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
         <Chips name="type" legend="Type de projet" options={contact.types} value={type} onChange={setType} />
         <Chips name="when" legend="Pour quand ?" options={contact.when} value={when} onChange={setWhen} optional />
         <div>
           <label htmlFor="c-name" className={label}>Nom</label>
-          <input id="c-name" name="name" required autoComplete="name" className={`${field} min-h-[48px]`} />
+          <input id="c-name" name="name" required maxLength={100} autoComplete="name" className={`${field} min-h-[48px]`} {...wrong('name')} />
+          {problem('name')}
         </div>
         <div>
+          <label htmlFor="c-contact" className={label}>E-mail ou WhatsApp</label>
+          <input
+            id="c-contact"
+            name="contact"
+            required
+            maxLength={160}
+            inputMode="email"
+            autoComplete="email"
+            autoCapitalize="none"
+            spellCheck={false}
+            placeholder="Pour vous répondre"
+            className={`${field} min-h-[48px]`}
+            {...wrong('contact')}
+          />
+          {problem('contact')}
+        </div>
+        <div className="sm:col-span-2">
           <label htmlFor="c-company" className={label}>
             Entreprise <Optional />
           </label>
-          <input id="c-company" name="company" autoComplete="organization" className={`${field} min-h-[48px]`} />
+          <input id="c-company" name="company" maxLength={120} autoComplete="organization" className={`${field} min-h-[48px]`} {...wrong('company')} />
+          {problem('company')}
         </div>
         <div className="sm:col-span-2">
           <label htmlFor="c-message" className={label}>
@@ -177,25 +254,35 @@ function ContactForm({ identity, contact }) {
             id="c-message"
             name="message"
             rows={3}
+            maxLength={4000}
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Ce que vous voulez construire."
             className={`${field} resize-y py-3 leading-relaxed`}
+            {...wrong('message')}
           />
+          {problem('message')}
         </div>
       </div>
 
+      {/* Piege a robots : invisible, hors du clavier et des lecteurs d'ecran. */}
+      <div aria-hidden="true" className="absolute left-0 top-0 h-px w-px overflow-hidden opacity-0">
+        <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
+
+      {problem('form') && <div className="mt-4">{problem('form')}</div>}
+
       <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-        <Button as="button" type="submit" size="lg" onClick={() => (via.current = 'whatsapp')} icon={null} className="sm:flex-1">
-          <WhatsAppGlyph className="h-[18px] w-[18px]" />
-          Envoyer sur WhatsApp
+        <Button as="button" type="submit" size="lg" icon={sending ? null : 'arrow'} aria-disabled={sending} className="aria-disabled:opacity-60 sm:flex-1">
+          {sending ? 'Envoi en cours…' : 'Envoyer'}
         </Button>
-        <Button as="button" type="submit" tone="muted" size="lg" onClick={() => (via.current = 'email')}>
-          Par e-mail
+        <Button as="button" type="button" tone="muted" size="lg" icon={null} onClick={onWhatsApp}>
+          <WhatsAppGlyph className="h-[18px] w-[18px] text-[#1FAF57]" />
+          Par WhatsApp
         </Button>
       </div>
       <p className="mt-4 text-pretty text-sm leading-relaxed text-soft">
-        Le bouton ouvre WhatsApp ou votre messagerie avec le message déjà écrit : il ne reste qu'à l'envoyer.
+        Vos coordonnées servent uniquement à vous répondre.
       </p>
     </form>
   )
