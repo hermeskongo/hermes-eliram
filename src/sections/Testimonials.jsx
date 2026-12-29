@@ -2,6 +2,7 @@ import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from
 import { content } from '../content'
 import Section from '../components/Section'
 import Reveal from '../components/Reveal'
+import MoreButton from '../components/MoreButton'
 
 /*
   Les avis clients, traites comme des citations d'article : chaque carte porte
@@ -88,27 +89,7 @@ function Quote({ t }) {
         )}
       </div>
       {m.overflow && (
-        <button
-          type="button"
-          onClick={() => setOpen((v) => !v)}
-          aria-expanded={open}
-          aria-controls={id}
-          className="group/t mt-3 inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-clay transition-colors duration-200 hover:text-sand"
-        >
-          {open ? 'Voir moins' : 'Voir plus'}
-          <svg
-            viewBox="0 0 12 12"
-            aria-hidden="true"
-            className={`h-3 w-3 fill-none stroke-current transition-transform duration-500 ease-out motion-reduce:transition-none ${
-              open ? 'rotate-180' : ''
-            }`}
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M2 4.5l4 4 4-4" />
-          </svg>
-        </button>
+        <MoreButton open={open} onToggle={() => setOpen((v) => !v)} controls={id} />
       )}
     </div>
   )
