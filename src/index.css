@@ -119,6 +119,72 @@ html.has-cursor select {
   cursor: auto;
 }
 
+/*
+  Barre de navigation : un seul element, deux etats. Par defaut elle occupe toute
+  la largeur, collee en haut, droite et sans contour, son contenu aligne sur
+  celui du hero. Avec data-floating="true" elle se resserre en pastille. Toutes
+  les proprietes partagent la meme duree et la meme courbe : une seule forme qui
+  se transforme, dans les deux sens.
+*/
+.navbar {
+  --nav-gutter: 1.5rem;
+  --nav-gap: 0.75rem;
+  --nav-top: 0.75rem;
+  --nav-move: 650ms cubic-bezier(0.45, 0, 0.15, 1);
+  padding: 0;
+  transition: padding var(--nav-move);
+}
+.navbar-bar {
+  max-width: 100%;
+  min-height: 64px;
+  /* 580px : la moitie du contenu du hero (1240px moins ses marges). */
+  padding: 6px max(var(--nav-gutter), calc(50% - 580px));
+  border-radius: 0;
+  background-color: rgb(242 240 234 / 0);
+  box-shadow: 0 0 0 1px rgb(18 26 36 / 0), 0 14px 40px -18px rgb(18 26 36 / 0);
+  transition: max-width var(--nav-move), min-height var(--nav-move), padding var(--nav-move),
+    border-radius var(--nav-move), background-color var(--nav-move), box-shadow var(--nav-move);
+}
+.navbar[data-floating='true'] {
+  padding: var(--nav-top) var(--nav-gap) 0;
+}
+.navbar[data-floating='true'] .navbar-bar {
+  max-width: 1100px;
+  min-height: 52px;
+  padding: 6px 0.5rem 6px 1.25rem;
+  border-radius: 28px;
+  background-color: rgb(242 240 234 / 0.8);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 0 0 1px rgb(18 26 36 / 0.1), 0 14px 40px -18px rgb(18 26 36 / 0.45);
+}
+/* Sous 768px, le bouton du menu porte 11px de marge invisible autour de son
+   icone : on les retire pour que l'icone s'aligne sur le bord du texte. */
+@media (max-width: 767px) {
+  .navbar:not([data-floating='true']) .navbar-bar {
+    padding-right: calc(var(--nav-gutter) - 11px);
+  }
+}
+@media (min-width: 640px) {
+  .navbar {
+    --nav-gutter: 2.5rem;
+    --nav-gap: 1.5rem;
+    --nav-top: 1rem;
+  }
+  .navbar-bar {
+    min-height: 68px;
+  }
+  .navbar[data-floating='true'] .navbar-bar {
+    padding-left: 1.5rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .navbar,
+  .navbar-bar {
+    transition: none;
+  }
+}
+
 /* Orbites du hero : les plateaux tournent, les logos contre-tournent pour rester droits. */
 @keyframes orbit {
   to { transform: rotate(360deg); }

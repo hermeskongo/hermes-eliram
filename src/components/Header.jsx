@@ -147,7 +147,9 @@ export default function Header() {
   const lenis = useLenis()
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24)
+    // Deux seuils, pas un : elle se detache apres 48px et ne se recolle que sous
+    // 16px. Avec un seul, un doigt qui hesite ferait clignoter la barre.
+    const onScroll = () => setScrolled((was) => window.scrollY > (was ? 16 : 48))
     onScroll()
     window.addEventListener('scroll', onScroll, { passive: true })
     return () => window.removeEventListener('scroll', onScroll)
@@ -201,14 +203,11 @@ export default function Header() {
 
   return (
     <>
-      {/* Barre flottante : une pastille detachee du bord, aussi arrondie que les
-          boutons de la page (rounded-full). Le conteneur laisse passer les clics. */}
-      <header className="pointer-events-none fixed inset-x-0 top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-4">
-        <div
-          className={`pointer-events-auto mx-auto flex min-h-[52px] max-w-[1100px] items-center justify-between gap-3 rounded-full bg-paper/80 py-1.5 pl-5 pr-2 ring-1 ring-ink/10 backdrop-blur-md transition-shadow duration-300 sm:pl-6 ${
-            scrolled && !open ? 'shadow-[0_14px_40px_-18px_rgba(18,26,36,0.45)]' : 'shadow-[0_6px_24px_-16px_rgba(18,26,36,0.25)]'
-          }`}
-        >
+      {/* En haut de page, une barre classique collee au bord ; des qu'on descend,
+          elle se detache et devient une pastille flottante (.navbar, index.css).
+          Le conteneur laisse passer les clics. */}
+      <header className="navbar pointer-events-none fixed inset-x-0 top-0 z-40" data-floating={scrolled}>
+        <div className="navbar-bar pointer-events-auto mx-auto flex items-center justify-between gap-3">
           <a
             href="#top"
             onClick={() => setOpen(false)}
