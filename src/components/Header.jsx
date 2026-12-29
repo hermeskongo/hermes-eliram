@@ -1,263 +1,165 @@
-import { forwardRef, useEffect, useRef, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { content } from '../content'
-import { useMedia } from '../hooks/useScrub'
-import { useLenis } from '../motion/SmoothScroll'
-import Magnetic from '../motion/Magnetic'
+import { useMedia } from '../hooks/useMedia'
+import { toggleTheme, useDark } from '../motion/theme'
+import Icon from '../ui/icons'
+import { ease } from './Reveal'
 
-const ease = [0.16, 1, 0.3, 1]
-
-/*
-  Le menu mobile ne glisse pas depuis un cote comme un tiroir d'application :
-  la page est editoriale, le menu l'est aussi. Il remplace la page par un
-  sommaire — les sections numerotees, composees dans la meme graisse que les
-  titres, puis les coordonnees en bas. Le bouton reste en place et se
-  transforme, pour qu'on sache toujours ou fermer.
-*/
-const Burger = forwardRef(function Burger({ open, ...props }, ref) {
-  const bar = 'absolute left-0 h-[1.5px] w-full origin-center bg-ink transition-transform duration-300 ease-out'
+function ThemeButton({ className, children }) {
+  const dark = useDark()
   return (
     <button
       type="button"
-      aria-expanded={open}
-      aria-controls="menu-mobile"
-      aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
-      ref={ref}
-      className="grid h-11 w-11 place-items-center rounded-full md:hidden"
-      {...props}
+      onClick={(e) => toggleTheme(e.currentTarget)}
+      aria-label={dark ? 'Passer au thème clair' : 'Passer au thème sombre'}
+      className={className}
     >
-      <span aria-hidden="true" className="relative block h-[9px] w-[22px]">
-        <span className={`${bar} top-0 ${open ? 'translate-y-[3.75px] rotate-45' : ''}`} />
-        <span className={`${bar} bottom-0 ${open ? '-translate-y-[3.75px] -rotate-45' : ''}`} />
-      </span>
+      <Icon name={dark ? 'sun' : 'moon'} className="h-[18px] w-[18px]" />
+      {children}
     </button>
-  )
-})
-
-function MenuPanel({ nav, identity, onClose }) {
-  const panelRef = useRef(null)
-  const reduced = useReducedMotion()
-
-  // A l'ouverture le focus entre dans le sommaire, sinon la tabulation
-  // repartirait dans la page cachee derriere lui.
-  useEffect(() => {
-    panelRef.current?.querySelector('a[href]')?.focus({ preventScroll: true })
-  }, [])
-
-  // Piege a focus : tant que le sommaire est ouvert, la tabulation y reste.
-  useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') return onClose()
-      if (e.key !== 'Tab') return
-      const items = panelRef.current?.querySelectorAll('a[href], button')
-      if (!items?.length) return
-      const first = items[0]
-      const last = items[items.length - 1]
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault()
-        last.focus()
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault()
-        first.focus()
-      }
-    }
-    document.addEventListener('keydown', onKey)
-    return () => document.removeEventListener('keydown', onKey)
-  }, [onClose])
-
-  const step = reduced ? 0 : 0.055
-
-  return (
-    <motion.div
-      id="menu-mobile"
-      ref={panelRef}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Menu"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0, transition: { duration: 0.22, ease } }}
-      transition={{ duration: 0.28, ease }}
-      className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-paper px-6 pb-10 pt-24 md:hidden"
-    >
-      <nav aria-label="Sections" className="flex-1">
-        <ul>
-          {nav.map((n, i) => (
-            <motion.li
-              key={n.id}
-              initial={{ opacity: 0, y: reduced ? 0 : 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.06 + i * step, ease }}
-              className="border-b border-line"
-            >
-              <a
-                href={`#${n.id}`}
-                onClick={onClose}
-                className="flex items-baseline gap-4 py-4 text-ink"
-              >
-                <span aria-hidden="true" className="font-mono text-xs tabular text-faint">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className="font-display text-3xl font-semibold tracking-[-0.02em]">{n.label}</span>
-              </a>
-            </motion.li>
-          ))}
-        </ul>
-      </nav>
-
-      <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5, delay: 0.06 + nav.length * step, ease }}
-        className="mt-10"
-      >
-        <a
-          href={`mailto:${identity.email}`}
-          onClick={onClose}
-          className="inline-flex min-h-[44px] items-center font-mono text-sm text-graphite underline decoration-line underline-offset-4"
-        >
-          {identity.email}
-        </a>
-        <ul className="mt-2 flex flex-wrap gap-x-6">
-          {identity.socials.map((s) => (
-            <li key={s.label}>
-              <a
-                href={s.url}
-                target="_blank"
-                rel="noreferrer"
-                className="-my-2 inline-flex min-h-[44px] items-center py-2 font-mono text-xs uppercase tracking-[0.14em] text-muted"
-              >
-                {s.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </motion.div>
-    </motion.div>
   )
 }
 
+/*
+  Une pastille sombre, toujours flottante. Sur ordinateur, un fond clair glisse
+  sous le lien survole, puis revient sur la section qu'on lit. Sur telephone et
+  tablette, la pastille s'agrandit vers le bas pour montrer le menu.
+*/
 export default function Header() {
   const { identity, nav } = content
-  const [scrolled, setScrolled] = useState(false)
   const [active, setActive] = useState(null)
+  const [hover, setHover] = useState(null)
   const [open, setOpen] = useState(false)
+  const boxRef = useRef(null)
   const burgerRef = useRef(null)
-  const wide = useMedia('(min-width: 768px)')
-  const lenis = useLenis()
+  const wide = useMedia('(min-width: 1024px)')
+  const marked = hover ?? active
 
+  // La section qu'on lit : la derniere qui coupe le haut de l'ecran.
   useEffect(() => {
-    // Deux seuils, pas un : elle se detache apres 48px et ne se recolle que sous
-    // 16px. Avec un seul, un doigt qui hesite ferait clignoter la barre.
-    const onScroll = () => setScrolled((was) => window.scrollY > (was ? 16 : 48))
-    onScroll()
-    window.addEventListener('scroll', onScroll, { passive: true })
-    return () => window.removeEventListener('scroll', onScroll)
-  }, [])
-
-  /*
-    Repère de lecture : la section la plus haute qui coupe le tiers supérieur
-    de l'écran est celle qu'on lit. Un IntersectionObserver suffit — pas de
-    calcul de position à chaque frame de défilement.
-  */
-  useEffect(() => {
-    const sections = nav
-      .map((n) => document.getElementById(n.id))
-      .filter(Boolean)
-    if (!sections.length) return
-
     const seen = new Map()
     const io = new IntersectionObserver(
       (entries) => {
         entries.forEach((e) => seen.set(e.target.id, e.isIntersecting))
-        // La *dernière* section qui coupe la bande, pas la première : deux
-        // sections s'y chevauchent au moment du passage, et c'est celle où
-        // l'on entre qui compte.
-        const ids = nav.map((n) => n.id).filter((id) => seen.get(id))
-        setActive(ids.length ? ids[ids.length - 1] : null)
+        setActive(nav.map((n) => n.id).filter((id) => seen.get(id)).pop() ?? null)
       },
       { rootMargin: '-18% 0px -70% 0px' }
     )
-    sections.forEach((s) => io.observe(s))
+    nav.forEach((n) => {
+      const el = document.getElementById(n.id)
+      if (el) io.observe(el)
+    })
     return () => io.disconnect()
   }, [nav])
-
-  // Le menu ouvert gele la page derriere lui, et rend le focus au bouton en
-  // se fermant. Passer en format large le referme : sa place est prise par la
-  // navigation en ligne.
-  useEffect(() => {
-    if (!open) return
-    const previous = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    lenis?.stop()
-    return () => {
-      document.body.style.overflow = previous
-      lenis?.start()
-      burgerRef.current?.focus()
-    }
-  }, [open, lenis])
 
   useEffect(() => {
     if (wide) setOpen(false)
   }, [wide])
 
+  // Menu ouvert : Echap ou un clic a cote le ferme.
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      setOpen(false)
+      burgerRef.current?.focus()
+    }
+    const onDown = (e) => !boxRef.current?.contains(e.target) && setOpen(false)
+    document.addEventListener('keydown', onKey)
+    document.addEventListener('pointerdown', onDown)
+    return () => {
+      document.removeEventListener('keydown', onKey)
+      document.removeEventListener('pointerdown', onDown)
+    }
+  }, [open])
+
   return (
-    <>
-      {/* En haut de page, une barre classique collee au bord ; des qu'on descend,
-          elle se detache et devient une pastille flottante (.navbar, index.css).
-          Le conteneur laisse passer les clics. */}
-      <header className="navbar pointer-events-none fixed inset-x-0 top-0 z-40" data-floating={scrolled}>
-        <div className="navbar-bar pointer-events-auto mx-auto flex items-center justify-between gap-3">
-          <a
-            href="#top"
-            onClick={() => setOpen(false)}
-            className="-my-2 inline-flex min-h-[44px] items-center py-2 font-mono text-lg font-bold tracking-tight text-ink"
-            aria-label="Haut de page"
-          >
-            HK<span aria-hidden="true" className="text-ember">_</span>
+    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 flex justify-center px-3 pt-4 sm:pt-5 lg:pt-6">
+      <div
+        ref={boxRef}
+        className="appear pointer-events-auto w-full max-w-[440px] overflow-hidden rounded-[26px] bg-night text-white shadow-[0_14px_34px_-14px_rgb(12_17_24/0.55)] ring-1 ring-white/[0.07] lg:w-auto lg:max-w-none"
+        style={{ '--appear-y': '-14px' }}
+      >
+        <div className="flex h-[52px] items-center pl-5 pr-1.5">
+          <a href="#top" onClick={() => setOpen(false)} aria-label="Haut de page" className="inline-flex h-11 items-center text-[17px] font-semibold tracking-[-0.02em]">
+            HK<span aria-hidden="true" className="text-[#6FB8EC]">_</span>
           </a>
 
-          <nav className="hidden items-center gap-5 md:flex lg:gap-7" aria-label="Sections">
-            {nav.map((n) => {
-              const on = active === n.id
-              return (
-                <a
-                  key={n.id}
-                  href={`#${n.id}`}
-                  aria-current={on ? 'true' : undefined}
-                  className={`relative -my-3 inline-flex min-h-[44px] items-center py-3 font-mono text-[0.72rem] uppercase tracking-[0.14em] transition-colors duration-200 hover:text-ink ${
-                    on ? 'text-ink' : 'text-muted'
-                  }`}
-                >
-                  {n.label}
-                  <span
-                    aria-hidden="true"
-                    className={`absolute bottom-2 left-0 h-px bg-ember transition-all duration-300 ease-out ${
-                      on ? 'w-full opacity-100' : 'w-0 opacity-0'
-                    }`}
-                  />
-                </a>
-              )
-            })}
+          <nav aria-label="Sections" className="ml-6 hidden lg:block" onMouseLeave={() => setHover(null)}>
+            <ul className="flex items-center">
+              {nav.map((n) => (
+                <li key={n.id} className="relative">
+                  {marked === n.id && (
+                    <motion.span layoutId="nav-mark" aria-hidden="true" className="absolute inset-0 rounded-full bg-white/10" transition={{ duration: 0.35, ease }} />
+                  )}
+                  <a
+                    href={`#${n.id}`}
+                    onMouseEnter={() => setHover(n.id)}
+                    aria-current={active === n.id ? 'true' : undefined}
+                    className={`relative flex h-9 items-center rounded-full px-3.5 text-sm leading-none transition-colors duration-200 hover:text-white ${active === n.id ? 'text-white' : 'text-white/65'}`}
+                  >
+                    {n.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
           </nav>
 
-          <div className="flex items-center gap-3">
-            <Magnetic className="hidden lg:inline-block">
-              <a
-                href="#contact"
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-full bg-ink px-4 font-mono text-[0.7rem] uppercase tracking-[0.12em] text-paper transition-colors duration-300 hover:bg-ember"
-              >
-                Démarrer un projet <span aria-hidden="true">↗</span>
-              </a>
-            </Magnetic>
-            <Burger ref={burgerRef} open={open} onClick={() => setOpen((v) => !v)} />
+          <div className="ml-auto flex items-center gap-1 lg:ml-6">
+            <ThemeButton className="hidden h-10 w-10 place-items-center rounded-full text-white/75 transition-colors duration-200 hover:bg-white/10 hover:text-white min-[350px]:grid" />
+            <a href="#contact" onClick={() => setOpen(false)} className="flex h-10 items-center rounded-full bg-white px-[18px] text-sm font-medium leading-none text-coal transition-colors duration-200 hover:bg-white/85">
+              Démarrer un projet
+            </a>
+            <button
+              ref={burgerRef}
+              type="button"
+              aria-expanded={open}
+              aria-controls="menu"
+              aria-label={open ? 'Fermer le menu' : 'Ouvrir le menu'}
+              onClick={() => setOpen((v) => !v)}
+              className="grid h-10 w-10 place-items-center rounded-full bg-white/[0.08] lg:hidden"
+            >
+              <span aria-hidden="true" className="relative block h-[7px] w-4">
+                <span className={`absolute left-0 top-0 h-[1.5px] w-full bg-white transition-transform duration-300 ${open ? 'translate-y-[2.75px] rotate-45' : ''}`} />
+                <span className={`absolute bottom-0 left-0 h-[1.5px] w-full bg-white transition-transform duration-300 ${open ? '-translate-y-[2.75px] -rotate-45' : ''}`} />
+              </span>
+            </button>
           </div>
         </div>
-      </header>
 
-      <AnimatePresence>
-        {open && <MenuPanel key="menu" nav={nav} identity={identity} onClose={() => setOpen(false)} />}
-      </AnimatePresence>
-    </>
+        <AnimatePresence initial={false}>
+          {open && (
+            <motion.nav
+              id="menu"
+              aria-label="Menu"
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.45, ease }}
+              className="overflow-hidden lg:hidden"
+            >
+              <ul className="px-2 pb-3 pt-1">
+                {nav.map((n) => (
+                  <li key={n.id}>
+                    <a href={`#${n.id}`} onClick={() => setOpen(false)} className="flex h-12 items-center rounded-2xl px-3 text-[17px] text-white/85 active:bg-white/10">
+                      {n.label}
+                    </a>
+                  </li>
+                ))}
+                <li className="min-[350px]:hidden">
+                  <ThemeButton className="flex h-12 w-full items-center gap-3 rounded-2xl px-3 text-[17px] text-white/85">Changer de thème</ThemeButton>
+                </li>
+                <li className="mx-3 mt-2 border-t border-white/10 pt-2">
+                  <a href={identity.cv.url} download={identity.cv.filename} className="flex h-11 items-center text-[15px] text-white/65">
+                    {identity.cv.label}
+                  </a>
+                </li>
+              </ul>
+            </motion.nav>
+          )}
+        </AnimatePresence>
+      </div>
+    </header>
   )
 }

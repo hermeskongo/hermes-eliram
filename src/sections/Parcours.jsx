@@ -1,137 +1,75 @@
-import { useLayoutEffect, useRef, useState } from 'react'
-import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion'
+import { useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { content } from '../content'
-import Section from '../components/Section'
+import Reveal, { ease } from '../components/Reveal'
+import { Wrap, h2 } from '../components/Section'
+import Icon from '../ui/icons'
 
-/*
-  Parcours : une frise verticale pilotee par le defilement, dans les deux sens.
-  Un trait suit la lecture : il se remplit en bleu jusqu'a une ligne de
-  reperage placee a 55 % de la hauteur de l'ecran. Chaque etape s'allume quand
-  cette ligne la franchit (point bleu qui grossit et prend un halo, texte qui
-  passe de pale a plein) et s'eteint quand on remonte. Rien n'est declenche une
-  fois pour toutes : tout est une fonction de la position dans la page.
-
-  Le trait va du premier au dernier point (hauteur mesuree, recalculee au
-  redimensionnement). Si le visiteur prefere moins de mouvement, tout est
-  affiche allume, sans animation.
-*/
-const MARK = 0.55 // la ligne de repere, en fraction de la hauteur d'ecran
-const DOT_TOP = '0.55rem' // le point est un peu sous le haut de l'etape
-const LIT = '#54A4DD'
-const DIM = '#A3ABB5'
-
-function Step({ s, reduce }) {
-  const ref = useRef(null)
-  // 0 quand le haut de l'etape est 10 % sous la ligne de repere, 1 quand il l'a franchie.
-  const { scrollYProgress: p } = useScroll({ target: ref, offset: [`start ${MARK + 0.06}`, `start ${MARK - 0.04}`] })
-
-  const dotColor = useTransform(p, [0, 1], [DIM, LIT])
-  const dotScale = useTransform(p, [0, 1], [1, 1.45])
-  const halo = useTransform(
-    p,
-    [0, 1],
-    [
-      '0 0 0 4px rgba(242,240,234,1), 0 0 0 4px rgba(84,164,221,0)',
-      '0 0 0 4px rgba(242,240,234,1), 0 0 0 10px rgba(84,164,221,0.22)',
-    ]
-  )
-  const body = useTransform(p, [0, 1], [0.32, 1])
-  const lift = useTransform(p, [0, 1], [14, 0])
-
-  const lit = reduce
+function Step({ s, open, onToggle, id }) {
+  const reduce = useReducedMotion()
   return (
-    <li
-      ref={ref}
-      className="relative grid grid-cols-1 gap-2 pb-14 pl-8 last:pb-0 md:grid-cols-[11rem_1fr] md:gap-10 md:pl-0"
-    >
-      <motion.span
-        aria-hidden="true"
-        style={{
-          top: DOT_TOP,
-          backgroundColor: lit ? LIT : dotColor,
-          scale: lit ? 1 : dotScale,
-          boxShadow: lit ? '0 0 0 4px #f2f0ea' : halo,
-        }}
-        className="absolute left-0 z-10 h-[11px] w-[11px] rounded-full md:left-[11rem]"
-      />
-      <motion.p
-        style={{ opacity: lit ? 1 : body }}
-        className="font-mono text-xs uppercase tracking-[0.16em] text-muted md:pr-6 md:pt-2 md:text-right"
-      >
-        {s.period}
-      </motion.p>
-      <motion.div style={lit ? undefined : { opacity: body, y: lift }} className="md:pl-10">
-        <h3 className="font-display text-[clamp(1.5rem,2.6vw,2.1rem)] font-semibold leading-[1.1] tracking-[-0.02em] text-ink">{s.title}</h3>
-        <p className="mt-3 max-w-2xl text-pretty font-light leading-relaxed text-graphite">{s.text}</p>
-        {s.link && (
-          <a
-            href={s.link.url}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-3 inline-flex min-h-[44px] items-center gap-2 font-mono text-xs uppercase tracking-[0.12em] text-ember underline decoration-ember/40 underline-offset-4 hover:decoration-ember"
+    <div className="rounded-[24px] bg-muted">
+      <h3>
+        <button type="button" id={`${id}-b`} aria-expanded={open} aria-controls={`${id}-p`} onClick={onToggle} className="flex min-h-[64px] w-full items-center gap-4 rounded-[24px] py-3 pl-5 pr-3 text-left sm:pl-7">
+          <span className="min-w-0 flex-1 sm:flex sm:items-baseline sm:gap-6">
+            <span className="block shrink-0 text-sm text-soft sm:w-24">{s.period}</span>
+            <span className="block text-[17px] font-medium leading-snug tracking-[-0.01em]">{s.title}</span>
+          </span>
+          <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full transition-colors duration-300 ${open ? 'bg-ink text-onink' : 'bg-card text-ink'}`}>
+            <Icon name="plus" className={`h-4 w-4 transition-transform duration-300 ${open ? 'rotate-45' : ''}`} />
+          </span>
+        </button>
+      </h3>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            id={`${id}-p`}
+            role="region"
+            aria-labelledby={`${id}-b`}
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: reduce ? 0 : 0.45, ease }}
+            className="overflow-hidden"
           >
-            {s.link.label} <span aria-hidden="true">↗</span>
-          </a>
+            <div className="px-5 pb-6 sm:pl-[9.25rem] sm:pr-14">
+              <p className="text-pretty leading-relaxed text-soft">{s.text}</p>
+              {s.tags && (
+                <ul className="mt-4 flex flex-wrap gap-1.5">
+                  {s.tags.map((t) => <li key={t} className="rounded-full bg-card px-3 py-1.5 text-[13px] leading-none">{t}</li>)}
+                </ul>
+              )}
+              {s.link && (
+                <a href={s.link.url} target="_blank" rel="noreferrer" className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-medium text-accentink">
+                  {s.link.label} <Icon name="out" className="h-3.5 w-3.5" />
+                </a>
+              )}
+            </div>
+          </motion.div>
         )}
-        {s.tags?.length > 0 && (
-          <ul className="mt-4 flex flex-wrap gap-2">
-            {s.tags.map((t) => (
-              <li key={t} className="rounded-full bg-paper2 px-3 py-1 font-mono text-[0.7rem] text-graphite ring-1 ring-line">
-                {t}
-              </li>
-            ))}
-          </ul>
-        )}
-      </motion.div>
-    </li>
+      </AnimatePresence>
+    </div>
   )
 }
 
+/* Le parcours, du plus recent au plus ancien : une etape ouverte a la fois. */
 export default function Parcours() {
   const { parcours } = content
-  const reduce = useReducedMotion()
-  const olRef = useRef(null)
-  const trackRef = useRef(null)
-  const [trackH, setTrackH] = useState(0)
-
-  // Le trait va du premier au dernier point : on mesure l'ecart entre les deux.
-  useLayoutEffect(() => {
-    const ol = olRef.current
-    if (!ol) return
-    const measure = () => {
-      const items = ol.children
-      if (items.length < 2) return setTrackH(0)
-      setTrackH(items[items.length - 1].offsetTop - items[0].offsetTop)
-    }
-    measure()
-    const ro = new ResizeObserver(measure)
-    ro.observe(ol)
-    return () => ro.disconnect()
-  }, [parcours.steps.length])
-
-  const { scrollYProgress } = useScroll({ target: trackRef, offset: [`start ${MARK}`, `end ${MARK}`] })
-  const fill = useTransform(scrollYProgress, [0, 1], [0, 1])
-
+  const steps = [...parcours.steps].reverse()
+  const [open, setOpen] = useState(0)
   return (
-    <Section id="parcours" kicker="Parcours" lead={parcours.lead}>
-      <div className="relative">
-        <div
-          ref={trackRef}
-          aria-hidden="true"
-          style={{ top: DOT_TOP, height: trackH }}
-          className="absolute left-[5px] w-px bg-line md:left-[calc(11rem+5px)]"
-        >
-          <motion.div
-            style={{ scaleY: reduce ? 1 : fill }}
-            className="absolute inset-0 origin-top bg-ember"
-          />
-        </div>
-        <ol ref={olRef} className="relative">
-          {parcours.steps.map((s) => (
-            <Step key={s.title} s={s} reduce={reduce} />
+    <section id="parcours" className="scroll-mt-28 pb-24 sm:pb-32">
+      <Wrap className="grid gap-10 lg:grid-cols-[minmax(0,4fr)_minmax(0,7fr)]">
+        <Reveal>
+          <h2 className={h2}>{parcours.lead}</h2>
+          <p className="mt-5 max-w-[340px] text-pretty text-[17px] leading-relaxed text-soft">{parcours.text}</p>
+        </Reveal>
+        <Reveal as="ol" delay={0.08} amount={0.1} className="flex flex-col gap-2">
+          {steps.map((s, i) => (
+            <li key={s.title}><Step s={s} id={`etape-${i}`} open={open === i} onToggle={() => setOpen(open === i ? -1 : i)} /></li>
           ))}
-        </ol>
-      </div>
-    </Section>
+        </Reveal>
+      </Wrap>
+    </section>
   )
 }

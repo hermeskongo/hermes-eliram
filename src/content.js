@@ -13,20 +13,19 @@ export const content = {
     timezone: 'GMT',
     intro:
       'Ingénieur logiciel. Je conçois et livre des produits complets, du premier écran à la production.',
-    // Phrase du hero. Les mots entre *asterisques* passent en italique bleu.
-    tagline: 'Je crée des *sites web*, des boutiques en ligne et des *applications*.',
-    // Sous la phrase du hero : a qui je m'adresse en premier.
-    audience: 'De la maquette à la mise en ligne, pour les entreprises et les commerces, à Ouagadougou comme à distance. Je m’occupe de tout, de l’interface au serveur.',
-    // Ligne de preuve sous les boutons du hero : le projet phare.
-    highlight: {
-      name: 'Elgo',
-      text: 'associé et seul développeur · 3 apps publiées sur les stores',
-      href: '#work',
-    },
-    // Repères de la section À propos : seulement des faits verifiables dans les projets ci-dessous.
+    // Phrase du hero : une entree par ligne sur grand ecran.
+    tagline: ['Je crée des logiciels,', 'du premier écran', 'à la mise en ligne'],
+    // Sous la phrase du hero : ce que je construis, et pour qui.
+    audience: 'Applications web et mobiles, API et serveurs. Pour les entreprises et les commerces, à Ouagadougou comme à distance.',
+    // Pastille au-dessus du titre de l'accueil.
+    announce: { tag: 'Disponible', text: 'Missions et collaborations', href: '#contact' },
+    // Panneau sombre des chiffres : seulement des faits verifiables dans les projets ci-dessous.
+    statsTitle: 'Le travail, en quelques chiffres',
+    statsText: 'Des produits livrés, publiés et maintenus, que vous pouvez aller voir par vous-même.',
     stats: [
-      { value: 8, label: 'projets réalisés' },
-      { value: 3, label: 'apps publiées sur les stores' },
+      { value: 8, label: 'projets réalisés, du web à l’embarqué' },
+      { value: 3, label: 'applications publiées sur l’App Store et Google Play' },
+      { value: 5, suffix: '/5', label: 'sur Upwork' },
       { value: 2, suffix: 'ᵉ', label: 'place au concours Smart-Elec 2026' },
     ],
     email: 'hermeskongo@gmail.com',
@@ -41,32 +40,32 @@ export const content = {
     ],
   },
 
-  // Meme ordre que les sections de la page (App.jsx) : le numero de chaque
-  // section en decoule.
+  // Meme ordre que les sections de la page (App.jsx).
   nav: [
     { id: 'work', label: 'Projets' },
-    { id: 'avis', label: 'Avis' },
     { id: 'services', label: 'Services' },
-    { id: 'expertise', label: 'Expertise' },
+    { id: 'expertise', label: 'Outils' },
+    { id: 'avis', label: 'Avis' },
     { id: 'about', label: 'Qui suis-je' },
     { id: 'parcours', label: 'Parcours' },
-    { id: 'contact', label: 'Contact' },
   ],
 
   about: {
     // « Qui suis-je » : le nom est ici, plus en grand dans l'accueil.
-    lead: 'Moi, c’est *Hermès Kongo*.',
+    lead: 'Moi, c’est Hermès Kongo',
     paragraphs: [
-      "Ingénieur logiciel à Ouagadougou. Depuis plusieurs années, je construis des applications complètes : interfaces soignées, back-ends solides, et tout ce qu'il y a entre les deux — web, mobile, API et infrastructure.",
-      "Je reprends aussi l'existant : terminer un projet en cours, corriger des bugs, stabiliser, améliorer un segment puis mettre en production. J'aime le travail bien fait — un code lisible, des produits rapides, des détails qui tiennent la route.",
+      "Ingénieur logiciel à Ouagadougou. Je conçois et livre des produits complets : web, mobile, API et infrastructure.",
+      "Une plateforme de livraison, un serveur de messagerie, un outil pour développeurs, une station météo connectée : les sujets changent, l’exigence reste la même. Un code lisible, un produit rapide, des détails soignés.",
+      "Je reprends aussi l’existant : terminer un projet en cours, corriger des bugs, stabiliser une application, puis la mettre en production.",
     ],
   },
 
   // Parcours : seulement des faits verifiables, du plus ancien au plus recent
-  // (la frise se remplit en descendant). La derniere etape est « en cours ».
+  // (la page les affiche dans l'ordre inverse, la derniere etape ouverte).
   // `link` ajoute un lien a l'etape.
   parcours: {
-    lead: 'Mon parcours dans la *tech*, côté développement web.',
+    lead: 'Mon parcours dans la tech',
+    text: 'Des premiers tutoriels, fin 2021, aux applications publiées sur les stores.',
     steps: [
       {
         period: 'Fin 2021',
@@ -106,26 +105,24 @@ export const content = {
       {
         period: 'Aujourd’hui',
         title: 'Freelance, ouvert à une collaboration',
-        text: 'Freelance depuis 2024, à distance. C’est dans ce cadre que j’ai réalisé Apicore, La Kollection et le serveur mail de QuakBox. Aujourd’hui, je travaille principalement sur des plateformes e-commerce, avec quelques sites vitrines et logiciels internes. Je suis ouvert à rejoindre une équipe, à distance.',
-        tags: ['E-commerce', 'Sites vitrines', 'Logiciels internes', 'Remote'],
+        text: 'Freelance depuis 2024, à distance. C’est dans ce cadre que j’ai réalisé Apicore, La Kollection et le serveur mail de QuakBox. Je travaille sur des plateformes web, des boutiques en ligne, des sites vitrines et des logiciels internes, et je suis ouvert à rejoindre une équipe, à distance.',
+        tags: ['Plateformes web', 'E-commerce', 'Logiciels internes', 'À distance'],
       },
     ],
   },
 
-  // Quatre domaines. Les projets affiches en face de chaque domaine se deduisent
-  // des `tags` des projets (work.projects) : pas besoin de les ecrire ici.
+  // Trois rangees d'outils qui defilent. Tous servent dans au moins un projet
+  // ci-dessous ou dans mon travail courant.
   expertise: {
-    lead: 'Ce que je maîtrise, et les projets qui le *prouvent*.',
-    groups: [
-      // `exclude` : projets a ne pas montrer comme preuve de ce domaine. Seedly utilise
-      // TypeScript mais c'est un outil en ligne de commande, pas du front-end.
-      { key: 'frontend', label: 'Front-end', items: ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion'], exclude: ['Seedly'] },
-      { key: 'mobile', label: 'Mobile', items: ['Flutter', 'React Native'] },
-      { key: 'backend', label: 'Back-end', items: ['Node.js', 'Express', 'PostgreSQL', 'REST API'] },
-      { key: 'tools', label: 'Outils', items: ['Git', 'Docker', 'Figma', 'Vite'] },
+    lead: 'Les outils avec lesquels je travaille',
+    text: 'Interface, mobile, serveur, base de données et mise en production\u00a0: je couvre toute la chaîne.',
+    rows: [
+      ['React', 'Next.js', 'TypeScript', 'Tailwind CSS', 'Framer Motion', 'Flutter', 'React Native', 'Vite'],
+      ['Node.js', 'Express', 'PostgreSQL', 'REST API', 'Socket.IO', 'Redis', 'Prisma', 'Python'],
+      ['Git', 'Docker', 'Figma', 'Nginx', 'Cloudflare', 'Postfix', 'SQLite', 'Arduino'],
     ],
-    // Logo devant chaque outil des lignes (fichiers de public/logos/<slug>.svg et
-    // <slug>-color.svg). Un outil absent de cette table s'affiche sans logo.
+    // Logo devant chaque outil (fichiers de public/logos/<slug>.svg et
+    // <slug>-color.svg). Un outil absent de cette table porte ses initiales.
     icons: {
       'React': 'react',
       'Next.js': 'nextdotjs',
@@ -137,6 +134,14 @@ export const content = {
       'Node.js': 'nodedotjs',
       'Express': 'express',
       'PostgreSQL': 'postgresql',
+      'Socket.IO': 'socketdotio',
+      'Redis': 'redis',
+      'Prisma': 'prisma',
+      'Python': 'python',
+      'Nginx': 'nginx',
+      'Cloudflare': 'cloudflare',
+      'SQLite': 'sqlite',
+      'Arduino': 'arduino',
       'Git': 'git',
       'Docker': 'docker',
       'Figma': 'figma',
@@ -147,12 +152,15 @@ export const content = {
   // `pitch` : une phrase en langage client, sur la carte et en tete de la
   // fiche. `blurb` : le detail technique, dans la fiche ouverte.
   work: {
-    lead: 'Une sélection de *projets*.',
+    lead: 'Des projets réels, de l’application au serveur',
+    text: 'Applications mobiles, plateformes web, infrastructure, outil open source, objet connecté : voici ce que j’ai construit récemment.',
+    more: 'Et aussi',
     projects: [
       {
         name: 'Elgo',
+        // Trois points sur la grande carte ; un projet sans `points` va dans « Et aussi ».
+        points: ['Trois applications publiées sur les stores', 'Deux back-offices web et une API centrale', 'Suivi des livraisons en temps réel'],
         similar: 'Application mobile', // « Le même pour moi » : type preselectionne dans le contact
-        featured: true, // carte vedette, plus large, en tete des projets
         year: '2026',
         category: 'Mobile · Plateforme',
         badge: 'En production',
@@ -177,6 +185,7 @@ export const content = {
       },
       {
         name: 'La Kollection',
+        points: ['Commande finalisée sur WhatsApp', 'Suivi de commande par lien', 'Tableau de bord, promotions et newsletter'],
         similar: 'Boutique en ligne', // « Le même pour moi » : type preselectionne dans le contact
         year: '2026',
         category: 'E-commerce · Fullstack',
@@ -195,6 +204,7 @@ export const content = {
       },
       {
         name: 'Apicore',
+        points: ['Catalogue, panier et suivi de commande', 'Commandes en temps réel au back-office', 'Chiffre d’affaires et meilleurs produits'],
         similar: 'Boutique en ligne', // « Le même pour moi » : type preselectionne dans le contact
         year: '2026',
         category: 'E-commerce · Fullstack',
@@ -210,11 +220,11 @@ export const content = {
       },
       {
         name: 'QuakBox',
+        points: ['Six sites restés en ligne pendant l’installation', 'Domaine authentifié : SPF, DKIM, DMARC', 'Guide de passation de neuf pages'],
         similar: 'Serveur et mise en production', // « Le même pour moi » : type preselectionne dans le contact
         year: '2026',
         category: 'Infrastructure · Mission',
         badge: 'Travail en équipe',
-        badgeColor: '#54A4DD',
         pitch: "Une messagerie professionnelle sur le propre serveur du client : envoi et réception vérifiés avec Gmail et Outlook, sans interrompre les six sites déjà en ligne.",
         blurb:
           "Serveur mail auto-hébergé pour QuakBox, mis en place sur le serveur du client, au sein de l'équipe de Gatien Georges. Mailcow (Postfix, Dovecot, Rspamd, webmail) branché derrière le nginx existant sans interrompre les six sites déjà en production ; TLS sur tous les ports, authentification complète du domaine (SPF, DKIM, DMARC, DNS inverse), 52 alias, et envoi et réception vérifiés avec Gmail et Outlook.",
@@ -280,7 +290,6 @@ export const content = {
         year: '2026',
         category: 'IoT · Embarqué',
         badge: '2ᵉ place · Smart-Elec 2026',
-        badgeColor: '#54A4DD',
         pitch: "Une station météo connectée, primée au concours Smart-Elec 2026 : mesures en direct sur un tableau de bord web et ventilateur piloté automatiquement.",
         blurb:
           "Station météo connectée, primée au concours Smart-Elec 2026 : température, humidité, pression et luminosité en temps réel, avec pilotage automatique et manuel d'un ventilateur. Arduino et capteurs, backend Python, dashboard web live.",
@@ -297,7 +306,7 @@ export const content = {
   // Deux onglets : chacun porte ses quatre services. `icon` designe le dessin
   // dans Services.jsx (vitrine, saas, ecom, mobile, api, reprise).
   services: {
-    lead: 'Ce que je *conçois* pour vous.',
+    lead: 'Ce que je construis pour vous',
     // Le deroule d'un projet, sous les cartes. Pas de prix affiche : sur devis.
     process: {
       title: 'Comment on travaille',
@@ -314,22 +323,22 @@ export const content = {
       {
         id: 'entreprises',
         label: 'Entreprises',
-        intro: 'Un produit, un outil interne ou un développeur de plus dans votre équipe : un back-end solide, testé, et une vraie collaboration à distance.',
+        intro: 'Un produit à lancer, un outil interne à créer ou un développeur de plus dans votre équipe : je prends en charge l’interface, le serveur et la mise en production.',
         items: [
           {
             icon: 'saas',
             title: 'SaaS et outils métier',
-            desc: 'Comptes, rôles, tableau de bord et abonnements : le produit que vous vendez ou l’outil de vos équipes.',
+            desc: 'Comptes, rôles, tableau de bord et abonnements : le produit que vous vendez, ou le logiciel dont vos équipes se servent chaque jour.',
           },
           {
             icon: 'api',
             title: 'API et intégrations',
-            desc: 'Une API REST documentée et testée, avec paiement Mobile Money, notifications et temps réel.',
+            desc: 'Une API documentée et testée, reliée à vos outils : paiement, Mobile Money, notifications et temps réel.',
           },
           {
             icon: 'ecom',
-            title: 'Application e-commerce',
-            desc: 'Catalogue, commandes et paiement en ligne, avec un back-office pour piloter l’activité.',
+            title: 'Plateforme web',
+            desc: 'Vos clients commandent, suivent et échangent en ligne ; vous pilotez l’activité depuis un back-office.',
           },
           {
             icon: 'mobile',
@@ -349,7 +358,7 @@ export const content = {
         id: 'commerces',
         label: 'Indépendants et commerces',
         short: 'Commerces', // libelle de l'onglet sur telephone
-        intro: 'Commerçant, artisan, indépendant, créateur : un outil à votre mesure, que vous pouvez faire vivre seul.',
+        intro: 'Commerçant, artisan, indépendant, créateur : un outil à votre mesure, simple à faire vivre au quotidien.',
         items: [
           {
             icon: 'vitrine',
@@ -384,8 +393,8 @@ export const content = {
     (cesure, synthese vocale), on ne traduit pas.
   */
   testimonials: {
-    kicker: 'Témoignages',
-    lead: 'Ce que disent mes *clients*.',
+    lead: 'Ce que disent mes clients',
+    text: 'Leurs mots, dans leur langue d’origine.',
     items: [
       {
         quote:
@@ -411,14 +420,14 @@ export const content = {
   // Le formulaire n'envoie rien lui-meme : il ouvre WhatsApp ou l'e-mail avec
   // le message deja ecrit. `types` : les pastilles « Type de projet ».
   contact: {
-    lead: 'Un projet en *tête* ?',
-    body: 'Dites-moi en quelques lignes ce que vous voulez construire.',
+    lead: 'Un projet en tête ?',
+    body: 'Application, plateforme, site ou serveur : décrivez votre besoin en quelques lignes.',
     response: 'Réponse sous 24 h',
     types: [
-      'Site vitrine',
-      'Boutique en ligne',
       'Application mobile',
       'Plateforme web',
+      'Site vitrine',
+      'Boutique en ligne',
       'SaaS et outils métier',
       'API et intégrations',
       'Serveur et mise en production',
