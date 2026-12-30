@@ -38,3 +38,10 @@ export async function uploadImage(file: File): Promise<{ src: string; w: number;
   const { src } = await call<{ src: string }>(fetch('/api/admin/images', { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: small.blob }))
   return { src, w: small.w, h: small.h }
 }
+
+export async function uploadPdf(file: File): Promise<string> {
+  if (file.type !== 'application/pdf') throw new Error('Choisissez un fichier PDF.')
+  if (file.size > 5 * 1024 * 1024) throw new Error('Ce PDF est trop lourd : 5 Mo au plus.')
+  const { name } = await call<{ name: string }>(fetch('/api/admin/documents', { method: 'POST', headers: { 'Content-Type': 'application/pdf' }, body: file }))
+  return name
+}

@@ -10,7 +10,7 @@
 import Header from './components/Header'
 import Footer from './components/Footer'
 import WhatsAppButton from './components/WhatsApp'
-import { INVITATION, PROJECT } from './data'
+import { INVITATION, profile, PROJECT } from './data'
 import SmoothScroll from './motion/SmoothScroll'
 import ProjectPage from './pages/ProjectPage'
 import ReviewPage from './pages/ReviewPage'
@@ -37,6 +37,14 @@ const Home = () => (
   </>
 )
 
+/* « /?apercu », en etant connecte : les modifications pas encore publiees. */
+const Preview = () => (
+  <p className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-[25] flex min-h-[48px] max-w-[calc(100vw-6rem)] items-center gap-3 rounded-full bg-night px-5 text-sm font-medium leading-tight text-white shadow-window ring-1 ring-white/10 sm:left-6">
+    Aperçu, visible par vous seul
+    <a href="/admin#profil" className="py-3 text-white/70 underline underline-offset-4 hover:text-white">Fermer</a>
+  </p>
+)
+
 export default function App() {
   if (INVITATION) return <ReviewPage token={INVITATION} />
   return (
@@ -54,6 +62,7 @@ export default function App() {
       </main>
       <Footer />
       <WhatsAppButton />
+      {profile.preview && <Preview />}
     </SmoothScroll>
   )
 }

@@ -121,3 +121,45 @@ export const reviews = sqliteTable(
     check('reviews_rating_valid', sql`${t.rating} BETWEEN 0 AND 5`),
   ]
 )
+
+/* Profil (modules/profile) : l'accueil, les chiffres, « Qui suis-je », le CV et les
+   contacts, d'un seul bloc. Chaque publication ajoute une version : la plus récente
+   est en ligne, les autres permettent de revenir en arrière. */
+export type ProfileContent = {
+  headline: string // la grande phrase, une ligne par ligne
+  intro: string
+  statsTitle: string
+  statsText: string
+  projectsLabel: string // le premier chiffre, compté tout seul ; vide : pas affiché
+  stats: { value: string; label: string }[]
+  aboutTitle: string
+  about: string // les paragraphes, séparés par une ligne vide
+  photo: string
+  photoX: number // le point de la photo à garder dans le cadre, en %
+  photoY: number
+  cvFr: string // le nom du PDF rangé dans R2 ; vide : celui du dépôt (public/cv/)
+  cvEn: string // vide : pas de CV en anglais
+  email: string
+  whatsapp: string // tel qu'affiché : +226 07 42 59 08
+  socials: { label: string; url: string }[]
+}
+
+export const profileVersions = sqliteTable('profile_versions', {
+  id: integer().primaryKey({ autoIncrement: true }),
+  publishedAt: integer('published_at', { mode: 'timestamp_ms' }).notNull(),
+  content: text({ mode: 'json' }).$type<ProfileContent>().notNull(),
+})
+
+/* Une seule ligne. La disponibilité vit à part des versions : revenir à d'anciens
+   textes ne doit pas annoncer une ancienne disponibilité. */
+export const profile = sqliteTable(
+  'profile',
+  {
+    id: integer().primaryKey(),
+    available: integer({ mode: 'boolean' }).notNull(),
+    availableNote: text('available_note').notNull(),
+    busyNote: text('busy_note').notNull(),
+    draft: text({ mode: 'json' }).$type<ProfileContent>(),
+  },
+  (t) => [check('profile_single', sql`${t.id} = 1`)]
+)

@@ -1,4 +1,4 @@
-import { content } from '../content'
+import { profile } from '../data'
 
 /*
   WhatsApp, le moyen le plus rapide de me joindre : le glyphe, un lien qui
@@ -16,14 +16,13 @@ export function WhatsAppGlyph({ className = 'h-6 w-6' }) {
   )
 }
 
-export function whatsappLink(text = 'Bonjour Hermès, j’ai un projet\u00a0: ') {
-  return `${content.identity.whatsapp.url}?text=${encodeURIComponent(text)}`
-}
+/* Ouvre la conversation, avec un message deja ecrit ou non. */
+export const whatsappLink = (text) => `https://wa.me/${profile.whatsapp.replace(/\D/g, '')}${text ? `?text=${encodeURIComponent(text)}` : ''}`
 
 export default function WhatsAppButton() {
   return (
     <a
-      href={whatsappLink()}
+      href={whatsappLink('Bonjour Hermès, j’ai un projet\u00a0: ')}
       target="_blank"
       rel="noreferrer"
       aria-label="Écrire sur WhatsApp"

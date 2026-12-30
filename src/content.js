@@ -1,44 +1,10 @@
-// All copy lives here, except the projects (see /admin). Edit this, not the components.
+// All copy lives here, except the projects, the reviews and the profile (see /admin). Edit this, not the components.
 // [À REMPLIR] marks a placeholder for Hermes to fill in.
 
 export const content = {
-  identity: {
-    // Nom public, ecrit pareil partout (accueil, pied de page, onglet, apercu).
-    name: 'Hermès Kongo',
-    family: 'KONGO',
-    given: 'Hermès Eliram',
-    role: 'Ingénieur logiciel',
-    // Ou je suis : utile a un client local comme a une equipe a distance.
-    location: 'Ouagadougou',
-    timezone: 'GMT',
-    intro:
-      'Ingénieur logiciel. Je conçois et livre des produits complets, du premier écran à la production.',
-    // Phrase du hero : une entree par ligne sur grand ecran.
-    tagline: ['Je crée des logiciels,', 'du premier écran', 'à la mise en ligne'],
-    // Sous la phrase du hero : ce que je construis, et pour qui.
-    audience: 'Applications web et mobiles, API et serveurs. Pour les entreprises et les commerces, à Ouagadougou comme à distance.',
-    // Pastille au-dessus du titre de l'accueil.
-    announce: { tag: 'Disponible', text: 'Missions et collaborations', href: '#contact' },
-    // Panneau sombre des chiffres : seulement des faits verifiables dans les projets ci-dessous.
-    statsTitle: 'Le travail, en quelques chiffres',
-    statsText: 'Des produits livrés, publiés et maintenus, que vous pouvez aller voir par vous-même.',
-    stats: [
-      { value: 8, label: 'projets réalisés, du web à l’embarqué' },
-      { value: 3, label: 'applications publiées sur l’App Store et Google Play' },
-      { value: 5, suffix: '/5', label: 'sur Upwork' },
-      { value: 2, suffix: 'ᵉ', label: 'place au concours Smart-Elec 2026' },
-    ],
-    email: 'hermeskongo@gmail.com',
-    // WhatsApp : `url` ouvre la conversation (format wa.me, sans + ni espaces).
-    whatsapp: { label: '+226 07 42 59 08', url: 'https://wa.me/22607425908' },
-    // CV en PDF, servi depuis public/cv/. Pour le mettre a jour : remplacer le fichier.
-    cv: { label: 'Télécharger mon CV', url: '/cv/CV-Hermes-KONGO.pdf', filename: 'CV-Hermes-KONGO.pdf' },
-    status: 'Disponible',
-    socials: [
-      { label: 'GitHub', url: 'https://github.com/hermeskongo' },
-      { label: 'Upwork', url: 'https://www.upwork.com/freelancers/~01da2964c90bee8c17' },
-    ],
-  },
+  // Nom public, ecrit pareil partout (pied de page, portrait).
+  name: 'Hermès Kongo',
+  location: 'Ouagadougou',
 
   // Meme ordre que les sections de la page (App.jsx).
   nav: [
@@ -49,16 +15,6 @@ export const content = {
     { id: 'about', label: 'Qui suis-je' },
     { id: 'parcours', label: 'Parcours' },
   ],
-
-  about: {
-    // « Qui suis-je » : le nom est ici, plus en grand dans l'accueil.
-    lead: 'Moi, c’est Hermès Kongo',
-    paragraphs: [
-      "Ingénieur logiciel à Ouagadougou. Je conçois et livre des produits complets : web, mobile, API et infrastructure.",
-      "Une plateforme de livraison, un serveur de messagerie, un outil pour développeurs, une station météo connectée : les sujets changent, l’exigence reste la même. Un code lisible, un produit rapide, des détails soignés.",
-      "Je reprends aussi l’existant : terminer un projet en cours, corriger des bugs, stabiliser une application, puis la mettre en production.",
-    ],
-  },
 
   // Parcours : seulement des faits verifiables, du plus ancien au plus recent
   // (la page les affiche dans l'ordre inverse, la derniere etape ouverte).

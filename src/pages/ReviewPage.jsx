@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { sendReview } from '../api'
-import { WhatsAppGlyph } from '../components/WhatsApp'
-import { content } from '../content'
+import { WhatsAppGlyph, whatsappLink } from '../components/WhatsApp'
 import { useData } from '../data'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
@@ -125,7 +124,7 @@ function Message({ title: words, text, check, focus, children }) {
 }
 
 const Write = ({ t }) => (
-  <Button size="lg" tone="white" icon={null} href={content.identity.whatsapp.url} target="_blank" rel="noreferrer">
+  <Button size="lg" tone="white" icon={null} href={whatsappLink()} target="_blank" rel="noreferrer">
     <WhatsAppGlyph className="h-[18px] w-[18px] text-[#1FAF57]" /> {t.write}
   </Button>
 )

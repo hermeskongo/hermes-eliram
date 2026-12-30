@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { content } from '../content'
-import { HOME, NO_REVIEWS, PROJECT } from '../data'
+import { cv, HOME, NO_REVIEWS, PROJECT } from '../data'
 import { useMedia } from '../hooks/useMedia'
 import { toggleTheme, useDark } from '../motion/theme'
 import Icon from '../ui/icons'
@@ -30,7 +30,7 @@ function ThemeButton({ className, children }) {
   tablette, la pastille s'agrandit vers le bas pour montrer le menu.
 */
 export default function Header() {
-  const { identity } = content
+  const english = cv('en')
   const [active, setActive] = useState(PROJECT ? 'work' : null)
   const [hover, setHover] = useState(null)
   const [open, setOpen] = useState(false)
@@ -154,9 +154,8 @@ export default function Header() {
                   <ThemeButton className="flex h-12 w-full items-center gap-3 rounded-2xl px-3 text-[17px] text-white/85">Changer de thème</ThemeButton>
                 </li>
                 <li className="mx-3 mt-2 border-t border-white/10 pt-2">
-                  <a href={identity.cv.url} download={identity.cv.filename} className="flex h-11 items-center text-[15px] text-white/65">
-                    {identity.cv.label}
-                  </a>
+                  <a {...cv('fr')} className="flex h-11 items-center text-[15px] text-white/65">Télécharger mon CV</a>
+                  {english && <a lang="en" {...english} className="flex h-11 items-center text-[15px] text-white/65">CV in English</a>}
                 </li>
               </ul>
             </motion.nav>

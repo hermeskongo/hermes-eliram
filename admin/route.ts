@@ -1,14 +1,14 @@
 import { useEffect, useState } from 'react'
 
 /*
-  L'écran affiché est dans l'adresse : #12 (une demande), #projets, #projets/3, #avis/2.
+  L'écran affiché est dans l'adresse : #12 (une demande), #projets, #projets/3, #avis/2, #profil.
   Le bouton retour du téléphone referme donc la fiche ouverte, et recharger la
   page la garde.
 */
-export type Route = { section: 'demandes' | 'projets' | 'avis'; id: number | null }
+export type Route = { section: 'demandes' | 'projets' | 'avis' | 'profil'; id: number | null }
 
 function parse(hash: string): Route {
-  const [, section, id] = /^#(projets|avis)?\/?(\d{1,15})?$/.exec(hash) ?? []
+  const [, section, id] = /^#(projets|avis|profil)?\/?(\d{1,15})?$/.exec(hash) ?? []
   return { section: (section as Route['section'] | undefined) ?? 'demandes', id: Number(id) || null }
 }
 

@@ -7,15 +7,15 @@ import { idOf, jsonBody, maxBody } from '../../core/validate'
 import { database, type Database } from '../../db/client'
 import { projects } from '../../db/schema'
 import type { AppEnv, Bindings } from '../../env'
+import { sweepFiles } from '../files/store'
 import { saveBackup as saveReviews } from '../reviews/store'
-import { storeImage, sweepImages } from './images'
 import { newProject, projectChanges, slugOf } from './rules'
 import { saveBackup } from './store'
 
 const notFound = () => new AppError(404, 'Ce projet n’existe plus.')
 
 // Un avis montre le nom et l'adresse de son projet : sa copie de secours suit.
-const afterChange = (env: Bindings) => settle(saveBackup(env), saveReviews(env), sweepImages(env))
+const afterChange = (env: Bindings) => settle(saveBackup(env), saveReviews(env), sweepFiles(env))
 
 /* « mon-projet », ou « mon-projet-2 » si l'adresse est prise. */
 async function freeSlug(db: Database, name: string): Promise<string> {
@@ -79,5 +79,3 @@ export const adminProjects = new Hono<AppEnv>()
     await afterChange(c.env)
     return c.json({ ok: true })
   })
-
-export const adminImages = new Hono<AppEnv>().post('/', maxBody(4096, 'Cette image est trop lourde.'), async (c) => c.json({ src: await storeImage(c.env, await c.req.arrayBuffer()) }, 201))

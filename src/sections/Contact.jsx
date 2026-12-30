@@ -5,7 +5,9 @@ import { useChosenProject } from '../motion/contactDraft'
 import { useMedia } from '../hooks/useMedia'
 import MoreButton from '../components/MoreButton'
 import Reveal from '../components/Reveal'
-import { WhatsAppGlyph } from '../components/WhatsApp'
+import Availability from '../components/Availability'
+import { WhatsAppGlyph, whatsappLink } from '../components/WhatsApp'
+import { profile } from '../data'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
 import Icon from '../ui/icons'
@@ -139,7 +141,7 @@ function Sent({ name, contact, onAgain }) {
   )
 }
 
-function ContactForm({ identity, contact }) {
+function ContactForm({ contact }) {
   const chosen = useChosenProject()
   const [type, setType] = useState(chosen?.type || contact.types[0])
   const [when, setWhen] = useState('')
@@ -191,7 +193,7 @@ function ContactForm({ identity, contact }) {
     const who = company ? `${name} (${company})` : name
     const lines = [`Projet\u00a0: ${type}`, when && `Délai\u00a0: ${when}`].filter(Boolean).join('\n')
     const text = `Bonjour Hermès,\n\nJe suis ${who}.\n${lines}${message.trim() ? `\n\n${message.trim()}` : ''}`
-    window.open(`${identity.whatsapp.url}?text=${encodeURIComponent(text)}`, '_blank', 'noopener')
+    window.open(whatsappLink(text), '_blank', 'noopener')
   }
 
   if (sent) return <Sent {...sent} onAgain={() => setSent(null)} />
@@ -287,7 +289,7 @@ function ContactForm({ identity, contact }) {
 }
 
 export default function Contact() {
-  const { contact, identity } = content
+  const { contact } = content
   return (
     <section id="contact" className="scroll-mt-20 px-2 sm:px-3">
       <div className="relative isolate mx-auto max-w-[1800px] overflow-hidden rounded-[28px] sm:rounded-[36px] lg:rounded-[40px]">
@@ -297,15 +299,18 @@ export default function Contact() {
           <Reveal as="p" delay={0.08} className="mt-5 max-w-[520px] text-pretty px-2 text-[17px] leading-relaxed text-ink/70 sm:text-lg">
             {contact.body} {contact.response}.
           </Reveal>
+          {!profile.available && profile.note && (
+            <Reveal delay={0.11} className="mt-6 max-w-full"><Availability available={false} note={profile.note} className="max-w-full" /></Reveal>
+          )}
           <Reveal delay={0.14} className="mt-7 flex flex-wrap justify-center gap-2">
-            <Button tone="white" icon={null} href={identity.whatsapp.url} target="_blank" rel="noreferrer">
+            <Button tone="white" icon={null} href={whatsappLink()} target="_blank" rel="noreferrer">
               <WhatsAppGlyph className="h-4 w-4 text-[#1FAF57]" />
-              {identity.whatsapp.label}
+              {profile.whatsapp}
             </Button>
-            <Button tone="soft" icon={null} href={`mailto:${identity.email}`}>{identity.email}</Button>
+            <Button tone="soft" icon={null} href={`mailto:${profile.email}`}>{profile.email}</Button>
           </Reveal>
           <Reveal y={40} amount={0.1} className="mt-12 w-full rounded-[26px] border border-white/60 bg-white/35 dark:border-white/10 dark:bg-white/[0.06] p-2 shadow-window backdrop-blur-md sm:rounded-[30px] sm:p-3">
-            <ContactForm identity={identity} contact={contact} />
+            <ContactForm contact={contact} />
           </Reveal>
         </div>
       </div>
