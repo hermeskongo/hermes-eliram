@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import Cover from '../components/Cover'
+import Empty from '../components/Empty'
 import Reveal from '../components/Reveal'
 import ReviewCard from '../components/ReviewCard'
 import { Wrap } from '../components/Section'
@@ -24,13 +25,6 @@ export default function ProjectPage({ slug }) {
   return <Page p={p} next={data.next} draft={data.draft} reviews={data.reviews} />
 }
 
-const Empty = ({ title, action }) => (
-  <div className="flex min-h-[70vh] flex-col items-center justify-center gap-6 px-5 pt-24 text-center">
-    <h1 className="text-balance text-3xl font-medium tracking-[-0.03em]">{title}</h1>
-    {action}
-  </div>
-)
-
 function Page({ p, next, draft, reviews }) {
   const facts = [
     ['Contexte', p.context],
@@ -40,7 +34,7 @@ function Page({ p, next, draft, reviews }) {
     ['Année', p.year],
   ].filter(([, v]) => v)
   return (
-    <article id="projet" className="scroll-mt-20">
+    <article id="contenu" className="scroll-mt-20">
       <Wrap className="pt-28 sm:pt-36">
         {draft && (
           <p className="mb-6 w-fit rounded-full bg-accentsoft px-4 py-2.5 text-sm font-medium leading-snug text-accentink">Brouillon : cette page n’est visible que par vous.</p>

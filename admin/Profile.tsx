@@ -5,7 +5,7 @@ import { api, ApiError, call, messageOf, type Profil, type ProfilData } from './
 import { longDate } from './dates'
 import { uploadImage, uploadPdf } from './files'
 import { useLeaveGuard } from './route'
-import { barButton, Card, Failure, FileButton, Rows, Text, type TextProps } from './ui'
+import { barButton, Card, Confirm, Failure, FileButton, Rows, Text, type TextProps } from './ui'
 
 type Problem = { message: string; field?: string }
 const problemOf = (e: unknown): Problem => ({ message: e instanceof Error && !(e instanceof ApiError) ? e.message : messageOf(e), field: e instanceof ApiError ? e.field : undefined })
@@ -155,7 +155,6 @@ function Content({ data, form, dirty, setForm, onDone }: ContentProps) {
   const [upload, setUpload] = useState('') // ce qui est en cours d'envoi
   const [problem, setProblem] = useState<Problem | null>(null)
   const [done, setDone] = useState('')
-  const [asking, setAsking] = useState(false)
   const root = useRef<HTMLElement>(null)
   const waiting = dirty || !!data.draft
 
@@ -171,7 +170,6 @@ function Content({ data, form, dirty, setForm, onDone }: ContentProps) {
     try {
       onDone(await action())
       setDone(message)
-      setAsking(false)
     } catch (e) {
       const found = problemOf(e)
       setProblem(found)
@@ -252,17 +250,7 @@ function Content({ data, form, dirty, setForm, onDone }: ContentProps) {
 
       {waiting && (
         <div className="flex min-h-[44px] flex-wrap items-center gap-x-5 gap-y-2 px-3 pb-3 pt-5 sm:px-5">
-          {asking ? (
-            <>
-              <span className="text-sm font-medium">Revenir aux textes en ligne ?</span>
-              <span className="flex gap-2">
-                <button type="button" disabled={!!busy} onClick={() => void run('drop', () => call(api.admin.profile.draft.$delete()), '')} className="h-11 rounded-full bg-danger px-5 text-sm font-medium text-white dark:text-coal">Abandonner</button>
-                <Button as="button" type="button" tone="white" icon="" autoFocus onClick={() => setAsking(false)}>Annuler</Button>
-              </span>
-            </>
-          ) : (
-            <button type="button" onClick={() => setAsking(true)} className="h-11 text-sm font-medium text-danger underline-offset-4 hover:underline">Abandonner mes modifications</button>
-          )}
+          <Confirm label="Abandonner mes modifications" question="Revenir aux textes en ligne ?" verb="Abandonner" busy={!!busy} onConfirm={() => void run('drop', () => call(api.admin.profile.draft.$delete()), '')} />
         </div>
       )}
 

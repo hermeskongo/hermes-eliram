@@ -14,4 +14,5 @@ export function shortDate(iso: string, now = new Date()): string {
   return (d.getFullYear() === now.getFullYear() ? day : dayYear).format(d)
 }
 
+export const dayDate = (iso: string) => dayYear.format(new Date(iso))
 export const longDate = (iso: string) => full.format(new Date(iso))

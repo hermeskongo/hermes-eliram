@@ -1,27 +1,10 @@
 import { z } from 'zod'
-import { isWebUrl, line, paragraph } from '../../core/text'
+import { slug } from '../../core/slug'
+import { image, isWebUrl, line, paragraph } from '../../core/text'
 import { PROJECT_STATUSES } from '../../db/schema'
-
-const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
-const SLUG_MAX = 60
-
-/* « Station météo IoT » → « station-meteo-iot » */
-export const slugOf = (name: string): string =>
-  name
-    .toLowerCase()
-    .replace(/œ/g, 'oe')
-    .replace(/æ/g, 'ae')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9]+/g, '-')
-    .slice(0, SLUG_MAX)
-    .replace(/^-+|-+$/g, '') || 'projet'
 
 /* Un lien mène vers une adresse web, ou une section de l'accueil (#avis). */
 const isLink = (url: string) => /^#[a-z-]+$/.test(url) || isWebUrl(url)
-
-/* Une image envoyée depuis l'espace privé, ou un fichier de public/projects/. */
-const image = z.string().regex(/^\/(images\/[0-9a-f]{32}\.jpg|projects\/[a-z0-9-]+\.(webp|jpg))$/, 'Image inconnue.')
 
 const words = (each: number, max: number, message: string) =>
   z
@@ -37,7 +20,7 @@ export const newProject = z.object({ name })
 export const projectChanges = z
   .object({
     name,
-    slug: line(SLUG_MAX).pipe(z.string().regex(SLUG, 'L’adresse s’écrit en minuscules, sans accent ni espace : mon-projet.')),
+    slug,
     status: z.enum(PROJECT_STATUSES, 'Statut inconnu.'),
     featured: z.boolean(),
     pitch: paragraph(300),

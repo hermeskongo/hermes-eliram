@@ -1,6 +1,6 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { slugOf } from '../server/modules/projects/rules'
+import { slugOf } from '../server/core/slug'
 import { broken, call, cookie, dataOf, open, reset } from './tools'
 
 type Item = { id: number; slug: string; name: string; status: string; image: string; position: number; publishedAt: string | null; tags: string[] }
@@ -68,8 +68,8 @@ test('publier, puis retirer', async () => {
 })
 
 test('l’adresse : unique, lisible, et figée dès la première publication', async () => {
-  expect(['Station météo IoT', 'Œuvre n°2 !', '日本', ' --a-- '].map(slugOf)).toEqual(['station-meteo-iot', 'oeuvre-n-2', 'projet', 'a'])
-  expect(slugOf('a'.repeat(59) + ' b')).toBe('a'.repeat(59))
+  expect(['Station météo IoT', 'Œuvre n°2 !', '日本', ' --a-- '].map((name) => slugOf(name, 'projet'))).toEqual(['station-meteo-iot', 'oeuvre-n-2', 'projet', 'a'])
+  expect(slugOf('a'.repeat(59) + ' b', 'projet')).toBe('a'.repeat(59))
   const a = await create('Elgo')
   const b = await create('Elgo')
   expect([a.slug, b.slug, (await create('ELGO')).slug]).toEqual(['elgo', 'elgo-2', 'elgo-3'])

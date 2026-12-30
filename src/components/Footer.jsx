@@ -1,5 +1,5 @@
 import { content } from '../content'
-import { cv, HOME, profile, PROJECT } from '../data'
+import { cv, HOME, menu, profile } from '../data'
 import { whatsappLink } from './WhatsApp'
 import { Wrap } from './Section'
 
@@ -25,14 +25,14 @@ function Column({ title, links }) {
 }
 
 export default function Footer() {
-  const { name, location, nav } = content
-  const pages = nav.map((n) => ({ label: n.label, href: `${HOME}#${n.id}` }))
+  const { name, location } = content
+  const pages = menu()
   return (
     <footer className="pb-24 pt-16 sm:pb-12 sm:pt-20">
       <Wrap>
         <div className="grid grid-cols-2 gap-x-6 gap-y-10 md:grid-cols-[2fr_1fr_1fr_1fr]">
           <div className="col-span-2 md:col-span-1">
-            <a href={HOME || '#top'} aria-label={PROJECT ? 'Accueil' : 'Haut de page'} className="inline-flex min-h-[44px] items-center text-lg font-semibold tracking-[-0.02em]">
+            <a href={HOME || '#top'} aria-label={HOME ? 'Accueil' : 'Haut de page'} className="inline-flex min-h-[44px] items-center text-lg font-semibold tracking-[-0.02em]">
               HK<span aria-hidden="true" className="text-accent">_</span>
             </a>
             <p className="mt-2 max-w-[260px] text-pretty text-[15px] leading-relaxed text-soft">

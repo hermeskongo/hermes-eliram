@@ -122,6 +122,43 @@ export const reviews = sqliteTable(
   ]
 )
 
+/* Articles (modules/articles). Les colonnes sont ce qui est en ligne ; `draft` porte tout
+   ce qui ne l'est pas encore. Un article jamais publié n'a donc que son brouillon. */
+export const TOPICS = ['conseils', 'technique'] as const // pour un client, pour un développeur
+export type ArticleContent = {
+  title: string
+  summary: string
+  topic: (typeof TOPICS)[number]
+  cover: string
+  body: string // le texte, mis en forme avec des signes simples (modules/articles/text.ts)
+}
+
+export const articles = sqliteTable(
+  'articles',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+    publishedAt: integer('published_at', { mode: 'timestamp_ms' }), // première publication : l'adresse est figée depuis
+    slug: text().notNull().unique(), // l'adresse de la page : /articles/<slug>
+    online: integer({ mode: 'boolean' }).notNull().default(false),
+
+    title: text().notNull().default(''),
+    summary: text().notNull().default(''),
+    topic: text({ enum: TOPICS }).notNull().default('conseils'),
+    cover: text().notNull().default(''),
+    body: text().notNull().default(''),
+    minutes: integer().notNull().default(0), // temps de lecture
+
+    draft: text({ mode: 'json' }).$type<ArticleContent>(),
+  },
+  (t) => [
+    index('articles_online').on(t.online, t.publishedAt),
+    check('articles_topic_valid', sql`${t.topic} IN ('conseils', 'technique')`),
+    check('articles_online_valid', sql`${t.online} = 0 OR ${t.publishedAt} IS NOT NULL`),
+  ]
+)
+
 /* Profil (modules/profile) : l'accueil, les chiffres, « Qui suis-je », le CV et les
    contacts, d'un seul bloc. Chaque publication ajoute une version : la plus récente
    est en ligne, les autres permettent de revenir en arrière. */

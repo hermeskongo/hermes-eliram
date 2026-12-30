@@ -13,6 +13,9 @@ export type Demande = RequestList['items'][number]
 export type Status = Demande['status']
 export type Projet = InferResponseType<typeof api.admin.projects.$get, 200>['items'][number]
 export type Avis = InferResponseType<typeof api.admin.reviews.$get, 200>['items'][number]
+export type ArticleLigne = InferResponseType<typeof api.admin.articles.$get, 200>['items'][number]
+export type Article = InferResponseType<(typeof api.admin.articles)[':id']['$get'], 200>['item']
+export type ArticleTexte = NonNullable<Article['draft']>
 export type ProfilData = InferResponseType<typeof api.admin.profile.$get, 200>
 export type Profil = ProfilData['live']['content']
 

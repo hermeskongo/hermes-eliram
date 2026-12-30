@@ -64,6 +64,13 @@
       "when": 1798646109500,
       "tag": "0008_import_profil",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "6",
+      "when": 1798662560032,
+      "tag": "0009_articles",
+      "breakpoints": true
     }
   ]
 }

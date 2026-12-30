@@ -1,8 +1,9 @@
 import { randomToken } from '../../core/crypto'
 import { AppError } from '../../core/errors'
 import { database } from '../../db/client'
-import { profile, profileVersions, projects } from '../../db/schema'
+import { articles, profile, profileVersions, projects } from '../../db/schema'
 import type { Bindings } from '../../env'
+import { imagesOf } from '../articles/text'
 
 /*
   Les fichiers envoyés depuis l'espace privé, rangés dans R2. Les images arrivent
@@ -34,18 +35,21 @@ export async function openFile(env: Bindings, kind: Kind, name: string, cache: s
   })
 }
 
-/* Efface les fichiers que plus rien n'utilise : ni un projet, ni une version du profil.
+/* Efface les fichiers que plus rien n'utilise : ni un projet, ni un article, ni une version
+   du profil.
    Ceux du jour sont gardés : ils viennent peut-être d'être choisis dans une fiche pas
    encore enregistrée. */
 export async function sweepFiles(env: Bindings): Promise<void> {
   const db = database(env)
-  const [works, versions, drafts] = await db.batch([
+  const [works, texts, versions, drafts] = await db.batch([
     db.select({ image: projects.image, shots: projects.shots }).from(projects),
+    db.select({ cover: articles.cover, body: articles.body, draft: articles.draft }).from(articles),
     db.select({ content: profileVersions.content }).from(profileVersions),
     db.select({ content: profile.draft }).from(profile),
   ])
   const used = new Set([
     ...works.flatMap((w) => [w.image, ...w.shots.map((s) => s.src)]),
+    ...texts.flatMap(({ draft, ...live }) => [live, ...(draft ? [draft] : [])]).flatMap((t) => [t.cover, ...imagesOf(t.body)]),
     ...[...versions, ...drafts].flatMap(({ content }) => (content ? [content.photo, content.cvFr, content.cvEn] : [])),
   ].map((path) => path.replace('/images/', '')))
   for (const { folder } of Object.values(KINDS)) {

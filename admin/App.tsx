@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../src/ui/icons'
 import { toggleTheme, useDark } from '../src/motion/theme'
 import { api, call, messageOf, onSignedOut } from './api'
+import Articles from './Articles'
 import Login from './Login'
 import Profile from './Profile'
 import Projects from './Projects'
@@ -38,7 +39,7 @@ export default function App() {
   return (
     <>
       <Bar section={section} onLogout={() => setSession('out')} />
-      {section === 'projets' ? <Projects openId={id} /> : section === 'avis' ? <Reviews openId={id} /> : section === 'profil' ? <Profile /> : <Requests openId={id} />}
+      {section === 'projets' ? <Projects openId={id} /> : section === 'avis' ? <Reviews openId={id} /> : section === 'articles' ? <Articles openId={id} /> : section === 'profil' ? <Profile /> : <Requests openId={id} />}
     </>
   )
 }
@@ -49,6 +50,7 @@ const TABS: { id: Route['section']; label: string }[] = [
   { id: 'demandes', label: 'Demandes' },
   { id: 'projets', label: 'Projets' },
   { id: 'avis', label: 'Avis' },
+  { id: 'articles', label: 'Articles' },
   { id: 'profil', label: 'Profil' },
 ]
 

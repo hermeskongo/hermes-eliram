@@ -1,8 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { useLayoutEffect, useRef, useState, type ChangeEvent, type FormEvent, type InputHTMLAttributes, type ReactNode, type RefObject, type SelectHTMLAttributes } from 'react'
 import Cover from '../src/components/Cover'
 import Button from '../src/ui/Button'
 import Icon from '../src/ui/icons'
-import type { Projet } from './api'
+import { messageOf, type Projet } from './api'
 
 export const plural = (n: number, one: string) => `${n} ${one}${n > 1 ? 's' : ''}`
 
@@ -47,11 +47,8 @@ export const Card = ({ title, text, children }: { title: string; text?: string; 
   </section>
 )
 
-export type TextProps = { name: string; label: string; value: string; onChange: (value: string) => void; max?: number; rows?: number; hint?: string; placeholder?: string; error?: string }
-
-export function Text({ name, label, value, onChange, max, rows, hint, placeholder, error }: TextProps) {
-  // La zone grandit avec son texte : rien n'est jamais caché.
-  const area = useRef<HTMLTextAreaElement>(null)
+/* Une zone qui grandit avec son texte : rien n'est jamais caché. */
+export function useFit(area: RefObject<HTMLTextAreaElement>, value: string, hidden = false) {
   useLayoutEffect(() => {
     const fit = () => {
       const el = area.current
@@ -64,7 +61,14 @@ export function Text({ name, label, value, onChange, max, rows, hint, placeholde
     fit()
     addEventListener('resize', fit)
     return () => removeEventListener('resize', fit)
-  }, [value])
+  }, [area, value, hidden])
+}
+
+export type TextProps = { name: string; label: string; value: string; onChange: (value: string) => void; max?: number; rows?: number; hint?: string; placeholder?: string; error?: string }
+
+export function Text({ name, label, value, onChange, max, rows, hint, placeholder, error }: TextProps) {
+  const area = useRef<HTMLTextAreaElement>(null)
+  useFit(area, value)
   const id = `p-${name}`
   const note = error ?? hint
   const near = max && value.length > max * 0.8 // le compte n'aide qu'en approchant de la limite
@@ -114,27 +118,60 @@ export const Switch = (props: InputHTMLAttributes<HTMLInputElement>) => (
 /* Le bouton des barres sombres, en bas d'une fiche. */
 export const barButton = 'h-11 shrink-0 rounded-full px-5 text-sm font-medium transition-opacity duration-200 hover:opacity-85 aria-disabled:cursor-default aria-disabled:opacity-40'
 
-/* « Supprimer… », puis la confirmation, à la même place. */
-export function Remove({ label, busy, onRemove }: { label: string; busy: boolean; onRemove: () => void }) {
+/* Un geste qui efface : on demande, à la même place. */
+export function Confirm({ label, question, verb, busy, onConfirm }: { label: string; question: string; verb: string; busy: boolean; onConfirm: () => void }) {
   const [asking, setAsking] = useState(false)
   if (!asking) return <button type="button" onClick={() => setAsking(true)} className="h-11 text-sm font-medium text-danger underline-offset-4 hover:underline">{label}</button>
   return (
     <>
-      <span className="text-sm font-medium">Supprimer définitivement ?</span>
+      <span className="text-sm font-medium">{question}</span>
       <span className="flex gap-2">
-        <button type="button" disabled={busy} onClick={onRemove} className="h-11 rounded-full bg-danger px-5 text-sm font-medium text-white dark:text-coal">Supprimer</button>
+        <button type="button" disabled={busy} onClick={onConfirm} className="h-11 rounded-full bg-danger px-5 text-sm font-medium text-white dark:text-coal">{verb}</button>
         <Button as="button" type="button" tone="white" icon="" autoFocus onClick={() => setAsking(false)}>Annuler</Button>
       </span>
     </>
   )
 }
 
+export const Remove = ({ onRemove, ...props }: { label: string; busy: boolean; onRemove: () => void }) => <Confirm {...props} question="Supprimer définitivement ?" verb="Supprimer" onConfirm={onRemove} />
+
+/* Le nom d'une nouvelle fiche, qui commence en brouillon. */
+export function NewItem({ label, max, hidden, onCreate, onCancel }: { label: string; max: number; hidden: boolean; onCreate: (name: string) => Promise<void>; onCancel: () => void }) {
+  const [name, setName] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const submit = async (e: FormEvent) => {
+    e.preventDefault()
+    if (busy) return
+    setBusy(true)
+    try {
+      await onCreate(name)
+    } catch (e) {
+      setError(messageOf(e))
+      setBusy(false)
+    }
+  }
+  return (
+    <form onSubmit={(e) => void submit(e)} className={`mt-5 rounded-[24px] bg-muted p-5 ${hidden ? 'hidden lg:block' : ''}`}>
+      <label htmlFor="new-name" className="mb-2 block text-sm font-medium">{label}</label>
+      <div className="flex flex-wrap gap-2">
+        <input id="new-name" autoFocus required maxLength={max} value={name} onChange={(e) => (setName(e.target.value), setError(''))} aria-describedby="new-help" className={`${field} h-11 min-w-0 flex-[1_1_240px] !bg-card`} />
+        <Button as="button" type="submit" icon="">Créer le brouillon</Button>
+        <Button as="button" type="button" tone="white" icon="" onClick={onCancel}>Annuler</Button>
+      </div>
+      <p id="new-help" role={error ? 'alert' : undefined} className={`mt-2.5 text-sm ${error ? 'font-medium text-danger' : 'text-soft'}`}>{error || 'Rien n’est visible sur le site tant que vous ne publiez pas.'}</p>
+    </form>
+  )
+}
+
 // Ces formats précis : l'iPhone convertit alors lui-même ses photos HEIC.
 const IMAGES = 'image/jpeg,image/png,image/webp'
 
-export function FileButton({ label, multiple, accept = IMAGES, onFiles }: { label: string; multiple?: boolean; accept?: string; onFiles: (files: File[]) => void }) {
+/* `small` : une icône seule, dans une rangée d'outils. */
+export function FileButton({ label, multiple, accept = IMAGES, small, icon = 'plus', onFiles }: { label: string; multiple?: boolean; accept?: string; small?: boolean; icon?: 'plus' | 'image'; onFiles: (files: File[]) => void }) {
+  const shape = small ? 'grid h-10 w-10 shrink-0 place-items-center text-ink/75 hover:bg-muted hover:text-ink' : 'inline-flex h-11 items-center gap-2 bg-muted px-5 text-sm font-medium hover:bg-line'
   return (
-    <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-muted px-5 text-sm font-medium transition-colors duration-200 focus-within:ring-2 focus-within:ring-accent hover:bg-line">
+    <label title={small ? label : undefined} className={`relative cursor-pointer rounded-full transition-colors duration-200 focus-within:ring-2 focus-within:ring-accent ${shape}`}>
       <input
         type="file"
         accept={accept}
@@ -145,8 +182,8 @@ export function FileButton({ label, multiple, accept = IMAGES, onFiles }: { labe
         }}
         className="sr-only"
       />
-      <Icon name="plus" />
-      {label}
+      <Icon name={icon} />
+      <span className={small ? 'sr-only' : undefined}>{label}</span>
     </label>
   )
 }

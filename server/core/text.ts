@@ -21,3 +21,9 @@ export const paragraph = (max: number, message = `Ce texte dépasse ${max.toLoca
 
 /* Une vraie adresse web : jamais « javascript: » ou autre, elle s'ouvre depuis le site public. */
 export const isWebUrl = (url: string) => /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url) && URL.canParse(url)
+
+/* Une image envoyée depuis l'espace privé, ou un fichier de public/projects/. */
+export const image = z.string().regex(/^\/(images\/[0-9a-f]{32}\.jpg|projects\/[a-z0-9-]+\.(webp|jpg))$/, 'Image inconnue.')
+
+/* Un texte tapé à la main : la ponctuation française ne doit pas finir seule en début de ligne. */
+export const typeset = (text: string) => text.replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0')

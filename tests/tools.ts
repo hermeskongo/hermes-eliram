@@ -29,7 +29,7 @@ export async function reset() {
     env.DB.prepare('DELETE FROM profile_versions WHERE id > 1'),
     env.DB.prepare("UPDATE profile SET available = 1, available_note = 'Missions et collaborations', busy_note = '', draft = NULL"),
   ])
-  await env.DB.batch(['reviews', 'projects', 'sessions', 'limits'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)))
+  await env.DB.batch(['articles', 'reviews', 'projects', 'sessions', 'limits'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)))
   const all = (await env.IMAGES.list()).objects.map((o) => o.key)
   if (all.length) await env.IMAGES.delete(all)
   const res = await call('POST', '/session', { password: env.TEST_PASSWORD })
