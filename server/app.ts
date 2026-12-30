@@ -3,6 +3,8 @@ import { secureHeaders } from 'hono/secure-headers'
 import { onError, onNotFound } from './core/errors'
 import { requireConfig, sameOrigin } from './core/guards'
 import type { AppEnv } from './env'
+import { adminArticles } from './modules/articles/admin'
+import { articles } from './modules/articles/routes'
 import { auth } from './modules/auth/routes'
 import { requireSession } from './modules/auth/session'
 import { adminDocuments, adminImages } from './modules/files/admin'
@@ -40,6 +42,7 @@ const admin = new Hono<AppEnv>()
   .route('/requests', adminRequests)
   .route('/projects', adminProjects)
   .route('/reviews', adminReviews)
+  .route('/articles', adminArticles)
   .route('/profile', adminProfile)
   .route('/images', adminImages)
   .route('/documents', adminDocuments)
@@ -50,6 +53,7 @@ export const app = base
   .route('/requests', requests)
   .route('/projects', projects)
   .route('/reviews', reviews)
+  .route('/articles', articles)
   .route('/profile', profile)
   .route('/session', auth)
   .route('/admin', admin)

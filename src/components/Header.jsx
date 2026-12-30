@@ -1,13 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { content } from '../content'
-import { cv, HOME, NO_REVIEWS, PROJECT } from '../data'
+import { ARTICLE, ARTICLES, cv, HOME, menu, PROJECT } from '../data'
 import { useMedia } from '../hooks/useMedia'
 import { toggleTheme, useDark } from '../motion/theme'
 import Icon from '../ui/icons'
 import { ease } from './Reveal'
-
-const nav = content.nav.filter((n) => n.id !== 'avis' || !NO_REVIEWS)
 
 function ThemeButton({ className, children }) {
   const dark = useDark()
@@ -31,7 +28,8 @@ function ThemeButton({ className, children }) {
 */
 export default function Header() {
   const english = cv('en')
-  const [active, setActive] = useState(PROJECT ? 'work' : null)
+  const [nav] = useState(menu) // apres le chargement du profil : voir main.jsx
+  const [active, setActive] = useState(PROJECT ? 'work' : ARTICLE || ARTICLES ? 'articles' : null)
   const [hover, setHover] = useState(null)
   const [open, setOpen] = useState(false)
   const boxRef = useRef(null)
@@ -54,7 +52,7 @@ export default function Header() {
       if (el) io.observe(el)
     })
     return () => io.disconnect()
-  }, [])
+  }, [nav])
 
   useEffect(() => {
     if (wide) setOpen(false)
@@ -85,7 +83,7 @@ export default function Header() {
         style={{ '--appear-y': '-14px' }}
       >
         <div className="flex h-[52px] items-center pl-5 pr-1.5">
-          <a href={HOME || '#top'} onClick={() => setOpen(false)} aria-label={PROJECT ? 'Accueil' : 'Haut de page'} className="inline-flex h-11 items-center text-[17px] font-semibold tracking-[-0.02em]">
+          <a href={HOME || '#top'} onClick={() => setOpen(false)} aria-label={HOME ? 'Accueil' : 'Haut de page'} className="inline-flex h-11 items-center text-[17px] font-semibold tracking-[-0.02em]">
             HK<span aria-hidden="true" className="text-[#6FB8EC]">_</span>
           </a>
 
@@ -97,7 +95,7 @@ export default function Header() {
                     <motion.span layoutId="nav-mark" aria-hidden="true" className="absolute inset-0 rounded-full bg-white/10" transition={{ duration: 0.35, ease }} />
                   )}
                   <a
-                    href={`${HOME}#${n.id}`}
+                    href={n.href}
                     onMouseEnter={() => setHover(n.id)}
                     aria-current={active === n.id ? 'true' : undefined}
                     className={`relative flex h-9 items-center rounded-full px-3.5 text-sm leading-none transition-colors duration-200 hover:text-white ${active === n.id ? 'text-white' : 'text-white/65'}`}
@@ -145,7 +143,7 @@ export default function Header() {
               <ul className="px-2 pb-3 pt-1">
                 {nav.map((n) => (
                   <li key={n.id}>
-                    <a href={`${HOME}#${n.id}`} onClick={() => setOpen(false)} className="flex h-12 items-center rounded-2xl px-3 text-[17px] text-white/85 active:bg-white/10">
+                    <a href={n.href} onClick={() => setOpen(false)} className="flex h-12 items-center rounded-2xl px-3 text-[17px] text-white/85 active:bg-white/10">
                       {n.label}
                     </a>
                   </li>

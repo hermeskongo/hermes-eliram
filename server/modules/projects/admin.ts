@@ -1,31 +1,22 @@
-import { asc, eq, like, min, or } from 'drizzle-orm'
+import { asc, eq, min } from 'drizzle-orm'
 import { Hono } from 'hono'
 import { settle } from '../../core/backup'
 import { AppError } from '../../core/errors'
 import { newOrder, reorder } from '../../core/order'
+import { freeSlug } from '../../core/slug'
 import { idOf, jsonBody, maxBody } from '../../core/validate'
-import { database, type Database } from '../../db/client'
+import { database } from '../../db/client'
 import { projects } from '../../db/schema'
 import type { AppEnv, Bindings } from '../../env'
 import { sweepFiles } from '../files/store'
 import { saveBackup as saveReviews } from '../reviews/store'
-import { newProject, projectChanges, slugOf } from './rules'
+import { newProject, projectChanges } from './rules'
 import { saveBackup } from './store'
 
 const notFound = () => new AppError(404, 'Ce projet n’existe plus.')
 
 // Un avis montre le nom et l'adresse de son projet : sa copie de secours suit.
 const afterChange = (env: Bindings) => settle(saveBackup(env), saveReviews(env), sweepFiles(env))
-
-/* « mon-projet », ou « mon-projet-2 » si l'adresse est prise. */
-async function freeSlug(db: Database, name: string): Promise<string> {
-  const base = slugOf(name)
-  const rows = await db.select({ slug: projects.slug }).from(projects).where(or(eq(projects.slug, base), like(projects.slug, `${base}-%`)))
-  const taken = new Set(rows.map((r) => r.slug))
-  let slug = base
-  for (let n = 2; taken.has(slug); n++) slug = `${base}-${n}`
-  return slug
-}
 
 /* Les projets, côté espace privé (la session est vérifiée dans app.ts). */
 export const adminProjects = new Hono<AppEnv>()
@@ -37,7 +28,7 @@ export const adminProjects = new Hono<AppEnv>()
     const now = new Date()
     const [item] = await db
       .insert(projects)
-      .values({ name, slug: await freeSlug(db, name), position: (first?.position ?? 1) - 1, createdAt: now, updatedAt: now })
+      .values({ name, slug: await freeSlug(db, projects, name, 'projet'), position: (first?.position ?? 1) - 1, createdAt: now, updatedAt: now })
       .returning()
     return c.json({ item: item! }, 201)
   })

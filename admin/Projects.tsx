@@ -1,12 +1,12 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Button from '../src/ui/Button'
 import Icon from '../src/ui/icons'
-import { api, ApiError, call, messageOf, type Projet } from './api'
+import { api, call } from './api'
 import Editor from './Editor'
 import { useList } from './list'
 import { replaceRoute } from './route'
-import { Failure, field, Move, Notice, plural, Thumb } from './ui'
+import { Failure, Move, NewItem, Notice, plural, Thumb } from './ui'
 
 const fetchAll = () => call(api.admin.projects.$get())
 const saveOrder = (ids: number[]) => call(api.admin.projects.order.$put({ json: { ids } }))
@@ -23,7 +23,8 @@ export default function Projects({ openId }: { openId: number | null }) {
   const online = items?.filter((p) => p.status === 'publie').length ?? 0
   const drafts = (items?.length ?? 0) - online
 
-  const created = (item: Projet) => {
+  const create = async (name: string) => {
+    const { item } = await call(api.admin.projects.$post({ json: { name } }))
     setAdding(false)
     added(item)
   }
@@ -41,7 +42,7 @@ export default function Projects({ openId }: { openId: number | null }) {
           </Button>
         )}
       </div>
-      {adding && <NewProject hidden={!!openId} onDone={created} onCancel={() => setAdding(false)} />}
+      {adding && <NewItem label="Nom du projet" max={80} hidden={!!openId} onCreate={create} onCancel={() => setAdding(false)} />}
 
       {error && <Failure message={error} onRetry={() => void load()} />}
 
@@ -88,33 +89,5 @@ export default function Projects({ openId }: { openId: number | null }) {
         </section>
       </div>
     </main>
-  )
-}
-
-function NewProject({ hidden, onDone, onCancel }: { hidden: boolean; onDone: (item: Projet) => void; onCancel: () => void }) {
-  const [name, setName] = useState('')
-  const [error, setError] = useState('')
-  const [busy, setBusy] = useState(false)
-  const submit = async (e: FormEvent) => {
-    e.preventDefault()
-    if (busy) return
-    setBusy(true)
-    try {
-      onDone((await call(api.admin.projects.$post({ json: { name } }))).item)
-    } catch (e) {
-      setError(e instanceof ApiError ? e.message : messageOf(e))
-      setBusy(false)
-    }
-  }
-  return (
-    <form onSubmit={(e) => void submit(e)} className={`mt-5 rounded-[24px] bg-muted p-5 ${hidden ? 'hidden lg:block' : ''}`}>
-      <label htmlFor="new-name" className="mb-2 block text-sm font-medium">Nom du projet</label>
-      <div className="flex flex-wrap gap-2">
-        <input id="new-name" autoFocus required maxLength={80} value={name} onChange={(e) => (setName(e.target.value), setError(''))} aria-describedby="new-help" className={`${field} h-11 min-w-0 flex-[1_1_240px] !bg-card`} />
-        <Button as="button" type="submit" icon="">Créer le brouillon</Button>
-        <Button as="button" type="button" tone="white" icon="" onClick={onCancel}>Annuler</Button>
-      </div>
-      <p id="new-help" role={error ? 'alert' : undefined} className={`mt-2.5 text-sm ${error ? 'font-medium text-danger' : 'text-soft'}`}>{error || 'Rien n’est visible sur le site tant que vous ne publiez pas.'}</p>
-    </form>
   )
 }

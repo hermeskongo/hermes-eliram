@@ -28,7 +28,7 @@ Avant d'enregistrer un changement : `npm run typecheck && npm test`.
 
 ## Structure
 
-- `src/` : le site public. Les textes vivent dans `src/content.js`, sauf les projets, les avis et le profil, qui s'écrivent dans `/admin`. `src/profile.json` est le dernier recours si tout est en panne.
+- `src/` : le site public. Les textes vivent dans `src/content.js`, sauf les projets, les avis, les articles et le profil, qui s'écrivent dans `/admin`. `src/profile.json` est le dernier recours si tout est en panne.
 - `admin/` : l'espace privé (`/admin`), en TypeScript. Ses types viennent du serveur.
 - `functions/` : les portes d'entrée de Cloudflare, qui passent la main à Hono.
 - `server/app.ts` : l'API, assemble les modules.
@@ -45,8 +45,8 @@ Changer la base : modifier `server/db/schema.ts`, puis `npm run db:generate` et 
 
 ## Projets et images
 
-- L'accueil et `/projets/<adresse>` reçoivent leurs données dans la page elle-même. Avec `npm run dev`, le site les demande à l'API.
-- Après chaque changement, les projets, les avis et le profil publiés sont recopiés dans R2 : si la base ne répond plus, le site montre cette copie.
+- L'accueil, `/projets/<adresse>` et `/articles` reçoivent leurs données dans la page elle-même. Avec `npm run dev`, le site les demande à l'API.
+- Après chaque changement, les projets, les avis, les articles et le profil publiés sont recopiés dans R2 : si la base ne répond plus, le site montre cette copie.
 - Les images choisies dans `/admin` sont réduites et converties en JPEG par le navigateur, puis rangées dans R2. Celles que plus rien n'utilise sont effacées après un jour.
 - Une image posée à la main dans `public/projects/` en `.webp` a besoin de son double en `.jpg`, pour les aperçus de lien.
 
@@ -56,6 +56,14 @@ Changer la base : modifier `server/db/schema.ts`, puis `npm run db:generate` et 
 - Un lien sert une fois. La réponse reste masquée tant qu'elle n'est pas affichée depuis `/admin`.
 - Le texte et la note d'un client ne se modifient pas dans `/admin` : un nouveau lien lui permet de corriger.
 - Le titre d'une carte doit reprendre des mots de l'avis.
+
+## Articles
+
+- Le texte s'écrit en Markdown, avec des boutons. `server/modules/articles/text.ts` le change en blocs, `src/components/Prose.jsx` les dessine : jamais de HTML, et seulement des images envoyées depuis `/admin`.
+- Un article en ligne qu'on modifie ne bouge pas sur le site avant « Publier ». L'aperçu : `/articles/<adresse>?apercu`, en étant connecté.
+- L'adresse est figée, et la date ne change plus, dès la première publication.
+- Deux rubriques : Conseils (pour un client) et Technique (pour un développeur). En ajouter une : `TOPICS` dans `server/db/schema.ts`, avec sa migration, et `articles.topics` dans `src/content.js`.
+- Sans article publié, le site n'affiche ni la section ni le lien du menu.
 
 ## Profil
 

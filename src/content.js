@@ -14,7 +14,17 @@ export const content = {
     { id: 'avis', label: 'Avis' },
     { id: 'about', label: 'Qui suis-je' },
     { id: 'parcours', label: 'Parcours' },
+    { id: 'articles', label: 'Articles' },
   ],
+
+  // Les articles s'ecrivent dans /admin. Les cles de `topics` sont celles de la base.
+  articles: {
+    title: 'Articles',
+    lead: 'Mes derniers articles',
+    text: 'Ce que je construis, et ce que j’apprends en le construisant.',
+    topics: { conseils: 'Conseils', technique: 'Technique' },
+    ask: { title: 'Une question, un projet ?', text: 'Écrivez-moi, je réponds sous 24 h.' },
+  },
 
   // Parcours : seulement des faits verifiables, du plus ancien au plus recent
   // (la page les affiche dans l'ordre inverse, la derniere etape ouverte).

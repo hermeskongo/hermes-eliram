@@ -1,9 +1,11 @@
 import { Hono, type Context } from 'hono'
 import { trimTrailingSlash } from 'hono/trailing-slash'
 import type { AppEnv } from './env'
+import { findArticle } from './modules/articles/routes'
+import { hasArticles, publishedArticles } from './modules/articles/store'
 import { openFile } from './modules/files/store'
 import { findProfile } from './modules/profile/routes'
-import { CV, openCv, type CvLang } from './modules/profile/store'
+import { CV, openCv, publicProfile, type CvLang } from './modules/profile/store'
 import { findPage } from './modules/projects/routes'
 import { cardOf, published } from './modules/projects/store'
 import { invitation } from './modules/reviews/routes'
@@ -21,12 +23,17 @@ const TITLE = 'Hermès Kongo'
 /* `path` vide : l'adresse est secrète, elle ne s'écrit nulle part dans la page. */
 type Head = { title: string; description: string; path: string; image: string }
 
-type Profile = Awaited<ReturnType<typeof findProfile>> | undefined
+/* Ce que toutes les pages reçoivent : le profil, pour les contacts, le CV et la
+   disponibilité ; et s'il y a des articles, pour le lien du menu. */
+async function shared(c: Context<AppEnv>, profile = publicProfile(c.env)) {
+  const [found, blog] = await Promise.all([orNothing(profile), orNothing(hasArticles(c.env))])
+  return { profile: found, ...(blog && { blog }) }
+}
+type Shared = Awaited<ReturnType<typeof shared>>
 type Options = { head?: Head; status?: number; secret?: boolean }
 
-/* `profile` : sur toutes les pages, pour les contacts, le CV et la disponibilité. */
-async function page(c: Context<AppEnv>, profile: Profile, data: object | undefined, { head, status = 200, secret = false }: Options = {}) {
-  const hidden = secret || !!profile?.preview
+async function page(c: Context<AppEnv>, common: Shared, data: object | undefined, { head, status = 200, secret = false }: Options = {}) {
+  const hidden = secret || !!common.profile?.preview
   // Une demande neuve : celle du navigateur peut réclamer « rien si inchangé ».
   const file = await c.env.ASSETS.fetch(new URL('/', c.req.url).href)
   const html = new Response(file.body as BodyInit | null, { status, headers: { 'Content-Type': 'text/html; charset=utf-8' } })
@@ -36,9 +43,9 @@ async function page(c: Context<AppEnv>, profile: Profile, data: object | undefin
   if (hidden || status === 404) html.headers.set('X-Robots-Tag', 'noindex')
 
   const rewriter = new HTMLRewriter()
-  if (data || profile) {
+  if (data || common.profile) {
     // « < » ne doit jamais apparaître tel quel : un texte ne peut pas fermer la balise.
-    const json = JSON.stringify({ ...data, profile }).replace(/</g, '\\u003c')
+    const json = JSON.stringify({ ...data, ...common }).replace(/</g, '\\u003c')
     rewriter.on('head', { element: (e) => void e.append(`<script type="application/json" id="data">${json}</script>`, { html: true }) })
   }
   if (head) {
@@ -70,16 +77,22 @@ const orNothing = <T>(promise: Promise<T>) =>
 export const site = new Hono<AppEnv>()
   .use(trimTrailingSlash())
   .get('/', async (c) => {
-    const [profile, projects, reviews] = await Promise.all([orNothing(findProfile(c)), orNothing(published(c.env)), orNothing(publishedReviews(c.env))])
-    return page(c, profile, { projects: projects?.map(cardOf), reviews })
+    const [common, projects, reviews, articles] = await Promise.all([
+      shared(c, findProfile(c)),
+      orNothing(published(c.env)),
+      orNothing(publishedReviews(c.env)),
+      orNothing(publishedArticles(c.env)),
+    ])
+    // Trois articles sur l'accueil ; le quatrième dit seulement qu'il y en a d'autres.
+    return page(c, common, { projects: projects?.map(cardOf), reviews, articles: articles?.slice(0, 4) })
   })
   .get('/projets', (c) => c.redirect('/#work'))
   .get('/projets/:slug', async (c) => {
-    const [profile, found] = await Promise.all([orNothing(findProfile(c)), orNothing(findPage(c, c.req.param('slug')))])
-    if (found === undefined) return page(c, profile, undefined)
-    if (!found) return page(c, profile, { project: null }, { status: 404, head: { title: `Projet introuvable — ${TITLE}`, description: '', path: '/', image: '' } })
+    const [common, found] = await Promise.all([shared(c), orNothing(findPage(c, c.req.param('slug')))])
+    if (found === undefined) return page(c, common, undefined)
+    if (!found) return page(c, common, { project: null }, { status: 404, head: { title: `Projet introuvable — ${TITLE}`, description: '', path: '/', image: '' } })
     const { project, draft } = found
-    return page(c, profile, found, {
+    return page(c, common, found, {
       secret: draft,
       head: {
         title: `${project.name} — ${TITLE}`,
@@ -90,12 +103,28 @@ export const site = new Hono<AppEnv>()
       },
     })
   })
+  .get('/articles', async (c) => {
+    const [common, articles] = await Promise.all([shared(c), orNothing(publishedArticles(c.env))])
+    return page(c, common, { articles }, {
+      head: { title: `Articles — ${TITLE}`, description: 'Des articles sur la création de logiciels, pour ceux qui ont un projet et pour les développeurs.', path: '/articles', image: '' },
+    })
+  })
+  .get('/articles/:slug', async (c) => {
+    const [common, found] = await Promise.all([shared(c), orNothing(findArticle(c, c.req.param('slug')))])
+    if (found === undefined) return page(c, common, undefined)
+    if (!found) return page(c, common, { article: null }, { status: 404, head: { title: `Article introuvable — ${TITLE}`, description: '', path: '/', image: '' } })
+    const { article, draft } = found
+    return page(c, common, found, {
+      secret: draft,
+      head: { title: `${article.title} — ${TITLE}`, description: article.summary.replace(/\s+/g, ' '), path: `/articles/${article.slug}`, image: article.cover.replace(/\.webp$/, '.jpg') },
+    })
+  })
   .get('/avis', (c) => c.redirect('/#avis'))
   // Le lien envoyé à un client pour qu'il écrive son avis.
   .get('/avis/:token', async (c) => {
-    const [profile, found] = await Promise.all([orNothing(findProfile(c)), orNothing(invitation(c.env, c.req.param('token')))])
+    const [common, found] = await Promise.all([shared(c), orNothing(invitation(c.env, c.req.param('token')))])
     const en = found?.lang === 'en'
-    return page(c, profile, found === undefined ? undefined : { invitation: found }, {
+    return page(c, common, found === undefined ? undefined : { invitation: found }, {
       secret: true,
       status: found === null ? 404 : 200,
       head: {
