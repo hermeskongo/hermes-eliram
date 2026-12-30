@@ -10,6 +10,8 @@ import { adminImages, adminProjects } from './modules/projects/admin'
 import { projects } from './modules/projects/routes'
 import { adminRequests } from './modules/requests/admin'
 import { requests } from './modules/requests/routes'
+import { adminReviews } from './modules/reviews/admin'
+import { reviews } from './modules/reviews/routes'
 
 /*
   Le monolithe : un seul serveur, un dossier par brique dans modules/.
@@ -30,13 +32,19 @@ base.notFound(onNotFound)
 
 /* Tout ce qui est branché ici exige d'être connecté : une nouvelle brique de
    l'espace privé n'a rien à ajouter pour être protégée. */
-const admin = new Hono<AppEnv>().use(requireSession).route('/requests', adminRequests).route('/projects', adminProjects).route('/images', adminImages)
+const admin = new Hono<AppEnv>()
+  .use(requireSession)
+  .route('/requests', adminRequests)
+  .route('/projects', adminProjects)
+  .route('/reviews', adminReviews)
+  .route('/images', adminImages)
 
 // Enchaîné : c'est ce qui donne à l'espace privé les types exacts de l'API.
 export const app = base
   .route('/health', health)
   .route('/requests', requests)
   .route('/projects', projects)
+  .route('/reviews', reviews)
   .route('/session', auth)
   .route('/admin', admin)
 

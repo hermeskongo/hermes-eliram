@@ -9,6 +9,7 @@ import { WhatsAppGlyph } from '../components/WhatsApp'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
 import Icon from '../ui/icons'
+import { field, label } from '../ui/input'
 
 /*
   Le contact reprend le cadre lumineux de l'accueil : le titre, les moyens
@@ -17,9 +18,6 @@ import Icon from '../ui/icons'
   ecrit. Une carte de services choisie plus haut preremplit le type de projet.
 */
 
-const field =
-  'block w-full rounded-xl bg-muted px-4 text-base text-ink ring-1 ring-ink/[0.08] transition-shadow duration-200 placeholder:text-soft/80 focus:outline-none focus:ring-2 focus:ring-accent aria-[invalid=true]:ring-2 aria-[invalid=true]:ring-danger'
-const label = 'mb-2 block text-sm font-medium'
 const Optional = () => <span className="font-normal text-soft">(facultatif)</span>
 
 // Rangees entieres visibles avant « Voir plus », sur telephone.

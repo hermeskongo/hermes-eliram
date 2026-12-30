@@ -142,7 +142,7 @@ function BigCards({ items }) {
 
 export default function Projects() {
   const { work } = content
-  const { data, error, retry } = useData('/api/projects')
+  const { data, error, retry } = useData('/api/projects', 'projects')
   const big = data?.projects.filter((p) => p.featured) ?? []
   const small = data?.projects.filter((p) => !p.featured) ?? []
 

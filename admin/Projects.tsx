@@ -1,31 +1,20 @@
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import Button from '../src/ui/Button'
 import Icon from '../src/ui/icons'
 import { api, ApiError, call, messageOf, type Projet } from './api'
 import Editor from './Editor'
+import { useList } from './list'
 import { replaceRoute } from './route'
-import { field, Move, Notice, Thumb } from './ui'
+import { field, Move, Notice, plural, Thumb } from './ui'
 
-const byOrder = (a: Projet, b: Projet) => a.position - b.position || a.id - b.id
-const plural = (n: number, one: string) => `${n} ${one}${n > 1 ? 's' : ''}`
+const fetchAll = () => call(api.admin.projects.$get())
+const saveOrder = (ids: number[]) => call(api.admin.projects.order.$put({ json: { ids } }))
 
 export default function Projects({ openId }: { openId: number | null }) {
-  const [items, setItems] = useState<Projet[]>()
-  const [error, setError] = useState('')
+  const { items, error, load, move, changed, removed, added } = useList('#projets', fetchAll, saveOrder)
   const [adding, setAdding] = useState(false)
-  const [moving, setMoving] = useState(false)
   const reduce = useReducedMotion()
-
-  const load = useCallback(async () => {
-    try {
-      setItems((await call(api.admin.projects.$get())).items)
-      setError('')
-    } catch (e) {
-      setError(messageOf(e))
-    }
-  }, [])
-  useEffect(() => void load(), [load])
   useEffect(() => {
     document.title = 'Projets — Espace privé'
   }, [])
@@ -34,32 +23,9 @@ export default function Projects({ openId }: { openId: number | null }) {
   const online = items?.filter((p) => p.status === 'publie').length ?? 0
   const drafts = (items?.length ?? 0) - online
 
-  const move = async (index: number, by: number) => {
-    if (!items || moving) return
-    const next = [...items]
-    next.splice(index + by, 0, ...next.splice(index, 1))
-    setItems(next)
-    setMoving(true)
-    try {
-      await call(api.admin.projects.order.$put({ json: { ids: next.map((p) => p.id) } }))
-      setItems((all) => all?.map((p) => ({ ...p, position: next.findIndex((n) => n.id === p.id) + 1 })))
-      setError('')
-    } catch (e) {
-      setItems(items)
-      setError(messageOf(e))
-    } finally {
-      setMoving(false)
-    }
-  }
-  const changed = (item: Projet) => setItems((all) => all?.map((p) => (p.id === item.id ? item : p)))
-  const removed = (id: number) => {
-    setItems((all) => all?.filter((p) => p.id !== id))
-    replaceRoute('#projets')
-  }
   const created = (item: Projet) => {
-    setItems((all) => [item, ...(all ?? [])].sort(byOrder))
     setAdding(false)
-    location.hash = `projets/${item.id}`
+    added(item)
   }
 
   return (

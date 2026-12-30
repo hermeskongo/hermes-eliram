@@ -1,16 +1,18 @@
 import { useEffect } from 'react'
 import Cover from '../components/Cover'
 import Reveal from '../components/Reveal'
+import ReviewCard from '../components/ReviewCard'
 import { Wrap } from '../components/Section'
 import { projectUrl, useData } from '../data'
 import { chooseProject } from '../motion/contactDraft'
+import { card } from '../sections/Testimonials'
 import Button from '../ui/Button'
 import Icon from '../ui/icons'
 
 /* La page d'un projet : ce que c'est, puis le besoin, le travail, le resultat.
    Une partie vide n'apparait pas. */
 export default function ProjectPage({ slug }) {
-  const { data, error, retry } = useData(`/api/projects/${slug}`)
+  const { data, error, retry } = useData(`/api/projects/${slug}`, 'project')
   const p = data?.project
   useEffect(() => {
     if (p) document.title = `${p.name} — Hermès Kongo`
@@ -19,7 +21,7 @@ export default function ProjectPage({ slug }) {
   if (error) return <Empty title="Ce projet n’a pas pu s’afficher." action={<Button as="button" type="button" icon={null} onClick={retry}>Réessayer</Button>} />
   if (!data) return <div className="min-h-screen" />
   if (!p) return <Empty title="Ce projet n’existe pas, ou plus." action={<Button href="/#work">Voir les projets</Button>} />
-  return <Page p={p} next={data.next} draft={data.draft} />
+  return <Page p={p} next={data.next} draft={data.draft} reviews={data.reviews} />
 }
 
 const Empty = ({ title, action }) => (
@@ -29,7 +31,7 @@ const Empty = ({ title, action }) => (
   </div>
 )
 
-function Page({ p, next, draft }) {
+function Page({ p, next, draft, reviews }) {
   const facts = [
     ['Contexte', p.context],
     ['Mon rôle', p.role],
@@ -57,7 +59,7 @@ function Page({ p, next, draft }) {
               {p.similar && <Button href="#contact" onClick={() => chooseProject(p.similar, p.name)}>Le même pour moi</Button>}
               {p.links.map((l) =>
                 l.url.startsWith('#') ? (
-                  <Button key={l.label + l.url} tone="muted" href={`/${l.url}`}>{l.label}</Button>
+                  <Button key={l.label + l.url} tone="muted" href={l.url === '#avis' && reviews.length ? l.url : `/${l.url}`}>{l.label}</Button>
                 ) : (
                   <Button key={l.label + l.url} tone="muted" icon="out" href={l.url} target="_blank" rel="noreferrer">{l.label}</Button>
                 )
@@ -127,6 +129,19 @@ function Page({ p, next, draft }) {
       </Wrap>
 
       {p.shots.length > 0 && <Shots items={p.shots} name={p.name} />}
+
+      {reviews.length > 0 && (
+        <section id="avis" className="pb-24 sm:pb-28">
+          <Wrap>
+            <h2 className="text-2xl font-medium leading-tight tracking-[-0.03em] sm:text-[1.75rem]">{reviews.length > 1 ? 'Ce que disent les clients' : 'Ce que dit le client'}</h2>
+            <ul className={`mt-6 grid gap-4 lg:gap-5 ${reviews.length > 1 ? 'md:grid-cols-2' : ''}`}>
+              {reviews.map((r) => (
+                <Reveal as="li" key={r.author + r.quote} className={card}><ReviewCard t={r} showProject={false} /></Reveal>
+              ))}
+            </ul>
+          </Wrap>
+        </section>
+      )}
 
       {next && (
         <Wrap className="pb-24 sm:pb-32">

@@ -86,3 +86,38 @@ export const projects = sqliteTable(
   },
   (t) => [index('projects_order').on(t.position), check('projects_status_valid', sql`${t.status} IN ('brouillon', 'publie')`)]
 )
+
+/* Avis clients (modules/reviews). `token` : la partie secrète du lien envoyé au client ;
+   vide pour un avis recopié à la main. Avec un lien, le texte et la note sont ceux du client. */
+export const REVIEW_STATUSES = ['brouillon', 'publie'] as const
+export const REVIEW_LANGS = ['fr', 'en'] as const
+
+export const reviews = sqliteTable(
+  'reviews',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+    updatedAt: integer('updated_at', { mode: 'timestamp_ms' }).notNull(),
+    status: text({ enum: REVIEW_STATUSES }).notNull().default('brouillon'),
+    position: integer().notNull(),
+
+    token: text().unique(),
+    answeredAt: integer('answered_at', { mode: 'timestamp_ms' }), // réponse du client : le lien ne sert plus
+
+    quote: text().notNull().default(''),
+    pull: text().notNull().default(''), // les mots de l'avis mis en titre
+    lang: text({ enum: REVIEW_LANGS }).notNull().default('fr'),
+    rating: integer().notNull().default(0), // 0 : pas de note
+    author: text().notNull(),
+    company: text().notNull().default(''),
+    detail: text().notNull().default(''), // « Client · Upwork · Août 2026 »
+    sourceLabel: text('source_label').notNull().default(''),
+    sourceUrl: text('source_url').notNull().default(''),
+    projectId: integer('project_id').references(() => projects.id, { onDelete: 'set null' }),
+  },
+  (t) => [
+    index('reviews_order').on(t.position),
+    check('reviews_status_valid', sql`${t.status} IN ('brouillon', 'publie')`),
+    check('reviews_rating_valid', sql`${t.rating} BETWEEN 0 AND 5`),
+  ]
+)

@@ -1,21 +1,21 @@
 import { asc, eq, like, min, or } from 'drizzle-orm'
 import { Hono } from 'hono'
+import { settle } from '../../core/backup'
 import { AppError } from '../../core/errors'
+import { newOrder, reorder } from '../../core/order'
 import { idOf, jsonBody, maxBody } from '../../core/validate'
 import { database, type Database } from '../../db/client'
 import { projects } from '../../db/schema'
 import type { AppEnv, Bindings } from '../../env'
+import { saveBackup as saveReviews } from '../reviews/store'
 import { storeImage, sweepImages } from './images'
-import { newProject, projectChanges, projectOrder, slugOf } from './rules'
+import { newProject, projectChanges, slugOf } from './rules'
 import { saveBackup } from './store'
 
 const notFound = () => new AppError(404, 'Ce projet n’existe plus.')
 
-/* Après chaque changement. Le changement est déjà enregistré : un souci ici se lit
-   dans le journal, il ne doit pas faire croire que l'enregistrement a échoué. */
-async function afterChange(env: Bindings): Promise<void> {
-  for (const result of await Promise.allSettled([saveBackup(env), sweepImages(env)])) if (result.status === 'rejected') console.error(result.reason)
-}
+// Un avis montre le nom et l'adresse de son projet : sa copie de secours suit.
+const afterChange = (env: Bindings) => settle(saveBackup(env), saveReviews(env), sweepImages(env))
 
 /* « mon-projet », ou « mon-projet-2 » si l'adresse est prise. */
 async function freeSlug(db: Database, name: string): Promise<string> {
@@ -41,14 +41,8 @@ export const adminProjects = new Hono<AppEnv>()
       .returning()
     return c.json({ item: item! }, 201)
   })
-  .put('/order', maxBody(20), jsonBody(projectOrder), async (c) => {
-    const { ids } = c.req.valid('json')
-    const db = database(c.env)
-    const known = await db.select({ id: projects.id }).from(projects)
-    const same = ids.length === known.length && new Set(ids).size === ids.length && known.every(({ id }) => ids.includes(id))
-    if (!same) throw new AppError(409, 'La liste a changé entre-temps. Rechargez la page.')
-    const [head, ...rest] = ids.map((id, i) => db.update(projects).set({ position: i + 1 }).where(eq(projects.id, id)))
-    if (head) await db.batch([head, ...rest])
+  .put('/order', maxBody(20), jsonBody(newOrder), async (c) => {
+    await reorder(database(c.env), projects, c.req.valid('json').ids)
     await afterChange(c.env)
     return c.json({ ok: true })
   })

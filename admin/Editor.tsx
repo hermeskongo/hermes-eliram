@@ -1,12 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ChangeEvent, type ReactNode } from 'react'
+import { useRef, useState } from 'react'
 import Cover from '../src/components/Cover'
 import { content } from '../src/content'
 import Button from '../src/ui/Button'
 import Icon from '../src/ui/icons'
 import { api, ApiError, call, messageOf, type Projet } from './api'
 import { uploadImage } from './images'
-import { askBeforeLeaving } from './route'
-import { field, Move, Thumb } from './ui'
+import { askBeforeLeaving, useLeaveGuard } from './route'
+import { barButton, Card, field, Move, Remove, Select, Switch, Text, Thumb, type TextProps } from './ui'
 
 /* Ce qu'on modifie. Les listes simples se tapent comme du texte. */
 const TEXTS = ['name', 'slug', 'pitch', 'category', 'year', 'badge', 'image', 'context', 'need', 'work', 'result', 'role', 'duration', 'stage', 'part', 'install', 'similar'] as const
@@ -38,7 +38,6 @@ export default function Editor({ item, onChange, onRemove }: Props) {
   const [uploads, setUploads] = useState(0) // images en cours d'envoi
   const [problem, setProblem] = useState<Problem | null>(null)
   const [saved, setSaved] = useState(false)
-  const [asking, setAsking] = useState(false)
   const root = useRef<HTMLElement>(null)
 
   const online = item.status === 'publie'
@@ -51,17 +50,7 @@ export default function Editor({ item, onChange, onRemove }: Props) {
     setProblem((p) => (p?.field && typeof part === 'object' && p.field.split('.')[0]! in part ? null : p))
   }
 
-  // Partir avec des modifications non enregistrées : on demande.
-  useEffect(() => {
-    if (!dirty) return
-    askBeforeLeaving(() => confirm('Quitter sans enregistrer vos modifications ?'))
-    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault()
-    addEventListener('beforeunload', onUnload)
-    return () => {
-      askBeforeLeaving(null)
-      removeEventListener('beforeunload', onUnload)
-    }
-  }, [dirty])
+  useLeaveGuard(dirty)
 
   const send = async (what: 'save' | 'publish' | 'hide') => {
     if (busy || uploads) return
@@ -147,8 +136,7 @@ export default function Editor({ item, onChange, onRemove }: Props) {
 
         <Card title="Sur l’accueil">
           <label className="flex cursor-pointer items-start gap-4">
-            <input type="checkbox" checked={form.featured} onChange={(e) => set({ featured: e.target.checked })} className="peer sr-only" />
-            <span aria-hidden="true" className="relative mt-0.5 h-7 w-12 shrink-0 rounded-full bg-line transition-colors duration-200 after:absolute after:left-1 after:top-1 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform after:duration-200 peer-checked:bg-accent peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2" />
+            <span className="mt-0.5 flex"><Switch checked={form.featured} onChange={(e) => set({ featured: e.target.checked })} /></span>
             <span>
               <span className="block font-medium">Mettre en avant</span>
               <span className="mt-0.5 block text-pretty text-sm text-soft">Une grande carte, avec l’étiquette et les points clés. Sinon, une petite carte dans « Et aussi ».</span>
@@ -178,19 +166,12 @@ export default function Editor({ item, onChange, onRemove }: Props) {
           {text('tags', 'Outils', { hint: 'Séparés par des virgules.' })}
           <Links items={form.links} problem={problem} onChange={(links) => set({ links })} />
           {text('install', 'Commande d’installation', { max: 200, placeholder: 'npm i mon-outil', hint: 'Seulement pour un outil de développeur.' })}
-          <div>
-            <label htmlFor="p-similar" className="mb-2 block text-sm font-medium">Bouton « Le même pour moi »</label>
-            <div className="relative">
-              <select id="p-similar" name="similar" value={form.similar} onChange={(e) => set({ similar: e.target.value })} className={`${field} h-11 appearance-none pr-11`}>
-                <option value="">Pas de bouton</option>
-                {[...new Set([...content.contact.types, form.similar])].filter(Boolean).map((t: string) => (
-                  <option key={t}>{t}</option>
-                ))}
-              </select>
-              <Icon name="chevron" className="pointer-events-none absolute right-4 top-3.5 h-4 w-4 rotate-90 text-soft" />
-            </div>
-            <p className="mt-2 text-sm text-soft">Le type de projet choisi d’avance dans le formulaire de contact.</p>
-          </div>
+          <Select id="p-similar" name="similar" label="Bouton « Le même pour moi »" hint="Le type de projet choisi d’avance dans le formulaire de contact." value={form.similar} onChange={(e) => set({ similar: e.target.value })}>
+            <option value="">Pas de bouton</option>
+            {[...new Set([...content.contact.types, form.similar])].filter(Boolean).map((t: string) => (
+              <option key={t}>{t}</option>
+            ))}
+          </Select>
         </Card>
 
         <Card title="Adresse de la page">
@@ -207,24 +188,12 @@ export default function Editor({ item, onChange, onRemove }: Props) {
       </div>
 
       <div className="flex min-h-[44px] flex-wrap items-center gap-x-5 gap-y-2 px-3 pb-3 pt-5 sm:px-5">
-        {asking ? (
-          <>
-            <span className="text-sm font-medium">Supprimer définitivement ?</span>
-            <span className="flex gap-2">
-              <button type="button" disabled={!!busy} onClick={() => void remove()} className="h-11 rounded-full bg-danger px-5 text-sm font-medium text-white dark:text-coal">Supprimer</button>
-              <Button as="button" type="button" tone="white" icon="" autoFocus onClick={() => setAsking(false)}>Annuler</Button>
-            </span>
-          </>
-        ) : (
-          <>
-            {online && (
-              <button type="button" disabled={!!busy} onClick={() => void send('hide')} className="h-11 text-sm font-medium text-ink underline-offset-4 hover:underline">
-                {busy === 'hide' ? 'Un instant…' : 'Retirer du site'}
-              </button>
-            )}
-            <button type="button" onClick={() => setAsking(true)} className="h-11 text-sm font-medium text-danger underline-offset-4 hover:underline">Supprimer ce projet</button>
-          </>
+        {online && (
+          <button type="button" disabled={!!busy} onClick={() => void send('hide')} className="h-11 text-sm font-medium text-ink underline-offset-4 hover:underline">
+            {busy === 'hide' ? 'Un instant…' : 'Retirer du site'}
+          </button>
         )}
+        <Remove label="Supprimer ce projet" busy={!!busy} onRemove={() => void remove()} />
       </div>
 
       <div className={`sticky bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 rounded-[20px] bg-night p-2 text-white shadow-window ${online && !dirty && !saved && !problem ? 'hidden' : ''}`}>
@@ -233,70 +202,17 @@ export default function Editor({ item, onChange, onRemove }: Props) {
           <span role="status" className="min-w-0 flex-1 truncate px-3 text-sm text-white/70">
             {uploads ? 'Envoi de l’image…' : dirty ? 'Non enregistré' : saved ? 'Enregistré' : ''}
           </span>
-          <button type="button" aria-disabled={!dirty || !!busy || !!uploads} onClick={() => void send('save')} className={`${bar} ${online ? 'bg-white text-coal' : 'bg-white/[0.12] text-white'}`}>
+          <button type="button" aria-disabled={!dirty || !!busy || !!uploads} onClick={() => void send('save')} className={`${barButton} ${online ? 'bg-white text-coal' : 'bg-white/[0.12] text-white'}`}>
             {busy === 'save' ? 'Enregistrement…' : 'Enregistrer'}
           </button>
           {!online && (
-            <button type="button" aria-disabled={!!busy || !!uploads} onClick={() => void send('publish')} className={`${bar} bg-white text-coal`}>
+            <button type="button" aria-disabled={!!busy || !!uploads} onClick={() => void send('publish')} className={`${barButton} bg-white text-coal`}>
               {busy === 'publish' ? 'Publication…' : 'Publier'}
             </button>
           )}
         </div>
       </div>
     </article>
-  )
-}
-
-const bar = 'h-11 shrink-0 rounded-full px-5 text-sm font-medium transition-opacity duration-200 hover:opacity-85 aria-disabled:cursor-default aria-disabled:opacity-40'
-
-const Card = ({ title, text, children }: { title: string; text?: string; children: ReactNode }) => (
-  <section className="rounded-[18px] bg-card p-5 shadow-tile sm:p-7">
-    <h3 className="text-lg font-medium tracking-[-0.02em]">{title}</h3>
-    {text && <p className="mt-1 text-sm text-soft">{text}</p>}
-    <div className="mt-5 space-y-5">{children}</div>
-  </section>
-)
-
-type TextProps = { name: string; label: string; value: string; onChange: (value: string) => void; max?: number; rows?: number; hint?: string; placeholder?: string; error?: string }
-
-function Text({ name, label, value, onChange, max, rows, hint, placeholder, error }: TextProps) {
-  // La zone grandit avec son texte : rien n'est jamais caché.
-  const area = useRef<HTMLTextAreaElement>(null)
-  useLayoutEffect(() => {
-    const fit = () => {
-      const el = area.current
-      if (!el) return
-      const top = scrollY
-      el.style.height = 'auto'
-      el.style.height = `${el.scrollHeight}px`
-      if (scrollY !== top) scrollTo(scrollX, top)
-    }
-    fit()
-    addEventListener('resize', fit)
-    return () => removeEventListener('resize', fit)
-  }, [value])
-  const id = `p-${name}`
-  const note = error ?? hint
-  const near = max && value.length > max * 0.8 // le compte n'aide qu'en approchant de la limite
-  const props = {
-    id,
-    name,
-    value,
-    placeholder,
-    maxLength: max,
-    onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => onChange(e.target.value),
-    'aria-invalid': error ? true : undefined,
-    'aria-describedby': note ? `${id}-note` : undefined,
-  }
-  return (
-    <div className="min-w-0">
-      <div className="mb-2 flex items-baseline justify-between gap-3 text-sm">
-        <label htmlFor={id} className="font-medium">{label}</label>
-        {near && <span className="tabular-nums text-soft">{value.length} / {max}</span>}
-      </div>
-      {rows ? <textarea {...props} ref={area} rows={rows} className={`${field} resize-none overflow-hidden py-3 leading-relaxed`} /> : <input {...props} className={`${field} h-11`} />}
-      {note && <p id={`${id}-note`} className={`mt-2 text-pretty text-sm ${error ? 'font-medium text-danger' : 'text-soft'}`}>{note}</p>}
-    </div>
   )
 }
 

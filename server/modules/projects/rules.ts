@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { line, paragraph } from '../../core/text'
+import { isWebUrl, line, paragraph } from '../../core/text'
 import { PROJECT_STATUSES } from '../../db/schema'
 
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/
@@ -17,9 +17,8 @@ export const slugOf = (name: string): string =>
     .slice(0, SLUG_MAX)
     .replace(/^-+|-+$/g, '') || 'projet'
 
-/* Un lien s'ouvre depuis le site public : une vraie adresse web, ou une section de
-   l'accueil (#avis). Rien d'autre (« javascript: »…). */
-const isLink = (url: string) => /^#[a-z-]+$/.test(url) || (/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url) && URL.canParse(url))
+/* Un lien mène vers une adresse web, ou une section de l'accueil (#avis). */
+const isLink = (url: string) => /^#[a-z-]+$/.test(url) || isWebUrl(url)
 
 /* Une image envoyée depuis l'espace privé, ou un fichier de public/projects/. */
 const image = z.string().regex(/^\/(images\/[0-9a-f]{32}\.jpg|projects\/[a-z0-9-]+\.(webp|jpg))$/, 'Image inconnue.')
@@ -65,5 +64,3 @@ export const projectChanges = z
   })
   .partial()
   .refine((changes) => Object.keys(changes).length > 0, 'Rien à modifier.')
-
-export const projectOrder = z.object({ ids: z.array(z.number().int().positive()).max(500) })
