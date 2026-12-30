@@ -50,6 +50,20 @@
       "when": 1798617467002,
       "tag": "0006_import_avis",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "6",
+      "when": 1798646108772,
+      "tag": "0007_profil",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "6",
+      "when": 1798646109500,
+      "tag": "0008_import_profil",
+      "breakpoints": true
     }
   ]
 }

@@ -2,11 +2,10 @@ import { useRef, useState } from 'react'
 import Cover from '../src/components/Cover'
 import { content } from '../src/content'
 import Button from '../src/ui/Button'
-import Icon from '../src/ui/icons'
 import { api, ApiError, call, messageOf, type Projet } from './api'
-import { uploadImage } from './images'
+import { uploadImage } from './files'
 import { askBeforeLeaving, useLeaveGuard } from './route'
-import { barButton, Card, field, Move, Remove, Select, Switch, Text, Thumb, type TextProps } from './ui'
+import { barButton, Card, field, FileButton, Move, Remove, RemoveRow, Rows, Select, shift, Switch, Text, Thumb, type TextProps } from './ui'
 
 /* Ce qu'on modifie. Les listes simples se tapent comme du texte. */
 const TEXTS = ['name', 'slug', 'pitch', 'category', 'year', 'badge', 'image', 'context', 'need', 'work', 'result', 'role', 'duration', 'stage', 'part', 'install', 'similar'] as const
@@ -164,7 +163,16 @@ export default function Editor({ item, onChange, onRemove }: Props) {
 
         <Card title="Outils et liens">
           {text('tags', 'Outils', { hint: 'Séparés par des virgules.' })}
-          <Links items={form.links} problem={problem} onChange={(links) => set({ links })} />
+          <Rows
+            name="links"
+            legend="Liens"
+            one="lien"
+            max={6}
+            columns={[{ key: 'label', label: 'Nom', placeholder: 'Nom : Voir le site', max: 40 }, { key: 'url', label: 'Adresse', placeholder: 'https://', max: 500, url: true }]}
+            items={form.links}
+            wrong={problem?.field}
+            onChange={(links) => set({ links })}
+          />
           {text('install', 'Commande d’installation', { max: 200, placeholder: 'npm i mon-outil', hint: 'Seulement pour un outil de développeur.' })}
           <Select id="p-similar" name="similar" label="Bouton « Le même pour moi »" hint="Le type de projet choisi d’avance dans le formulaire de contact." value={form.similar} onChange={(e) => set({ similar: e.target.value })}>
             <option value="">Pas de bouton</option>
@@ -216,38 +224,6 @@ export default function Editor({ item, onChange, onRemove }: Props) {
   )
 }
 
-function FileButton({ label, multiple, onFiles }: { label: string; multiple?: boolean; onFiles: (files: File[]) => void }) {
-  return (
-    <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-muted px-5 text-sm font-medium transition-colors duration-200 focus-within:ring-2 focus-within:ring-accent hover:bg-line">
-      <input
-        type="file"
-        // Ces formats précis : l'iPhone convertit alors lui-même ses photos HEIC.
-        accept="image/jpeg,image/png,image/webp"
-        multiple={multiple}
-        onChange={(e) => {
-          onFiles([...(e.target.files ?? [])])
-          e.target.value = '' // pour pouvoir reprendre le même fichier
-        }}
-        className="sr-only"
-      />
-      <Icon name="plus" />
-      {label}
-    </label>
-  )
-}
-
-/* Déplace un élément d'une liste. */
-const shift = <T,>(all: T[], from: number, by: number): T[] => {
-  const next = [...all]
-  next.splice(from + by, 0, ...next.splice(from, 1))
-  return next
-}
-const RemoveRow = ({ label, onClick }: { label: string; onClick: () => void }) => (
-  <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-11 w-9 shrink-0 place-items-center rounded-full text-soft transition-colors duration-200 hover:text-danger">
-    <Icon name="close" />
-  </button>
-)
-
 function Shots({ items, onChange, onFiles }: { items: Form['shots']; onChange: (items: Form['shots']) => void; onFiles: (files: File[]) => void }) {
   return (
     <fieldset className="min-w-0">
@@ -268,32 +244,6 @@ function Shots({ items, onChange, onFiles }: { items: Form['shots']; onChange: (
         ))}
       </ul>
       {items.length < 10 && <div className={items.length ? 'mt-3' : ''}><FileButton multiple label="Ajouter des captures" onFiles={onFiles} /></div>}
-    </fieldset>
-  )
-}
-
-function Links({ items, problem, onChange }: { items: Form['links']; problem: Problem | null; onChange: (items: Form['links']) => void }) {
-  const edit = (i: number, part: Partial<Form['links'][number]>) => onChange(items.map((l, j) => (j === i ? { ...l, ...part } : l)))
-  const wrong = (name: string) => (problem?.field === name ? { 'aria-invalid': true as const } : {})
-  return (
-    <fieldset className="min-w-0">
-      <legend className="mb-2 text-sm font-medium">Liens</legend>
-      <ul className="space-y-2">
-        {items.map((l, i) => (
-          <li key={i} className="flex items-center gap-2 rounded-2xl bg-muted p-2">
-            <span className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,4fr)]">
-              <input name={`links.${i}.label`} aria-label={`Nom du lien ${i + 1}`} placeholder="Nom : Voir le site" maxLength={40} value={l.label} onChange={(e) => edit(i, { label: e.target.value })} className={`${field} h-11 !bg-card`} {...wrong(`links.${i}.label`)} />
-              <input name={`links.${i}.url`} aria-label={`Adresse du lien ${i + 1}`} placeholder="https://" inputMode="url" autoCapitalize="none" spellCheck={false} maxLength={500} value={l.url} onChange={(e) => edit(i, { url: e.target.value })} className={`${field} h-11 !bg-card`} {...wrong(`links.${i}.url`)} />
-            </span>
-            <RemoveRow label={`Retirer le lien ${i + 1}`} onClick={() => onChange(items.filter((_, j) => j !== i))} />
-          </li>
-        ))}
-      </ul>
-      {items.length < 6 && (
-        <Button as="button" type="button" tone="muted" icon="" onClick={() => onChange([...items, { label: '', url: '' }])} className={items.length ? 'mt-3' : ''}>
-          <Icon name="plus" /> Ajouter un lien
-        </Button>
-      )}
     </fieldset>
   )
 }

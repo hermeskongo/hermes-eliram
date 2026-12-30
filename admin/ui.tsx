@@ -128,3 +128,94 @@ export function Remove({ label, busy, onRemove }: { label: string; busy: boolean
     </>
   )
 }
+
+// Ces formats précis : l'iPhone convertit alors lui-même ses photos HEIC.
+const IMAGES = 'image/jpeg,image/png,image/webp'
+
+export function FileButton({ label, multiple, accept = IMAGES, onFiles }: { label: string; multiple?: boolean; accept?: string; onFiles: (files: File[]) => void }) {
+  return (
+    <label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-muted px-5 text-sm font-medium transition-colors duration-200 focus-within:ring-2 focus-within:ring-accent hover:bg-line">
+      <input
+        type="file"
+        accept={accept}
+        multiple={multiple}
+        onChange={(e) => {
+          onFiles([...(e.target.files ?? [])])
+          e.target.value = '' // pour pouvoir reprendre le même fichier
+        }}
+        className="sr-only"
+      />
+      <Icon name="plus" />
+      {label}
+    </label>
+  )
+}
+
+/* Déplace un élément d'une liste. */
+export const shift = <T,>(all: T[], from: number, by: number): T[] => {
+  const next = [...all]
+  next.splice(from + by, 0, ...next.splice(from, 1))
+  return next
+}
+export const RemoveRow = ({ label, onClick }: { label: string; onClick: () => void }) => (
+  <button type="button" aria-label={label} title={label} onClick={onClick} className="grid h-11 w-9 shrink-0 place-items-center rounded-full text-soft transition-colors duration-200 hover:text-danger">
+    <Icon name="close" />
+  </button>
+)
+
+type Column<K extends string> = { key: K; label: string; placeholder?: string; max: number; url?: boolean }
+
+/* Une petite liste à deux colonnes : des liens, des chiffres, des réseaux. */
+export function Rows<K extends string>({ name, legend, one, max, columns, items, wrong, hint, onChange }: { name: string; legend: string; one: string; max: number; columns: [Column<K>, Column<K>]; items: Record<K, string>[]; wrong?: string; hint?: string; onChange: (items: Record<K, string>[]) => void }) {
+  const edit = (i: number, key: K, value: string) => onChange(items.map((row, j) => (j === i ? { ...row, [key]: value } : row)))
+  return (
+    <fieldset className="min-w-0">
+      <legend className="mb-2 text-sm font-medium">{legend}</legend>
+      <ul className="space-y-2">
+        {items.map((row, i) => (
+          <li key={i} className="flex items-center gap-2 rounded-2xl bg-muted p-2">
+            <span className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,4fr)]">
+              {columns.map((c) => (
+                <input
+                  key={c.key}
+                  name={`${name}.${i}.${c.key}`}
+                  aria-label={`${c.label}, ${one} ${i + 1}`}
+                  placeholder={c.placeholder}
+                  maxLength={c.max}
+                  value={row[c.key]}
+                  onChange={(e) => edit(i, c.key, e.target.value)}
+                  aria-invalid={wrong === `${name}.${i}.${c.key}` || undefined}
+                  className={`${field} h-11 !bg-card`}
+                  {...(c.url && { inputMode: 'url' as const, autoCapitalize: 'none', spellCheck: false })}
+                />
+              ))}
+            </span>
+            <span className="flex shrink-0">
+              {items.length > 1 && (
+                <span className="hidden sm:flex">
+                  <Move icon="up" label={`Monter : ${one} ${i + 1}`} disabled={i === 0} onClick={() => onChange(shift(items, i, -1))} />
+                  <Move icon="down" label={`Descendre : ${one} ${i + 1}`} disabled={i === items.length - 1} onClick={() => onChange(shift(items, i, 1))} />
+                </span>
+              )}
+              <RemoveRow label={`Retirer : ${one} ${i + 1}`} onClick={() => onChange(items.filter((_, j) => j !== i))} />
+            </span>
+          </li>
+        ))}
+      </ul>
+      {hint && <p className="mt-2 text-pretty text-sm text-soft">{hint}</p>}
+      {items.length < max && (
+        <Button as="button" type="button" tone="muted" icon="" onClick={() => onChange([...items, { [columns[0].key]: '', [columns[1].key]: '' } as Record<K, string>])} className="mt-3">
+          <Icon name="plus" /> Ajouter un {one}
+        </Button>
+      )}
+    </fieldset>
+  )
+}
+
+/* Un message d'erreur en haut d'un écran, avec de quoi recommencer. */
+export const Failure = ({ message, onRetry }: { message: string; onRetry: () => void }) => (
+  <p role="alert" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
+    {message}
+    <button type="button" onClick={onRetry} className="underline underline-offset-4">Réessayer</button>
+  </p>
+)

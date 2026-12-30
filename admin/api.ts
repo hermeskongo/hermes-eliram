@@ -12,8 +12,9 @@ export type RequestList = InferResponseType<typeof api.admin.requests.$get, 200>
 export type Demande = RequestList['items'][number]
 export type Status = Demande['status']
 export type Projet = InferResponseType<typeof api.admin.projects.$get, 200>['items'][number]
-
 export type Avis = InferResponseType<typeof api.admin.reviews.$get, 200>['items'][number]
+export type ProfilData = InferResponseType<typeof api.admin.profile.$get, 200>
+export type Profil = ProfilData['live']['content']
 
 export class ApiError extends Error {
   constructor(

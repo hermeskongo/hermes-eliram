@@ -1,38 +1,48 @@
 import { useEffect, useRef, useState } from 'react'
 import { useInView } from 'framer-motion'
-import { content } from '../content'
+import { profile, useData } from '../data'
 import Reveal from '../components/Reveal'
 import { Wrap, h2 } from '../components/Section'
 
-/* Compte de 0 a la valeur, une fois. Les lecteurs d'ecran lisent la vraie valeur. */
-function Count({ value, prefix = '', suffix = '' }) {
+/*
+  « 5/5 », « 2ᵉ », « 1 800+ » : le premier nombre compte depuis 0, une fois, et finit
+  sur le texte exact. Un nombre a virgule s'affiche sans compter. Les lecteurs
+  d'ecran lisent la vraie valeur.
+*/
+function Count({ text }) {
+  const [, before, digits, after] = /^(\D*)(\d+(?:\s\d{3})*)(?!\d|[.,]\d)(.*)$/.exec(text) ?? []
+  const goal = digits ? Number(digits.replace(/\s/g, '')) : 0
   const ref = useRef(null)
   const seen = useInView(ref, { once: true, margin: '-40px' })
   const [n, setN] = useState(0)
   useEffect(() => {
     if (!seen) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return setN(value)
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return setN(goal)
     let raf
     const start = performance.now()
     const step = (t) => {
       const p = Math.min(1, Math.max(0, (t - start) / 1600))
-      setN(Math.round((1 - Math.pow(1 - p, 4)) * value))
+      setN(Math.round((1 - Math.pow(1 - p, 4)) * goal))
       if (p < 1) raf = requestAnimationFrame(step)
     }
     raf = requestAnimationFrame(step)
     return () => cancelAnimationFrame(raf)
-  }, [seen, value])
-  const show = (v) => `${prefix}${v.toLocaleString('fr-FR').replace(/\s/g, '\u00a0')}${suffix}`
+  }, [seen, goal])
+  const exact = text.replace(/\s/g, '\u00a0')
   return (
-    <span ref={ref} className="block text-[clamp(2.5rem,5vw,3.5rem)] font-medium leading-none tracking-[-0.04em] tabular-nums">
-      <span className="sr-only">{show(value)}</span>
-      <span aria-hidden="true">{show(n)}</span>
+    <span ref={ref} className={`flex h-[clamp(2.5rem,5vw,3.5rem)] items-end whitespace-nowrap font-medium leading-none tracking-[-0.04em] tabular-nums ${text.length > 5 ? 'text-[clamp(1.4rem,3.6vw,2.5rem)]' : 'text-[clamp(2.5rem,5vw,3.5rem)]'}`}>
+      <span className="sr-only">{exact}</span>
+      <span aria-hidden="true">{n === goal ? exact : `${before}${/\s/.test(digits) ? n.toLocaleString('fr-FR').replace(/\s/g, '\u00a0') : n}${after}`}</span>
     </span>
   )
 }
 
 export default function Numbers() {
-  const { statsTitle, statsText, stats } = content.identity
+  const { statsTitle, statsText, projectsLabel } = profile
+  // Le premier chiffre se compte tout seul : les projets en ligne.
+  const projects = useData('/api/projects', 'projects').data?.projects?.length
+  const stats = [...(projectsLabel && projects ? [{ value: String(projects), label: projectsLabel }] : []), ...profile.stats]
+  if (!stats.length) return null
   return (
     <section aria-label="Chiffres" className="pb-24 sm:pb-32">
       <Wrap>
@@ -42,10 +52,10 @@ export default function Numbers() {
             <p className="mt-5 max-w-[380px] text-pretty text-[17px] leading-relaxed text-white/65">{statsText}</p>
           </div>
           <dl className="grid grid-cols-2 gap-x-6 gap-y-10">
-            {stats.map((s) => (
-              <div key={s.label} className="flex flex-col-reverse justify-end">
+            {stats.map((s, i) => (
+              <div key={i} className="flex flex-col-reverse justify-end">
                 <dt className="mt-3 max-w-[210px] text-pretty text-[15px] leading-snug text-white/65">{s.label}</dt>
-                <dd><Count {...s} /></dd>
+                <dd><Count text={s.value} /></dd>
               </div>
             ))}
           </dl>

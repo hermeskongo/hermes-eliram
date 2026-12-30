@@ -1,5 +1,6 @@
 import { content } from '../content'
-import { HOME, PROJECT } from '../data'
+import { cv, HOME, profile, PROJECT } from '../data'
+import { whatsappLink } from './WhatsApp'
 import { Wrap } from './Section'
 
 function Column({ title, links }) {
@@ -10,8 +11,8 @@ function Column({ title, links }) {
         {links.map((l) => (
           <li key={l.label}>
             <a
-              href={l.url}
-              {...(l.download ? { download: l.download } : l.url.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
+              href={l.href}
+              {...(l.download ? { download: l.download } : l.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
               className="inline-flex min-h-[40px] items-center text-[15px] text-soft transition-colors duration-200 hover:text-ink"
             >
               {l.label}
@@ -24,8 +25,8 @@ function Column({ title, links }) {
 }
 
 export default function Footer() {
-  const { identity, nav } = content
-  const pages = nav.map((n) => ({ label: n.label, url: `${HOME}#${n.id}` }))
+  const { name, location, nav } = content
+  const pages = nav.map((n) => ({ label: n.label, href: `${HOME}#${n.id}` }))
   return (
     <footer className="pb-24 pt-16 sm:pb-12 sm:pt-20">
       <Wrap>
@@ -43,15 +44,16 @@ export default function Footer() {
           <Column
             title="Contact"
             links={[
-              { label: 'WhatsApp', url: identity.whatsapp.url },
-              { label: 'E-mail', url: `mailto:${identity.email}` },
-              ...identity.socials,
-              { label: 'CV (PDF)', url: identity.cv.url, download: identity.cv.filename },
+              { label: 'WhatsApp', href: whatsappLink() },
+              { label: 'E-mail', href: `mailto:${profile.email}` },
+              ...profile.socials.map((s) => ({ label: s.label, href: s.url })),
+              { label: 'CV (PDF)', ...cv('fr') },
+              ...(cv('en') ? [{ label: 'CV in English (PDF)', lang: 'en', ...cv('en') }] : []),
             ]}
           />
         </div>
         <p className="mt-14 text-sm text-soft">
-          © {new Date().getFullYear()} {identity.name} · {identity.location}
+          © {new Date().getFullYear()} {name} · {location}
         </p>
       </Wrap>
     </footer>

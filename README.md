@@ -28,7 +28,7 @@ Avant d'enregistrer un changement : `npm run typecheck && npm test`.
 
 ## Structure
 
-- `src/` : le site public. Les textes vivent dans `src/content.js`, sauf les projets et les avis, qui s'écrivent dans `/admin`.
+- `src/` : le site public. Les textes vivent dans `src/content.js`, sauf les projets, les avis et le profil, qui s'écrivent dans `/admin`. `src/profile.json` est le dernier recours si tout est en panne.
 - `admin/` : l'espace privé (`/admin`), en TypeScript. Ses types viennent du serveur.
 - `functions/` : les portes d'entrée de Cloudflare, qui passent la main à Hono.
 - `server/app.ts` : l'API, assemble les modules.
@@ -46,8 +46,8 @@ Changer la base : modifier `server/db/schema.ts`, puis `npm run db:generate` et 
 ## Projets et images
 
 - L'accueil et `/projets/<adresse>` reçoivent leurs données dans la page elle-même. Avec `npm run dev`, le site les demande à l'API.
-- Après chaque changement, les projets et les avis publiés sont recopiés dans R2 : si la base ne répond plus, le site montre cette copie.
-- Les images choisies dans `/admin` sont réduites et converties en JPEG par le navigateur, puis rangées dans R2. Celles que plus aucun projet n'utilise sont effacées après un jour.
+- Après chaque changement, les projets, les avis et le profil publiés sont recopiés dans R2 : si la base ne répond plus, le site montre cette copie.
+- Les images choisies dans `/admin` sont réduites et converties en JPEG par le navigateur, puis rangées dans R2. Celles que plus rien n'utilise sont effacées après un jour.
 - Une image posée à la main dans `public/projects/` en `.webp` a besoin de son double en `.jpg`, pour les aperçus de lien.
 
 ## Avis
@@ -56,6 +56,14 @@ Changer la base : modifier `server/db/schema.ts`, puis `npm run db:generate` et 
 - Un lien sert une fois. La réponse reste masquée tant qu'elle n'est pas affichée depuis `/admin`.
 - Le texte et la note d'un client ne se modifient pas dans `/admin` : un nouveau lien lui permet de corriger.
 - Le titre d'une carte doit reprendre des mots de l'avis.
+
+## Profil
+
+- L'accueil, les chiffres, « Qui suis-je », le CV et les contacts forment un seul bloc, avec un brouillon et un aperçu (`/?apercu`, en étant connecté).
+- Chaque publication garde la version d'avant ; on peut revenir à l'une des dix dernières.
+- La disponibilité est à part : elle s'applique tout de suite, et revenir à une version n'y touche pas.
+- Le nombre de projets se compte tout seul.
+- `/cv/CV-Hermes-KONGO.pdf` et `/cv/CV-Hermes-KONGO-EN.pdf` ouvrent toujours le dernier CV publié. Sans CV envoyé depuis `/admin`, le premier est le fichier de `public/cv/`.
 
 ## Déploiement
 

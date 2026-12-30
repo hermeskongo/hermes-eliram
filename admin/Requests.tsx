@@ -6,7 +6,7 @@ import { shortDate } from './dates'
 import Detail from './Detail'
 import { replaceRoute } from './route'
 import { STATUS } from './status'
-import { field, Notice } from './ui'
+import { Failure, field, Notice } from './ui'
 
 const REFRESH = 60_000 // de nouvelles demandes peuvent arriver page ouverte
 
@@ -125,14 +125,7 @@ export default function Requests({ openId }: { openId: number | null }) {
         </div>
       </div>
 
-      {error && (
-        <p role="alert" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
-          {error}
-          <button type="button" onClick={() => void load()} className="underline underline-offset-4">
-            Réessayer
-          </button>
-        </p>
-      )}
+      {error && <Failure message={error} onRetry={() => void load()} />}
 
       <div className={`grid items-start ${openId ? 'mt-2 lg:mt-5' : 'mt-5'}  gap-4 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]`}>
         <section aria-label="Liste" aria-busy={stale} className={`min-w-0 transition-opacity duration-200 ${stale ? 'opacity-50' : ''} ${openId ? 'hidden lg:block' : ''}`}>

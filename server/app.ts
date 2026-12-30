@@ -5,8 +5,11 @@ import { requireConfig, sameOrigin } from './core/guards'
 import type { AppEnv } from './env'
 import { auth } from './modules/auth/routes'
 import { requireSession } from './modules/auth/session'
+import { adminDocuments, adminImages } from './modules/files/admin'
 import { health } from './modules/health/routes'
-import { adminImages, adminProjects } from './modules/projects/admin'
+import { adminProfile } from './modules/profile/admin'
+import { profile } from './modules/profile/routes'
+import { adminProjects } from './modules/projects/admin'
 import { projects } from './modules/projects/routes'
 import { adminRequests } from './modules/requests/admin'
 import { requests } from './modules/requests/routes'
@@ -37,7 +40,9 @@ const admin = new Hono<AppEnv>()
   .route('/requests', adminRequests)
   .route('/projects', adminProjects)
   .route('/reviews', adminReviews)
+  .route('/profile', adminProfile)
   .route('/images', adminImages)
+  .route('/documents', adminDocuments)
 
 // Enchaîné : c'est ce qui donne à l'espace privé les types exacts de l'API.
 export const app = base
@@ -45,6 +50,7 @@ export const app = base
   .route('/requests', requests)
   .route('/projects', projects)
   .route('/reviews', reviews)
+  .route('/profile', profile)
   .route('/session', auth)
   .route('/admin', admin)
 

@@ -13,6 +13,6 @@ export default defineConfig({
     // L'API tourne a cote (npm run dev:api) ; le site l'appelle a la meme adresse.
     // Forme longue voulue : la courte (une simple adresse) change l'hote transmis,
     // et l'API refuserait nos propres pages comme venant d'un autre site.
-    proxy: { '/api': { target: 'http://localhost:8788' }, '/images': { target: 'http://localhost:8788' } },
+    proxy: { '/api': { target: 'http://localhost:8788' }, '/images': { target: 'http://localhost:8788' }, '/cv': { target: 'http://localhost:8788' } },
   },
 })

@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../src/ui/icons'
 import { toggleTheme, useDark } from '../src/motion/theme'
 import { api, call, messageOf, onSignedOut } from './api'
 import Login from './Login'
+import Profile from './Profile'
 import Projects from './Projects'
 import Requests from './Requests'
 import Reviews from './Reviews'
@@ -37,7 +38,7 @@ export default function App() {
   return (
     <>
       <Bar section={section} onLogout={() => setSession('out')} />
-      {section === 'projets' ? <Projects openId={id} /> : section === 'avis' ? <Reviews openId={id} /> : <Requests openId={id} />}
+      {section === 'projets' ? <Projects openId={id} /> : section === 'avis' ? <Reviews openId={id} /> : section === 'profil' ? <Profile /> : <Requests openId={id} />}
     </>
   )
 }
@@ -48,26 +49,35 @@ const TABS: { id: Route['section']; label: string }[] = [
   { id: 'demandes', label: 'Demandes' },
   { id: 'projets', label: 'Projets' },
   { id: 'avis', label: 'Avis' },
+  { id: 'profil', label: 'Profil' },
 ]
 
 /* Les sections de l'espace privé : dans la barre sur ordinateur, dessous sur téléphone. */
-const Tabs = ({ section, className }: { section: Route['section']; className: string }) => (
-  <nav aria-label="Sections" className={className}>
-    <ul className="flex gap-1">
-      {TABS.map((t) => (
-        <li key={t.id}>
-          <a
-            href={`#${t.id}`}
-            aria-current={section === t.id ? 'page' : undefined}
-            className={`flex h-10 items-center rounded-full px-4 text-sm transition-colors duration-200 ${section === t.id ? 'bg-white/[0.12] text-white' : 'text-white/65 hover:text-white'}`}
-          >
-            {t.label}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-)
+function Tabs({ section, className }: { section: Route['section']; className: string }) {
+  // Sur un petit écran la rangée défile : l'onglet ouvert reste visible.
+  const nav = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const open = nav.current?.querySelector<HTMLElement>('[aria-current]')
+    if (open) nav.current!.scrollLeft = open.offsetLeft - (nav.current!.clientWidth - open.offsetWidth) / 2
+  }, [section])
+  return (
+    <nav ref={nav} aria-label="Sections" className={`relative ${className}`}>
+      <ul className="flex w-max gap-1">
+        {TABS.map((t) => (
+          <li key={t.id}>
+            <a
+              href={`#${t.id}`}
+              aria-current={section === t.id ? 'page' : undefined}
+              className={`flex h-10 items-center rounded-full px-3 text-sm transition-colors duration-200 min-[360px]:px-4 ${section === t.id ? 'bg-white/[0.12] text-white' : 'text-white/65 hover:text-white'}`}
+            >
+              {t.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
 
 function Bar({ section, onLogout }: { section: Route['section']; onLogout: () => void }) {
   const dark = useDark()

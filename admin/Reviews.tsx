@@ -6,7 +6,7 @@ import { api, call, messageOf, type Avis, type Projet } from './api'
 import { useList } from './list'
 import ReviewEditor, { LangSelect, ProjectSelect, stateOf } from './ReviewEditor'
 import { replaceRoute } from './route'
-import { field, Move, Notice, plural, Switch } from './ui'
+import { Failure, field, Move, Notice, plural, Switch } from './ui'
 
 const fetchAll = () => call(api.admin.reviews.$get())
 const saveOrder = (ids: number[]) => call(api.admin.reviews.order.$put({ json: { ids } }))
@@ -60,12 +60,7 @@ export default function Reviews({ openId }: { openId: number | null }) {
         />
       )}
 
-      {error && (
-        <p role="alert" className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl bg-danger/10 px-4 py-3 text-sm font-medium text-danger">
-          {error}
-          <button type="button" onClick={() => void load()} className="underline underline-offset-4">Réessayer</button>
-        </p>
-      )}
+      {error && <Failure message={error} onRetry={() => void load()} />}
 
       <div className={`grid items-start gap-4 lg:mt-6 lg:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] ${openId ? '' : 'mt-6'}`}>
         <section aria-label="Liste" className={`min-w-0 lg:sticky lg:top-[88px] lg:max-h-[calc(100vh-104px)] lg:overflow-y-auto lg:rounded-[20px] ${openId ? 'hidden lg:block' : ''}`}>
