@@ -4,6 +4,8 @@ import type { AppEnv } from './env'
 import { readImage } from './modules/projects/images'
 import { findPage } from './modules/projects/routes'
 import { cardOf, published } from './modules/projects/store'
+import { invitation } from './modules/reviews/routes'
+import { publishedReviews } from './modules/reviews/store'
 
 /*
   Les pages publiques. Le site reste construit une fois pour toutes ; au passage,
@@ -14,6 +16,7 @@ import { cardOf, published } from './modules/projects/store'
 const SITE = 'https://hermes-eliram.pages.dev' // l'adresse publique, à changer avec le nom de domaine
 const TITLE = 'Hermès Kongo'
 
+/* `path` vide : l'adresse est secrète, elle ne s'écrit nulle part dans la page. */
 type Head = { title: string; description: string; path: string; image: string }
 
 async function page(c: Context<AppEnv>, data: unknown, { head, status = 200, secret = false }: { head?: Head; status?: number; secret?: boolean } = {}) {
@@ -35,8 +38,10 @@ async function page(c: Context<AppEnv>, data: unknown, { head, status = 200, sec
     const set = (selector: string, attribute: string, value: string) => rewriter.on(selector, { element: (e) => void e.setAttribute(attribute, value) })
     rewriter.on('title', { element: (e) => void e.setInnerContent(head.title) })
     set('meta[name="description"]', 'content', head.description)
-    set('link[rel="canonical"]', 'href', SITE + head.path)
-    set('meta[property="og:url"]', 'content', SITE + head.path)
+    if (head.path) {
+      set('link[rel="canonical"]', 'href', SITE + head.path)
+      set('meta[property="og:url"]', 'content', SITE + head.path)
+    } else for (const selector of ['link[rel="canonical"]', 'meta[property="og:url"]']) rewriter.on(selector, { element: (e) => void e.remove() })
     set('meta[property="og:title"]', 'content', head.title)
     set('meta[property="og:description"]', 'content', head.description)
     if (head.image) {
@@ -58,8 +63,8 @@ const orNothing = <T>(promise: Promise<T>) =>
 export const site = new Hono<AppEnv>()
   .use(trimTrailingSlash())
   .get('/', async (c) => {
-    const all = await orNothing(published(c.env))
-    return page(c, all && { projects: all.map(cardOf) })
+    const [projects, reviews] = await Promise.all([orNothing(published(c.env)), orNothing(publishedReviews(c.env))])
+    return page(c, { projects: projects?.map(cardOf), reviews })
   })
   .get('/projets', (c) => c.redirect('/#work'))
   .get('/projets/:slug', async (c) => {
@@ -75,6 +80,22 @@ export const site = new Hono<AppEnv>()
         path: `/projets/${project.slug}`,
         // Les aperçus de lien lisent mal le WebP : chaque image du dépôt a son double en JPEG.
         image: project.image.replace(/\.webp$/, '.jpg'),
+      },
+    })
+  })
+  .get('/avis', (c) => c.redirect('/#avis'))
+  // Le lien envoyé à un client pour qu'il écrive son avis.
+  .get('/avis/:token', async (c) => {
+    const found = await orNothing(invitation(c.env, c.req.param('token')))
+    const en = found?.lang === 'en'
+    return page(c, found === undefined ? undefined : { invitation: found }, {
+      secret: true,
+      status: found === null ? 404 : 200,
+      head: {
+        title: `${en ? 'Your review' : 'Votre avis'} — ${TITLE}`,
+        description: en ? 'A few sentences about our work together. It takes two minutes.' : 'Quelques phrases sur notre travail ensemble. Deux minutes suffisent.',
+        path: '',
+        image: '',
       },
     })
   })

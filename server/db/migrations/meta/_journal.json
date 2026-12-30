@@ -36,6 +36,20 @@
       "when": 1798579548029,
       "tag": "0004_import_projets",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1798617466222,
+      "tag": "0005_avis",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1798617467002,
+      "tag": "0006_import_avis",
+      "breakpoints": true
     }
   ]
 }

@@ -1,27 +1,8 @@
 import { env } from 'cloudflare:workers'
 import { beforeEach, expect, test, vi } from 'vitest'
-import { app } from '../server/app'
 import { slugOf } from '../server/modules/projects/rules'
-import { site } from '../server/site'
+import { broken, call, cookie, dataOf, open, reset } from './tools'
 
-const SITE = 'https://site.test'
-const HTML = `<!doctype html><html><head><title>Accueil</title><meta name="description" content="Accueil"><link rel="canonical" href="https://hermes-eliram.pages.dev/">
-<meta property="og:title" content="Accueil"><meta property="og:url" content="x"><meta property="og:image" content="https://hermes-eliram.pages.dev/og.jpg"><meta property="og:image:width" content="1200"></head><body><div id="root"></div></body></html>`
-const bindings = { ...env, ASSETS: { fetch: async () => new Response(HTML) } } as unknown as typeof env
-const broken = { ...bindings, DB: { prepare: () => { throw new Error('base en panne') } } } as unknown as typeof env
-
-let cookie = ''
-const call = (method: string, path: string, body?: unknown, use = cookie) =>
-  app.request(
-    `${SITE}/api${path}`,
-    {
-      method,
-      headers: { Origin: SITE, Cookie: use, ...(body !== undefined && !(body instanceof Uint8Array) && { 'Content-Type': 'application/json' }) },
-      body: body === undefined ? undefined : body instanceof Uint8Array ? body : JSON.stringify(body),
-    },
-    bindings
-  )
-const open = (path: string, { as = '', on = bindings, headers = {} }: { as?: string; on?: typeof env; headers?: Record<string, string> } = {}) => site.request(SITE + path, { headers: { Cookie: as, ...headers } }, on)
 type Item = { id: number; slug: string; name: string; status: string; image: string; position: number; publishedAt: string | null; tags: string[] }
 const create = async (name: string, changes?: object) => {
   const res = await call('POST', '/admin/projects', { name })
@@ -40,18 +21,11 @@ const refused = async (id: number, changes: object) => {
 }
 const live = { status: 'publie', pitch: 'Un résumé.' }
 const publicNames = async () => (await (await call('GET', '/projects', undefined, '')).json<{ projects: { name: string }[] }>()).projects.map((p) => p.name)
-const dataOf = (html: string) => JSON.parse(/<script type="application\/json" id="data">(.*?)<\/script>/s.exec(html)?.[1] ?? 'null')
 const jpeg = (size = 100) => Uint8Array.from({ length: size }, (_, i) => [0xff, 0xd8, 0xff][i] ?? 1)
 const upload = async () => (await (await call('POST', '/admin/images', jpeg())).json<{ src: string }>()).src
 const stored = async () => (await env.IMAGES.list({ prefix: 'projets/' })).objects.map((o) => `/images/${o.key.slice(8)}`)
 
-beforeEach(async () => {
-  await env.DB.batch(['projects', 'sessions', 'limits'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)))
-  const all = (await env.IMAGES.list()).objects.map((o) => o.key)
-  if (all.length) await env.IMAGES.delete(all)
-  const res = await call('POST', '/session', { password: env.TEST_PASSWORD })
-  cookie = res.headers.get('Set-Cookie')!.split(';')[0]!
-})
+beforeEach(reset)
 
 test('sans connexion, on ne peut ni lire les brouillons ni rien changer', async () => {
   const { id } = await create('Secret', { pitch: 'Pas encore public' })
@@ -179,7 +153,7 @@ test('base en panne : la dernière version connue reste en ligne', async () => {
   await env.IMAGES.delete('secours/projets.json')
   const res = await open('/', { on: broken })
   expect(res.status, 'sans copie, l’accueil s’ouvre quand même').toBe(200)
-  expect(await res.text()).not.toContain('id="data"')
+  expect(dataOf(await res.text())).not.toHaveProperty('projects')
   quiet.mockRestore()
 })
 

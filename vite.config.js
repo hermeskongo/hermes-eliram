@@ -2,7 +2,7 @@ import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
 export default defineConfig({
-  base: '/', // les pages des projets sont dans /projets/ : les fichiers se demandent depuis la racine
+  base: '/', // les pages des projets sont dans /projets/ et /avis/ : les fichiers se demandent depuis la racine
   plugins: [react()],
   build: {
     // Vite 8 viserait Safari 16.4 et plus : on garde les iPhone plus anciens.

@@ -240,36 +240,10 @@ export const content = {
     ],
   },
 
-  /*
-    Avis clients verifies. La section grandit toute seule : ajouter un objet
-    dans `items` suffit. `pull` est la phrase mise en titre de la carte : une
-    phrase de l'avis lui-meme, choisie a la main (jamais reecrite).
-    Un temoignage se cite dans sa langue d'origine : `lang` sert au navigateur
-    (cesure, synthese vocale), on ne traduit pas.
-  */
+  // Les avis eux-memes s'ecrivent dans /admin.
   testimonials: {
     lead: 'Ce que disent mes clients',
     text: 'Leurs mots, dans leur langue d’origine.',
-    items: [
-      {
-        quote:
-          'Hermes is truly one of the top all-around professionals in the industry. His extensive full-stack experience shows in every interaction, and his commitment to honesty sets him apart. He consistently goes above and beyond to ensure his clients are fully satisfied in every circumstance. Five stars are simply not enough to describe how professional, reliable, and genuinely honest he is. Thank you, Hermes, for everything you do, your dedication speaks for itself.',
-        pull: 'Five stars are simply not enough.',
-        lang: 'en',
-        author: 'Gatien Georges (QuakBox)',
-        meta: 'Client · Upwork · Août 2026',
-        rating: 5,
-        source: { label: 'Profil Upwork', url: 'https://www.upwork.com/freelancers/~01da2964c90bee8c17' },
-      },
-      {
-        quote:
-          "Hermes est très à l'écoute de mes demandes : chaque fonctionnalité a été implémentée avec un bon suivi. La plateforme est bien meilleure que ce que j'imaginais au départ. Il a dépassé mes attentes en fonctionnalités, en délais et en finition, même visuellement. Vraiment, c'est du propre.",
-        pull: 'Il a dépassé mes attentes.',
-        lang: 'fr',
-        author: 'Alice Traoré (Apicore)',
-        meta: 'Cliente',
-      },
-    ],
   },
 
   // `types` : les pastilles « Type de projet » du formulaire.

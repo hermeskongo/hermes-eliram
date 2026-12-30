@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { content } from '../content'
-import { HOME, PROJECT } from '../data'
+import { HOME, NO_REVIEWS, PROJECT } from '../data'
 import { useMedia } from '../hooks/useMedia'
 import { toggleTheme, useDark } from '../motion/theme'
 import Icon from '../ui/icons'
 import { ease } from './Reveal'
+
+const nav = content.nav.filter((n) => n.id !== 'avis' || !NO_REVIEWS)
 
 function ThemeButton({ className, children }) {
   const dark = useDark()
@@ -28,7 +30,7 @@ function ThemeButton({ className, children }) {
   tablette, la pastille s'agrandit vers le bas pour montrer le menu.
 */
 export default function Header() {
-  const { identity, nav } = content
+  const { identity } = content
   const [active, setActive] = useState(PROJECT ? 'work' : null)
   const [hover, setHover] = useState(null)
   const [open, setOpen] = useState(false)
@@ -52,7 +54,7 @@ export default function Header() {
       if (el) io.observe(el)
     })
     return () => io.disconnect()
-  }, [nav])
+  }, [])
 
   useEffect(() => {
     if (wide) setOpen(false)

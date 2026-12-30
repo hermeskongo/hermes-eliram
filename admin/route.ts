@@ -1,20 +1,34 @@
 import { useEffect, useState } from 'react'
 
 /*
-  L'écran affiché est dans l'adresse : #12 (une demande), #projets, #projets/3.
+  L'écran affiché est dans l'adresse : #12 (une demande), #projets, #projets/3, #avis/2.
   Le bouton retour du téléphone referme donc la fiche ouverte, et recharger la
   page la garde.
 */
-export type Route = { section: 'demandes' | 'projets'; id: number | null }
+export type Route = { section: 'demandes' | 'projets' | 'avis'; id: number | null }
 
 function parse(hash: string): Route {
-  const [, projects, id] = /^#(projets)?\/?(\d{1,15})?$/.exec(hash) ?? []
-  return { section: projects ? 'projets' : 'demandes', id: Number(id) || null }
+  const [, section, id] = /^#(projets|avis)?\/?(\d{1,15})?$/.exec(hash) ?? []
+  return { section: (section as Route['section'] | undefined) ?? 'demandes', id: Number(id) || null }
 }
 
 /* Une fiche en cours de modification peut demander avant de laisser partir. */
 let mayLeave: (() => boolean) | null = null
 export const askBeforeLeaving = (ask: (() => boolean) | null) => void (mayLeave = ask)
+
+/* Partir avec des modifications non enregistrées : on demande. */
+export function useLeaveGuard(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) return
+    askBeforeLeaving(() => confirm('Quitter sans enregistrer vos modifications ?'))
+    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault()
+    addEventListener('beforeunload', onUnload)
+    return () => {
+      askBeforeLeaving(null)
+      removeEventListener('beforeunload', onUnload)
+    }
+  }, [dirty])
+}
 
 export function useRoute(): Route {
   const [hash, setHash] = useState(location.hash)

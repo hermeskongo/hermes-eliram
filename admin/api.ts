@@ -13,6 +13,8 @@ export type Demande = RequestList['items'][number]
 export type Status = Demande['status']
 export type Projet = InferResponseType<typeof api.admin.projects.$get, 200>['items'][number]
 
+export type Avis = InferResponseType<typeof api.admin.reviews.$get, 200>['items'][number]
+
 export class ApiError extends Error {
   constructor(
     readonly status: number, // 0 : le serveur n'a pas répondu

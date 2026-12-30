@@ -10,9 +10,10 @@
 import Header from './components/Header'
 import Footer from './components/Footer'
 import WhatsAppButton from './components/WhatsApp'
-import { PROJECT } from './data'
+import { INVITATION, PROJECT } from './data'
 import SmoothScroll from './motion/SmoothScroll'
 import ProjectPage from './pages/ProjectPage'
+import ReviewPage from './pages/ReviewPage'
 import Hero from './sections/Hero'
 import Projects from './sections/Projects'
 import Services from './sections/Services'
@@ -37,6 +38,7 @@ const Home = () => (
 )
 
 export default function App() {
+  if (INVITATION) return <ReviewPage token={INVITATION} />
   return (
     <SmoothScroll>
       <a

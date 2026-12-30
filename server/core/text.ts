@@ -18,3 +18,6 @@ export const paragraph = (max: number, message = `Ce texte dépasse ${max.toLoca
     .string()
     .transform((s) => s.replace(/\r\n?/g, '\n').replace(CONTROL, ' ').trim())
     .pipe(z.string().max(max, message))
+
+/* Une vraie adresse web : jamais « javascript: » ou autre, elle s'ouvre depuis le site public. */
+export const isWebUrl = (url: string) => /^https?:\/\/[^\s/]+\.[^\s]+$/i.test(url) && URL.canParse(url)

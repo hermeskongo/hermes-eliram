@@ -5,6 +5,7 @@ import { api, call, messageOf, onSignedOut } from './api'
 import Login from './Login'
 import Projects from './Projects'
 import Requests from './Requests'
+import Reviews from './Reviews'
 import { useRoute, type Route } from './route'
 import { Notice } from './ui'
 
@@ -36,7 +37,7 @@ export default function App() {
   return (
     <>
       <Bar section={section} onLogout={() => setSession('out')} />
-      {section === 'projets' ? <Projects openId={id} /> : <Requests openId={id} />}
+      {section === 'projets' ? <Projects openId={id} /> : section === 'avis' ? <Reviews openId={id} /> : <Requests openId={id} />}
     </>
   )
 }
@@ -46,6 +47,7 @@ const round = 'grid h-10 w-10 shrink-0 place-items-center rounded-full text-whit
 const TABS: { id: Route['section']; label: string }[] = [
   { id: 'demandes', label: 'Demandes' },
   { id: 'projets', label: 'Projets' },
+  { id: 'avis', label: 'Avis' },
 ]
 
 /* Les sections de l'espace privé : dans la barre sur ordinateur, dessous sur téléphone. */

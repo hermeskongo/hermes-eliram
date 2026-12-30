@@ -28,7 +28,7 @@ Avant d'enregistrer un changement : `npm run typecheck && npm test`.
 
 ## Structure
 
-- `src/` : le site public. Les textes vivent dans `src/content.js`, sauf les projets, qui s'écrivent dans `/admin`.
+- `src/` : le site public. Les textes vivent dans `src/content.js`, sauf les projets et les avis, qui s'écrivent dans `/admin`.
 - `admin/` : l'espace privé (`/admin`), en TypeScript. Ses types viennent du serveur.
 - `functions/` : les portes d'entrée de Cloudflare, qui passent la main à Hono.
 - `server/app.ts` : l'API, assemble les modules.
@@ -46,9 +46,16 @@ Changer la base : modifier `server/db/schema.ts`, puis `npm run db:generate` et 
 ## Projets et images
 
 - L'accueil et `/projets/<adresse>` reçoivent leurs données dans la page elle-même. Avec `npm run dev`, le site les demande à l'API.
-- Après chaque changement, les projets publiés sont recopiés dans R2 : si la base ne répond plus, le site montre cette copie.
+- Après chaque changement, les projets et les avis publiés sont recopiés dans R2 : si la base ne répond plus, le site montre cette copie.
 - Les images choisies dans `/admin` sont réduites et converties en JPEG par le navigateur, puis rangées dans R2. Celles que plus aucun projet n'utilise sont effacées après un jour.
 - Une image posée à la main dans `public/projects/` en `.webp` a besoin de son double en `.jpg`, pour les aperçus de lien.
+
+## Avis
+
+- Un avis se recopie à la main (Upwork…), ou s'écrit par le client avec un lien à lui : `/avis/<secret>`.
+- Un lien sert une fois. La réponse reste masquée tant qu'elle n'est pas affichée depuis `/admin`.
+- Le texte et la note d'un client ne se modifient pas dans `/admin` : un nouveau lien lui permet de corriger.
+- Le titre d'une carte doit reprendre des mots de l'avis.
 
 ## Déploiement
 
