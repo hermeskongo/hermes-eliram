@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { content } from './content'
-import saved from './profile.json'
+import savedProfile from './profile.json'
+import savedSections from './sections.json'
 
 /* La page affichee : l'accueil, un projet (/projets/elgo), les articles (/articles), l'un
    d'eux (/articles/…), ou le lien d'un client pour ecrire son avis (/avis/…). */
@@ -22,34 +23,47 @@ const script = document.getElementById('data')
 const page = script ? JSON.parse(script.textContent) : {}
 
 /*
-  Le profil (textes de l'accueil, chiffres, contacts, CV, disponibilite) s'ecrit dans
-  /admin. Toutes les pages en ont besoin tout de suite : s'il n'est pas dans la page,
-  main.jsx le demande avant d'afficher. Dernier recours, tout est en panne :
-  profile.json, les textes du 30/12/2026.
+  Le profil (textes de l'accueil, chiffres, contacts, CV, disponibilite) et les sections
+  (services, parcours, outils) s'ecrivent dans /admin. Toutes les pages en ont besoin tout
+  de suite : s'ils ne sont pas dans la page, main.jsx les demande avant d'afficher.
+  Dernier recours, tout est en panne : profile.json et sections.json, les textes du
+  30/12/2026.
 */
 // Ces textes sont tapes a la main : la ponctuation francaise ne doit pas finir seule en
 // debut de ligne.
 const typeset = (p) => JSON.parse(JSON.stringify(p).replace(/ ([:;!?»])/g, '\u00a0$1').replace(/« /g, '«\u00a0'))
-export let profile = typeset(page.profile ?? saved)
-let blog = !!page.blog // il y a des articles a lire
-export async function loadProfile() {
-  const apercu = !HOME && new URLSearchParams(location.search).has('apercu') ? '?apercu' : ''
-  const res = await Promise.race([fetch(`/api/profile${apercu}`), new Promise((_, fail) => setTimeout(fail, 3000))])
-  if (!res.ok) return
-  const fresh = await res.json()
-  profile = typeset(fresh.profile)
-  blog = fresh.blog
+export let profile, sections
+export let preview // les modifications qu'on regarde avant de les publier : 'profil', 'services'…
+let blog // il y a des articles a lire
+function take(from) {
+  profile = typeset(from.profile ?? savedProfile)
+  sections = typeset(from.sections ?? savedSections)
+  preview = from.preview
+  blog = !!from.blog
 }
-export const HAS_PROFILE = !!page.profile
+take(page)
+export async function loadCommon() {
+  const asked = !HOME && new URLSearchParams(location.search).get('apercu')
+  const query = typeof asked === 'string' ? `?apercu=${encodeURIComponent(asked)}` : ''
+  const res = await Promise.race([fetch(`/api/common${query}`), new Promise((_, fail) => setTimeout(fail, 3000))])
+  if (res.ok) take(await res.json())
+}
+export const HAS_COMMON = !!page.profile && !!page.sections
 
 const cvName = (lang) => `CV-Hermes-KONGO${lang === 'en' ? '-EN' : ''}.pdf`
 export const cv = (lang) => profile.cv[lang] && { href: profile.cv[lang], download: cvName(lang) }
 
 /* Les liens du menu et du pied de page. Une section vide n'a pas de lien. */
 export function menu() {
-  const noReviews = !HOME && page.reviews?.length === 0
+  const empty = {
+    avis: !HOME && page.reviews?.length === 0,
+    services: !sections.services.tabs.length,
+    expertise: !sections.outils.rows.length,
+    parcours: !sections.parcours.steps.length,
+    articles: !blog,
+  }
   return content.nav
-    .filter((n) => (n.id === 'avis' ? !noReviews : n.id === 'articles' ? blog : true))
+    .filter((n) => !empty[n.id])
     .map((n) => ({ ...n, href: HOME && n.id === 'articles' ? '/articles' : `${HOME}#${n.id}` }))
 }
 

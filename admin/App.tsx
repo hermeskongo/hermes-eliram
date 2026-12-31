@@ -8,6 +8,7 @@ import Profile from './Profile'
 import Projects from './Projects'
 import Requests from './Requests'
 import Reviews from './Reviews'
+import Sections, { isSection } from './Sections'
 import { useRoute, type Route } from './route'
 import { Notice } from './ui'
 
@@ -39,7 +40,7 @@ export default function App() {
   return (
     <>
       <Bar section={section} onLogout={() => setSession('out')} />
-      {section === 'projets' ? <Projects openId={id} /> : section === 'avis' ? <Reviews openId={id} /> : section === 'articles' ? <Articles openId={id} /> : section === 'profil' ? <Profile /> : <Requests openId={id} />}
+      {section === 'projets' ? <Projects openId={id} /> : section === 'avis' ? <Reviews openId={id} /> : section === 'articles' ? <Articles openId={id} /> : section === 'profil' ? <Profile /> : isSection(section) ? <Sections section={section} /> : <Requests openId={id} />}
     </>
   )
 }
@@ -51,17 +52,19 @@ const TABS: { id: Route['section']; label: string }[] = [
   { id: 'projets', label: 'Projets' },
   { id: 'avis', label: 'Avis' },
   { id: 'articles', label: 'Articles' },
+  { id: 'services', label: 'Savoir-faire' }, // et, dans le même écran, le parcours et les outils
   { id: 'profil', label: 'Profil' },
 ]
 
 /* Les sections de l'espace privé : dans la barre sur ordinateur, dessous sur téléphone. */
 function Tabs({ section, className }: { section: Route['section']; className: string }) {
+  const open = isSection(section) ? 'services' : section
   // Sur un petit écran la rangée défile : l'onglet ouvert reste visible.
   const nav = useRef<HTMLElement>(null)
   useEffect(() => {
-    const open = nav.current?.querySelector<HTMLElement>('[aria-current]')
-    if (open) nav.current!.scrollLeft = open.offsetLeft - (nav.current!.clientWidth - open.offsetWidth) / 2
-  }, [section])
+    const tab = nav.current?.querySelector<HTMLElement>('[aria-current]')
+    if (tab) nav.current!.scrollLeft = tab.offsetLeft - (nav.current!.clientWidth - tab.offsetWidth) / 2
+  }, [open])
   return (
     <nav ref={nav} aria-label="Sections" className={`relative ${className}`}>
       <ul className="flex w-max gap-1">
@@ -69,8 +72,8 @@ function Tabs({ section, className }: { section: Route['section']; className: st
           <li key={t.id}>
             <a
               href={`#${t.id}`}
-              aria-current={section === t.id ? 'page' : undefined}
-              className={`flex h-10 items-center rounded-full px-3 text-sm transition-colors duration-200 min-[360px]:px-4 ${section === t.id ? 'bg-white/[0.12] text-white' : 'text-white/65 hover:text-white'}`}
+              aria-current={open === t.id ? 'page' : undefined}
+              className={`flex h-10 items-center whitespace-nowrap rounded-full px-3 text-sm transition-colors duration-200 min-[360px]:px-4 ${open === t.id ? 'bg-white/[0.12] text-white' : 'text-white/65 hover:text-white'}`}
             >
               {t.label}
             </a>

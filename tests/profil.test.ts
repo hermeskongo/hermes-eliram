@@ -4,7 +4,7 @@ import type { ProfileContent } from '../server/db/schema'
 import { broken, call, cookie, dataOf, open, reset } from './tools'
 
 type Screen = { live: { id: number; content: ProfileContent }; draft: ProfileContent | null; availability: object; previous: { id: number; content: ProfileContent }[] }
-type Public = ProfileContent & { cv: { fr: string; en: string }; available: boolean; note: string; preview: boolean }
+type Public = ProfileContent & { cv: { fr: string; en: string }; available: boolean; note: string }
 
 const send = async (method: string, path: string, body?: object, as?: string) => {
   const res = await call(method, `/admin/profile${path}`, body, as)
@@ -13,7 +13,7 @@ const send = async (method: string, path: string, body?: object, as?: string) =>
 const screen = () => send('GET', '')
 const edit = async (part: Partial<ProfileContent>): Promise<ProfileContent> => ({ ...(await screen()).live.content, ...part })
 const publish = async (part: Partial<ProfileContent>) => send('POST', '/publish', await edit(part))
-const online = async () => (await (await call('GET', '/profile', undefined, '')).json<{ profile: Public }>()).profile
+const online = async () => (await (await call('GET', '/common', undefined, '')).json<{ profile: Public }>()).profile
 const home = async (path = '/', options = {}) => dataOf(await (await open(path, options)).text()).profile as Public
 const pdf = (text: string) => new TextEncoder().encode(`%PDF-1.7 ${text}`)
 const upload = async (text = 'x') => (await (await call('POST', '/admin/documents', pdf(text))).json<{ name: string }>()).name
@@ -37,7 +37,7 @@ test('sans connexion, on ne peut ni lire le brouillon ni rien changer', async ()
   ] as const)
     expect((await call(method, path, body, '')).status, `${method} ${path}`).toBe(401)
   for (const path of ['/', '/?apercu', '/projets/x?apercu']) expect(await (await open(path)).text(), path).not.toContain('Pas encore public')
-  expect(await (await call('GET', '/profile?apercu', undefined, '')).text()).not.toContain('Pas encore public')
+  expect(await (await call('GET', '/common?apercu', undefined, '')).text()).not.toContain('Pas encore public')
   expect((await open(`/cv/${name}`)).status).toBe(404)
   expect((await screen()).draft?.intro).toBe('Pas encore public')
 })
@@ -46,11 +46,13 @@ test('un brouillon : enregistré, vu en aperçu, publié ou abandonné', async (
   const before = (await online()).intro
   expect((await send('PUT', '/draft', await edit({ intro: 'Nouveau' }))).draft?.intro).toBe('Nouveau')
   expect((await online()).intro).toBe(before)
-  expect(await home()).toMatchObject({ intro: before, preview: false })
+  expect(await home()).toMatchObject({ intro: before })
   const seen = await open('/?apercu', { as: cookie })
   expect(seen.headers.get('Cache-Control')).toBe('private, no-store')
-  expect(dataOf(await seen.text()).profile).toMatchObject({ intro: 'Nouveau', preview: true })
-  expect(await home('/', { as: cookie }), 'sans « ?apercu », la page de tout le monde').toMatchObject({ intro: before, preview: false })
+  expect(dataOf(await seen.text())).toMatchObject({ profile: { intro: 'Nouveau' }, preview: 'profil' })
+  const usual = dataOf(await (await open('/', { as: cookie })).text())
+  expect(usual.profile.intro, 'sans « ?apercu », la page de tout le monde').toBe(before)
+  expect(usual).not.toHaveProperty('preview')
 
   expect((await send('DELETE', '/draft')).draft).toBeNull()
   expect((await home('/?apercu', { as: cookie })).intro).toBe(before)

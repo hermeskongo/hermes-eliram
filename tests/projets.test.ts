@@ -138,7 +138,7 @@ test('la page d’un projet part avec ses données et son aperçu', async () => 
   expect((await open('/projets')).headers.get('Location')).toBe('/#work')
   const missing = await open('/projets/inconnu')
   expect(missing.status).toBe(404)
-  expect(dataOf(await missing.text())).toEqual({ project: null, profile: expect.any(Object) })
+  expect(dataOf(await missing.text())).toEqual({ project: null, profile: expect.any(Object), sections: expect.any(Object) })
 })
 
 test('base en panne : la dernière version connue reste en ligne', async () => {

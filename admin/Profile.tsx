@@ -1,14 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import Availability from '../src/components/Availability'
 import Button from '../src/ui/Button'
-import { api, ApiError, call, messageOf, type Profil, type ProfilData } from './api'
-import { longDate } from './dates'
+import { api, call, type Profil, type ProfilData } from './api'
 import { uploadImage, uploadPdf } from './files'
 import { useLeaveGuard } from './route'
-import { barButton, Card, Confirm, Failure, FileButton, Rows, Text, type TextProps } from './ui'
-
-type Problem = { message: string; field?: string }
-const problemOf = (e: unknown): Problem => ({ message: e instanceof Error && !(e instanceof ApiError) ? e.message : messageOf(e), field: e instanceof ApiError ? e.field : undefined })
+import { Card, Failure, FileButton, Rows, Text, type TextProps } from './ui'
+import { equal, History, problemOf, Sheet, statusOf, useVersions, type Problem, type Versions } from './versions'
 
 /* Les parties du profil, pour dire en quoi une version diffère. */
 const PARTS: [string, (keyof Profil)[]][] = [
@@ -19,9 +16,8 @@ const PARTS: [string, (keyof Profil)[]][] = [
   ['le CV', ['cvFr', 'cvEn']],
   ['les contacts', ['email', 'whatsapp', 'socials']],
 ]
-const equal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
-const differences = (a: Profil, b: Profil) => PARTS.filter(([, keys]) => keys.some((k) => !equal(a[k], b[k]))).map(([part]) => part)
 
+const routes = api.admin.profile
 /* Une ligne ajoutée puis laissée vide ne compte pas. */
 const clean = (form: Profil): Profil => ({
   ...form,
@@ -30,54 +26,33 @@ const clean = (form: Profil): Profil => ({
 })
 
 export default function Profile() {
-  const [data, setData] = useState<ProfilData>()
-  const [error, setError] = useState('')
-  const [form, setForm] = useState<Profil>()
+  const v = useVersions<Profil, ProfilData>(routes, clean)
+  const { data, form } = v
   const [state, setState] = useState<ProfilData['availability']>() // la disponibilité en cours de modification
-
-  /* Montre ce que le serveur a gardé. `fields` : aussi dans les champs de la fiche. */
-  const show = useCallback((fresh: ProfilData, fields: boolean) => {
-    setData(fresh)
-    if (fields) setForm(fresh.draft ?? fresh.live.content)
-  }, [])
-  const load = useCallback(async () => {
-    try {
-      const fresh = await call(api.admin.profile.$get())
-      show(fresh, true)
-      setState(fresh.availability)
-      setError('')
-    } catch (e) {
-      setError(messageOf(e))
-    }
-  }, [show])
-  useEffect(() => {
-    document.title = 'Profil — Espace privé'
-    void load()
-  }, [load])
-
-  const dirty = !!data && !!form && !equal(clean(form), data.draft ?? data.live.content)
-  useLeaveGuard(dirty || (!!data && !equal(state, data.availability)))
+  useEffect(() => void (document.title = 'Profil — Espace privé'), [])
+  useEffect(() => void (data && setState((s) => s ?? data.availability)), [data])
+  useLeaveGuard(v.dirty || (!!data && !!state && !equal(state, data.availability)))
 
   return (
     <main className="mx-auto max-w-[1240px] px-3 pb-16 pt-8 sm:px-5 lg:pt-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-[2.25rem] font-medium leading-tight tracking-[-0.035em]">Profil</h1>
-          <p className="mt-1 min-h-[24px] text-soft">{data && (data.draft || dirty ? 'Des modifications attendent d’être publiées' : 'En ligne, à jour')}</p>
+          <p className="mt-1 min-h-[24px] text-soft">{statusOf(v)}</p>
         </div>
         <Button tone="muted" icon="out" href="/" target="_blank" rel="noopener">Voir le site</Button>
       </div>
-      {error && <Failure message={error} onRetry={() => void load()} />}
+      {v.error && <Failure message={v.error} onRetry={() => void v.load()} />}
       {data && form && state && (
         <div className="mt-6 grid items-start gap-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)] lg:grid-rows-[auto_1fr] lg:gap-4">
           <div className="min-w-0 rounded-[24px] bg-muted p-2 lg:col-start-2 lg:row-start-1">
-            <State saved={data.availability} form={state} setForm={setState} onDone={(fresh) => (show(fresh, false), setState(fresh.availability))} />
+            <State saved={data.availability} form={state} setForm={setState} onDone={(fresh) => (v.refresh(fresh), setState(fresh.availability))} />
           </div>
           <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">
-            <Content data={data} form={form} dirty={dirty} setForm={setForm} onDone={(fresh) => show(fresh, true)} />
+            <Content v={v} data={data} form={form} />
           </div>
           <div className="min-w-0 rounded-[24px] bg-muted p-2 lg:col-start-2 lg:row-start-2">
-            <History data={data} locked={dirty || !!data.draft} onDone={(fresh) => show(fresh, true)} />
+            <History data={data} parts={PARTS} busy={v.busy === 'restore'} locked={v.waiting} onRestore={v.restore} />
           </div>
         </div>
       )}
@@ -147,37 +122,11 @@ function State({ saved, form, setForm, onDone }: { saved: ProfilData['availabili
   )
 }
 
-type ContentProps = { data: ProfilData; form: Profil; dirty: boolean; setForm: (change: (form: Profil | undefined) => Profil | undefined) => void; onDone: (fresh: ProfilData) => void }
 type TextKey = 'headline' | 'intro' | 'statsTitle' | 'statsText' | 'projectsLabel' | 'aboutTitle' | 'about' | 'email' | 'whatsapp'
 
-function Content({ data, form, dirty, setForm, onDone }: ContentProps) {
-  const [busy, setBusy] = useState<'' | 'save' | 'publish' | 'drop'>('')
+function Content({ v, data, form }: { v: Versions<Profil, ProfilData>; data: ProfilData; form: Profil }) {
   const [upload, setUpload] = useState('') // ce qui est en cours d'envoi
-  const [problem, setProblem] = useState<Problem | null>(null)
-  const [done, setDone] = useState('')
-  const root = useRef<HTMLElement>(null)
-  const waiting = dirty || !!data.draft
-
-  const set = (part: Partial<Profil>) => {
-    setDone('')
-    setForm((f) => f && { ...f, ...part })
-    setProblem((p) => (p?.field && p.field.split('.')[0]! in part ? null : p))
-  }
-  const run = async (what: typeof busy, action: () => Promise<ProfilData>, message: string) => {
-    if (busy || upload) return
-    setBusy(what)
-    setProblem(null)
-    try {
-      onDone(await action())
-      setDone(message)
-    } catch (e) {
-      const found = problemOf(e)
-      setProblem(found)
-      if (found.field) root.current?.querySelector<HTMLElement>(`[name="${CSS.escape(found.field)}"]`)?.focus()
-    } finally {
-      setBusy('')
-    }
-  }
+  const { set, problem, setProblem } = v
   const send = async (what: string, action: () => Promise<Partial<Profil>>) => {
     if (upload) return
     setUpload(what)
@@ -196,87 +145,56 @@ function Content({ data, form, dirty, setForm, onDone }: ContentProps) {
   )
 
   return (
-    <article ref={root} aria-label="Les textes du site" className="rounded-[24px] bg-muted p-2">
-      <div className="space-y-2">
-        <Card title="L’accueil">
-          {text('headline', 'La grande phrase', { max: 120, rows: 3, hint: 'Une ligne ici, une ligne sur le site.' })}
-          {text('intro', 'Le texte en dessous', { max: 300, rows: 3 })}
-        </Card>
+    <Sheet v={v} label="Les textes du site" preview="/?apercu=profil" upload={!!upload}>
+      <Card title="L’accueil">
+        {text('headline', 'La grande phrase', { max: 120, rows: 3, hint: 'Une ligne ici, une ligne sur le site.' })}
+        {text('intro', 'Le texte en dessous', { max: 300, rows: 3 })}
+      </Card>
 
-        <Card title="Les chiffres" text="Seulement des faits vérifiables.">
-          {text('statsTitle', 'Titre', { max: 80 })}
-          {text('statsText', 'Texte', { max: 240, rows: 2 })}
-          {text('projectsLabel', 'À côté du nombre de projets', { max: 80, hint: 'Le nombre se compte tout seul : les projets en ligne. Laissé vide, il n’apparaît pas.' })}
-          <Rows
-            name="stats"
-            legend="Les autres chiffres"
-            one="chiffre"
-            max={5}
-            columns={[{ key: 'value', label: 'Chiffre', placeholder: '5/5', max: 8 }, { key: 'label', label: 'Ce qu’il compte', placeholder: 'sur Upwork', max: 80 }]}
-            items={form.stats}
-            wrong={problem?.field}
-            onChange={(stats) => set({ stats })}
-          />
-        </Card>
+      <Card title="Les chiffres" text="Seulement des faits vérifiables.">
+        {text('statsTitle', 'Titre', { max: 80 })}
+        {text('statsText', 'Texte', { max: 240, rows: 2 })}
+        {text('projectsLabel', 'À côté du nombre de projets', { max: 80, hint: 'Le nombre se compte tout seul : les projets en ligne. Laissé vide, il n’apparaît pas.' })}
+        <Rows
+          name="stats"
+          legend="Les autres chiffres"
+          one="chiffre"
+          max={5}
+          columns={[{ key: 'value', label: 'Chiffre', placeholder: '5/5', max: 8 }, { key: 'label', label: 'Ce qu’il compte', placeholder: 'sur Upwork', max: 80 }]}
+          items={form.stats}
+          wrong={problem?.field}
+          onChange={(stats) => set({ stats })}
+        />
+      </Card>
 
-        <Card title="Qui suis-je">
-          {text('aboutTitle', 'Titre', { max: 80 })}
-          {text('about', 'Présentation', { max: 3000, rows: 6, hint: 'Une ligne vide sépare deux paragraphes.' })}
-          <Photo form={form} set={set} busy={upload === 'photo'} onFile={(file) => void send('photo', async () => ({ photo: (await uploadImage(file)).src, photoX: 50, photoY: 50 }))} />
-        </Card>
+      <Card title="Qui suis-je">
+        {text('aboutTitle', 'Titre', { max: 80 })}
+        {text('about', 'Présentation', { max: 3000, rows: 6, hint: 'Une ligne vide sépare deux paragraphes.' })}
+        <Photo form={form} set={set} busy={upload === 'photo'} onFile={(file) => void send('photo', async () => ({ photo: (await uploadImage(file)).src, photoX: 50, photoY: 50 }))} />
+      </Card>
 
-        <Card title="CV" text="L’adresse d’un CV ne change jamais : un lien déjà envoyé ouvre toujours le dernier.">
-          <Pdf lang="fr" file={form.cvFr} live={data.live.content.cvFr} busy={upload === 'cvFr'} onFile={(file) => void send('cvFr', async () => ({ cvFr: await uploadPdf(file) }))} />
-          <Pdf lang="en" file={form.cvEn} live={data.live.content.cvEn} busy={upload === 'cvEn'} onFile={(file) => void send('cvEn', async () => ({ cvEn: await uploadPdf(file) }))} onRemove={() => set({ cvEn: '' })} />
-        </Card>
+      <Card title="CV" text="L’adresse d’un CV ne change jamais : un lien déjà envoyé ouvre toujours le dernier.">
+        <Pdf lang="fr" file={form.cvFr} live={data.live.content.cvFr} busy={upload === 'cvFr'} onFile={(file) => void send('cvFr', async () => ({ cvFr: await uploadPdf(file) }))} />
+        <Pdf lang="en" file={form.cvEn} live={data.live.content.cvEn} busy={upload === 'cvEn'} onFile={(file) => void send('cvEn', async () => ({ cvEn: await uploadPdf(file) }))} onRemove={() => set({ cvEn: '' })} />
+      </Card>
 
-        <Card title="Contacts">
-          <div className="grid gap-5 sm:grid-cols-2">
-            {text('email', 'E-mail', { max: 160 })}
-            {text('whatsapp', 'WhatsApp', { max: 30, hint: 'Avec l’indicatif : +226 …' })}
-          </div>
-          <Rows
-            name="socials"
-            legend="Réseaux et profils"
-            one="réseau"
-            max={8}
-            columns={[{ key: 'label', label: 'Nom', placeholder: 'LinkedIn', max: 30 }, { key: 'url', label: 'Adresse', placeholder: 'https://', max: 500, url: true }]}
-            items={form.socials}
-            wrong={problem?.field}
-            onChange={(socials) => set({ socials })}
-          />
-        </Card>
-      </div>
-
-      {waiting && (
-        <div className="flex min-h-[44px] flex-wrap items-center gap-x-5 gap-y-2 px-3 pb-3 pt-5 sm:px-5">
-          <Confirm label="Abandonner mes modifications" question="Revenir aux textes en ligne ?" verb="Abandonner" busy={!!busy} onConfirm={() => void run('drop', () => call(api.admin.profile.draft.$delete()), '')} />
+      <Card title="Contacts">
+        <div className="grid gap-5 sm:grid-cols-2">
+          {text('email', 'E-mail', { max: 160 })}
+          {text('whatsapp', 'WhatsApp', { max: 30, hint: 'Avec l’indicatif : +226 …' })}
         </div>
-      )}
-
-      <div className={`sticky bottom-[max(0.5rem,env(safe-area-inset-bottom))] z-10 mt-2 rounded-[20px] bg-night p-2 text-white shadow-window ${waiting || upload || done || problem ? '' : 'hidden'}`}>
-        {problem && <p role="alert" className="px-3 pb-2.5 pt-1.5 text-pretty text-sm font-medium text-[#FFB3AC]">{problem.message}</p>}
-        <div className="flex flex-wrap items-center gap-2">
-          <span role="status" className="min-h-[20px] min-w-0 flex-[1_1_96px] px-3 text-sm leading-tight text-white/70">
-            {upload ? 'Envoi du fichier…' : dirty ? 'Non enregistré' : data.draft ? 'Pas encore en ligne' : done}
-          </span>
-          {waiting && (
-            <>
-              {dirty ? (
-                <button type="button" aria-disabled={!!busy || !!upload} onClick={() => void run('save', () => call(api.admin.profile.draft.$put({ json: clean(form) })), '')} className={`${barButton} bg-white/[0.12]`}>
-                  {busy === 'save' ? 'Enregistrement…' : 'Enregistrer'}
-                </button>
-              ) : (
-                <a href="/?apercu" target="_blank" rel="noopener" className={`${barButton} flex items-center bg-white/[0.12]`}>Voir l’aperçu</a>
-              )}
-              <button type="button" aria-disabled={!!busy || !!upload} onClick={() => void run('publish', () => call(api.admin.profile.publish.$post({ json: clean(form) })), 'C’est en ligne')} className={`${barButton} bg-white text-coal`}>
-                {busy === 'publish' ? 'Publication…' : 'Publier'}
-              </button>
-            </>
-          )}
-        </div>
-      </div>
-    </article>
+        <Rows
+          name="socials"
+          legend="Réseaux et profils"
+          one="réseau"
+          max={8}
+          columns={[{ key: 'label', label: 'Nom', placeholder: 'LinkedIn', max: 30 }, { key: 'url', label: 'Adresse', placeholder: 'https://', max: 500, url: true }]}
+          items={form.socials}
+          wrong={problem?.field}
+          onChange={(socials) => set({ socials })}
+        />
+      </Card>
+    </Sheet>
   )
 }
 
@@ -324,47 +242,5 @@ function Pdf({ lang, file, live, busy, onFile, onRemove }: { lang: 'fr' | 'en'; 
         </span>
       </div>
     </div>
-  )
-}
-
-function History({ data, locked, onDone }: { data: ProfilData; locked: boolean; onDone: (fresh: ProfilData) => void }) {
-  const [busy, setBusy] = useState(0)
-  const [error, setError] = useState('')
-  const restore = async (id: number) => {
-    if (busy) return
-    setBusy(id)
-    setError('')
-    try {
-      onDone(await call(api.admin.profile.versions[':id'].restore.$post({ param: { id: String(id) } })))
-    } catch (e) {
-      setError(messageOf(e))
-    } finally {
-      setBusy(0)
-    }
-  }
-  return (
-    <Card title="Versions précédentes" text={`En ligne depuis ${longDate(data.live.publishedAt)}.`}>
-      {error && <p role="alert" className="text-sm font-medium text-danger">{error}</p>}
-      {!data.previous.length ? (
-        <p className="text-pretty text-sm text-soft">Chaque publication garde la version d’avant : vous pourrez y revenir d’ici.</p>
-      ) : (
-        <>
-          <ul className="-my-3 divide-y divide-ink/[0.08]">
-            {data.previous.map((v) => (
-              <li key={v.id} className="py-3">
-                <p className="text-sm font-medium first-letter:uppercase">{longDate(v.publishedAt)}</p>
-                <p className="mt-0.5 text-pretty text-sm text-soft">Ce qui change : {differences(v.content, data.live.content).join(', ')}</p>
-                {!locked && (
-                  <button type="button" disabled={!!busy} onClick={() => void restore(v.id)} className="mt-1 h-11 text-sm font-medium text-accentink underline-offset-4 hover:underline">
-                    {busy === v.id ? 'Un instant…' : 'Remettre en ligne'}
-                  </button>
-                )}
-              </li>
-            ))}
-          </ul>
-          {locked && <p className="text-pretty text-sm text-soft">Publiez ou abandonnez d’abord vos modifications pour revenir à une version.</p>}
-        </>
-      )}
-    </Card>
   )
 }

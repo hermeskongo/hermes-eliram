@@ -1,13 +1,13 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { sendRequest } from '../api'
-import { content } from '../content'
+import { content, projectTypes } from '../content'
 import { useChosenProject } from '../motion/contactDraft'
 import { useMedia } from '../hooks/useMedia'
 import MoreButton from '../components/MoreButton'
 import Reveal from '../components/Reveal'
 import Availability from '../components/Availability'
 import { WhatsAppGlyph, whatsappLink } from '../components/WhatsApp'
-import { profile } from '../data'
+import { profile, sections } from '../data'
 import Button from '../ui/Button'
 import Field from '../ui/Field'
 import Icon from '../ui/icons'
@@ -143,7 +143,10 @@ function Sent({ name, contact, onAgain }) {
 
 function ContactForm({ contact }) {
   const chosen = useChosenProject()
-  const [type, setType] = useState(chosen?.type || contact.types[0])
+  const types = useMemo(() => projectTypes(sections.services), [])
+  const [type, setType] = useState(chosen?.type || types[0])
+  // « Le même pour moi » peut porter le nom d'un service qui n'est plus propose.
+  const options = useMemo(() => (types.includes(type) ? types : [type, ...types]), [types, type])
   const [when, setWhen] = useState('')
   const [message, setMessage] = useState('')
   const [sending, setSending] = useState(false)
@@ -215,7 +218,7 @@ function ContactForm({ contact }) {
       className="relative rounded-[18px] border border-ink/[0.06] bg-card p-5 text-left sm:p-8"
     >
       <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-        <Chips name="type" legend="Type de projet" options={contact.types} value={type} onChange={setType} />
+        <Chips name="type" legend="Type de projet" options={options} value={type} onChange={setType} />
         <Chips name="when" legend="Pour quand ?" options={contact.when} value={when} onChange={setWhen} optional />
         <div>
           <label htmlFor="c-name" className={label}>Nom</label>

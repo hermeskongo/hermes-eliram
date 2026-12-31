@@ -1,0 +1,282 @@
+{
+  "services": {
+    "title": "Ce que je construis pour vous",
+    "processTitle": "Comment on travaille",
+    "processText": "Tarif sur devis : le prix et le délai sont fixés avant de commencer.",
+    "steps": [
+      {
+        "title": "On échange",
+        "text": "Par message ou en appel : votre besoin, vos délais et votre budget."
+      },
+      {
+        "title": "Un devis clair",
+        "text": "Ce qui sera livré, le prix et le délai, par écrit."
+      },
+      {
+        "title": "Le développement",
+        "text": "Après validation et acompte, je construis et je vous montre l’avancement régulièrement."
+      },
+      {
+        "title": "La mise en ligne",
+        "text": "Livraison, prise en main, et je reste joignable pour la suite."
+      }
+    ],
+    "tabs": [
+      {
+        "id": "entreprises",
+        "label": "Entreprises",
+        "short": "",
+        "intro": "Un produit à lancer, un outil interne à créer ou un développeur de plus dans votre équipe : je prends en charge l’interface, le serveur et la mise en production.",
+        "items": [
+          {
+            "title": "SaaS et outils métier",
+            "desc": "Comptes, rôles, tableau de bord et abonnements : le produit que vous vendez, ou le logiciel dont vos équipes se servent chaque jour.",
+            "visual": "saas"
+          },
+          {
+            "title": "API et intégrations",
+            "desc": "Une API documentée et testée, reliée à vos outils : paiement, Mobile Money, notifications et temps réel.",
+            "visual": "api"
+          },
+          {
+            "title": "Plateforme web",
+            "desc": "Vos clients commandent, suivent et échangent en ligne ; vous pilotez l’activité depuis un back-office.",
+            "visual": "ecom"
+          },
+          {
+            "title": "Application mobile",
+            "desc": "iOS et Android, de la maquette à la publication, reliées à votre back-end.",
+            "visual": "mobile"
+          }
+        ],
+        "join": {
+          "title": "Intégrer votre équipe, à distance",
+          "desc": "Je suis aussi ouvert à une collaboration plus durable : rejoindre votre entreprise comme développeur, à distance, et travailler avec vos équipes.",
+          "cta": "Proposer une collaboration"
+        }
+      },
+      {
+        "id": "commerces",
+        "label": "Indépendants et commerces",
+        "short": "Commerces",
+        "intro": "Commerçant, artisan, indépendant, créateur : un outil à votre mesure, simple à faire vivre au quotidien.",
+        "items": [
+          {
+            "title": "Site vitrine",
+            "desc": "Un site rapide et soigné qui présente votre activité et transforme les visiteurs en contacts.",
+            "visual": "vitrine"
+          },
+          {
+            "title": "Boutique en ligne",
+            "desc": "Catalogue, panier et paiement en ligne pour vendre sans intermédiaire, avec un espace pour tout gérer.",
+            "visual": "ecom"
+          },
+          {
+            "title": "Application mobile",
+            "desc": "iOS et Android, de la maquette à la publication sur les stores.",
+            "visual": "mobile"
+          },
+          {
+            "title": "Reprise de projet",
+            "desc": "Un site ou une application à terminer, un bug à corriger : je reprends, je stabilise et je mets en ligne.",
+            "visual": "reprise"
+          }
+        ],
+        "join": null
+      }
+    ]
+  },
+  "parcours": {
+    "title": "Mon parcours dans la tech",
+    "text": "Des premiers tutoriels, fin 2021, aux applications publiées sur les stores.",
+    "steps": [
+      {
+        "period": "Aujourd’hui",
+        "title": "Freelance, ouvert à une collaboration",
+        "text": "Freelance depuis 2024, à distance. C’est dans ce cadre que j’ai réalisé Apicore, La Kollection et le serveur mail de QuakBox. Je travaille sur des plateformes web, des boutiques en ligne, des sites vitrines et des logiciels internes, et je suis ouvert à rejoindre une équipe, à distance.",
+        "tags": [
+          "Plateformes web",
+          "E-commerce",
+          "Logiciels internes",
+          "À distance"
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "period": "2026",
+        "title": "Elgo, une plateforme de livraison",
+        "text": "Une plateforme montée entre associés, dont je suis le seul développeur : environ 8 mois de développement, et j’en assure toujours l’évolution. Trois applications mobiles publiées sur l’App Store et Google Play, deux back-offices web et une API centrale testée (près de 1 800 tests d’intégration).",
+        "tags": [
+          "Flutter",
+          "Node.js",
+          "PostgreSQL",
+          "Socket.IO"
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "period": "2026",
+        "title": "Open source : Seedly",
+        "text": "Un outil en ligne de commande publié sur npm : il génère des jeux de données PostgreSQL cohérents en lisant le schéma.",
+        "tags": [
+          "TypeScript",
+          "npm",
+          "PostgreSQL"
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "period": "2026",
+        "title": "Smart-Elec : 2ᵉ place",
+        "text": "Station météo connectée : capteurs Arduino, backend Python et tableau de bord web en direct. Un projet primé au concours.",
+        "tags": [
+          "Arduino",
+          "Python",
+          "Flask-SocketIO"
+        ],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "period": "2024",
+        "title": "IGA Casablanca",
+        "text": "J’intègre IGA Casablanca, où je suis aujourd’hui en 3ᵉ année.",
+        "tags": [],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "period": "2022 — 2024",
+        "title": "Des projets pour progresser",
+        "text": "Je consolide mes compétences en construisant des projets personnels, de la classe de première au lycée jusqu’à ma première année d’université, en parallèle de mes études.",
+        "tags": [],
+        "linkLabel": "",
+        "linkUrl": ""
+      },
+      {
+        "period": "Fin 2021",
+        "title": "Les premiers pas, avec Grafikart",
+        "text": "Je commence le développement web en autodidacte avec les tutoriels de Grafikart : HTML, CSS, JavaScript et PHP, puis l’algorithmique et les bases de la programmation.",
+        "tags": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "PHP"
+        ],
+        "linkLabel": "grafikart.fr",
+        "linkUrl": "https://grafikart.fr"
+      }
+    ]
+  },
+  "outils": {
+    "title": "Les outils avec lesquels je travaille",
+    "text": "Interface, mobile, serveur, base de données et mise en production : je couvre toute la chaîne.",
+    "rows": [
+      [
+        {
+          "name": "React",
+          "logo": "react"
+        },
+        {
+          "name": "Next.js",
+          "logo": "nextdotjs"
+        },
+        {
+          "name": "TypeScript",
+          "logo": "typescript"
+        },
+        {
+          "name": "Tailwind CSS",
+          "logo": "tailwindcss"
+        },
+        {
+          "name": "Framer Motion",
+          "logo": "framer"
+        },
+        {
+          "name": "Flutter",
+          "logo": "flutter"
+        },
+        {
+          "name": "React Native",
+          "logo": "react"
+        },
+        {
+          "name": "Vite",
+          "logo": "vite"
+        }
+      ],
+      [
+        {
+          "name": "Node.js",
+          "logo": "nodedotjs"
+        },
+        {
+          "name": "Express",
+          "logo": "express"
+        },
+        {
+          "name": "PostgreSQL",
+          "logo": "postgresql"
+        },
+        {
+          "name": "REST API",
+          "logo": ""
+        },
+        {
+          "name": "Socket.IO",
+          "logo": "socketdotio"
+        },
+        {
+          "name": "Redis",
+          "logo": "redis"
+        },
+        {
+          "name": "Prisma",
+          "logo": "prisma"
+        },
+        {
+          "name": "Python",
+          "logo": "python"
+        }
+      ],
+      [
+        {
+          "name": "Git",
+          "logo": "git"
+        },
+        {
+          "name": "Docker",
+          "logo": "docker"
+        },
+        {
+          "name": "Figma",
+          "logo": "figma"
+        },
+        {
+          "name": "Nginx",
+          "logo": "nginx"
+        },
+        {
+          "name": "Cloudflare",
+          "logo": "cloudflare"
+        },
+        {
+          "name": "Postfix",
+          "logo": ""
+        },
+        {
+          "name": "SQLite",
+          "logo": "sqlite"
+        },
+        {
+          "name": "Arduino",
+          "logo": "arduino"
+        }
+      ]
+    ]
+  }
+}

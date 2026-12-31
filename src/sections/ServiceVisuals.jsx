@@ -183,8 +183,17 @@ function Reprise() {
 
 const VISUALS = { saas: Saas, api: Api, ecom: Ecom, mobile: Mobile, vitrine: Vitrine, reprise: Reprise }
 
+/* Un service sans dessin a lui. */
+const Plain = () => (
+  <div aria-hidden="true" className="relative grid h-[276px] place-items-center overflow-hidden">
+    <span className="paper-grid absolute inset-0" />
+    <Tile className="relative grid h-[88px] w-[88px] place-items-center !rounded-[26px] text-accentink"><Icon name="code" className="h-8 w-8" /></Tile>
+  </div>
+)
+
 export default function ServiceVisual({ name }) {
   const V = VISUALS[name]
+  if (!V) return <Plain />
   return (
     <div aria-hidden="true" className="relative h-[276px] overflow-hidden">
       <div className="absolute inset-x-5 top-6 text-[13px] leading-5 sm:inset-x-7 sm:top-7"><V /></div>

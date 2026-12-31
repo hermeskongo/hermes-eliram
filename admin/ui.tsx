@@ -200,10 +200,20 @@ export const RemoveRow = ({ label, onClick }: { label: string; onClick: () => vo
   </button>
 )
 
-type Column<K extends string> = { key: K; label: string; placeholder?: string; max: number; url?: boolean }
+type Column<K extends string> = { key: K; label: string; placeholder?: string; max: number; url?: boolean; long?: boolean }
+
+/* Une case de la liste ; `long` : elle grandit avec son texte. */
+type CellProps = Omit<InputHTMLAttributes<HTMLInputElement>, 'onChange'> & { long?: boolean; value: string; onChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void }
+function Cell({ long, ...props }: CellProps) {
+  const area = useRef<HTMLTextAreaElement>(null)
+  useFit(area, props.value)
+  if (!long) return <input {...props} className={`${field} h-11 !bg-card`} />
+  const { name, placeholder, maxLength, value, onChange, 'aria-label': label, 'aria-invalid': invalid } = props
+  return <textarea ref={area} rows={1} name={name} placeholder={placeholder} maxLength={maxLength} value={value} onChange={onChange} aria-label={label} aria-invalid={invalid} className={`${field} resize-none overflow-hidden !bg-card py-2.5 leading-normal`} />
+}
 
 /* Une petite liste à deux colonnes : des liens, des chiffres, des réseaux. */
-export function Rows<K extends string>({ name, legend, one, max, columns, items, wrong, hint, onChange }: { name: string; legend: string; one: string; max: number; columns: [Column<K>, Column<K>]; items: Record<K, string>[]; wrong?: string; hint?: string; onChange: (items: Record<K, string>[]) => void }) {
+export function Rows<K extends string>({ name, legend, one, add = `Ajouter un ${one}`, max, columns, items, wrong, hint, onChange }: { name: string; legend: string; one: string; add?: string; max: number; columns: [Column<K>, Column<K>]; items: Record<K, string>[]; wrong?: string; hint?: string; onChange: (items: Record<K, string>[]) => void }) {
   const edit = (i: number, key: K, value: string) => onChange(items.map((row, j) => (j === i ? { ...row, [key]: value } : row)))
   return (
     <fieldset className="min-w-0">
@@ -213,8 +223,9 @@ export function Rows<K extends string>({ name, legend, one, max, columns, items,
           <li key={i} className="flex items-center gap-2 rounded-2xl bg-muted p-2">
             <span className="grid min-w-0 flex-1 gap-2 sm:grid-cols-[minmax(0,2fr)_minmax(0,4fr)]">
               {columns.map((c) => (
-                <input
+                <Cell
                   key={c.key}
+                  long={c.long}
                   name={`${name}.${i}.${c.key}`}
                   aria-label={`${c.label}, ${one} ${i + 1}`}
                   placeholder={c.placeholder}
@@ -222,7 +233,6 @@ export function Rows<K extends string>({ name, legend, one, max, columns, items,
                   value={row[c.key]}
                   onChange={(e) => edit(i, c.key, e.target.value)}
                   aria-invalid={wrong === `${name}.${i}.${c.key}` || undefined}
-                  className={`${field} h-11 !bg-card`}
                   {...(c.url && { inputMode: 'url' as const, autoCapitalize: 'none', spellCheck: false })}
                 />
               ))}
@@ -242,7 +252,7 @@ export function Rows<K extends string>({ name, legend, one, max, columns, items,
       {hint && <p className="mt-2 text-pretty text-sm text-soft">{hint}</p>}
       {items.length < max && (
         <Button as="button" type="button" tone="muted" icon="" onClick={() => onChange([...items, { [columns[0].key]: '', [columns[1].key]: '' } as Record<K, string>])} className="mt-3">
-          <Icon name="plus" /> Ajouter un {one}
+          <Icon name="plus" /> {add}
         </Button>
       )}
     </fieldset>
