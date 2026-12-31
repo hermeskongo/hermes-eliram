@@ -159,13 +159,13 @@ test('la page part avec ses données et son aperçu de lien', async () => {
 
 test('l’accueil montre les derniers, et le menu ne parle d’articles que s’il y en a', async () => {
   for (const path of ['/', '/articles', '/projets/inconnu']) expect(dataOf(await (await open(path)).text()), path).not.toHaveProperty('blog')
-  expect(await (await call('GET', '/profile', undefined, '')).json()).toMatchObject({ blog: false })
+  expect(await (await call('GET', '/common', undefined, '')).json()).not.toHaveProperty('blog')
   for (const title of ['A', 'B', 'C', 'D', 'E']) await publish(title)
   const home = dataOf(await (await open('/')).text())
   expect(home.articles.map((a: { title: string }) => a.title)).toEqual(['E', 'D', 'C', 'B'])
   expect(dataOf(await (await open('/articles')).text()).articles).toHaveLength(5)
   for (const path of ['/', '/projets/inconnu']) expect(dataOf(await (await open(path)).text()).blog, path).toBe(true)
-  expect(await (await call('GET', '/profile', undefined, '')).json()).toMatchObject({ blog: true })
+  expect(await (await call('GET', '/common', undefined, '')).json()).toMatchObject({ blog: true })
 })
 
 test('l’aperçu d’un article ne montre pas le brouillon du profil', async () => {
@@ -173,7 +173,7 @@ test('l’aperçu d’un article ne montre pas le brouillon du profil', async ()
   expect((await call('PUT', '/admin/profile/draft', { ...live.content, headline: 'Pas prêt' })).status).toBe(200)
   await publish('Un')
   const { profile } = dataOf(await (await open('/articles/un?apercu', { as: cookie })).text())
-  expect(profile).toMatchObject({ headline: live.content.headline, preview: false })
+  expect(profile).toMatchObject({ headline: live.content.headline })
 })
 
 test('base en panne : les articles publiés restent lisibles', async () => {

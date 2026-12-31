@@ -61,7 +61,7 @@ test('le lien d’un client : à lui seul, une seule fois', async () => {
   const b = await invite({ author: 'Bruno' })
   expect(a.token).toMatch(/^[0-9a-f]{32}$/)
   expect(a.token).not.toBe(b.token)
-  expect(dataOf(await (await open(`/avis/${a.token}`)).text())).toEqual({ invitation: { done: false, lang: 'fr', author: 'Alice', company: '', quote: '', rating: 0, project: 'Apicore' }, profile: expect.any(Object) })
+  expect(dataOf(await (await open(`/avis/${a.token}`)).text())).toEqual({ invitation: { done: false, lang: 'fr', author: 'Alice', company: '', quote: '', rating: 0, project: 'Apicore' }, profile: expect.any(Object), sections: expect.any(Object) })
   expect(await patch(a.id, { status: 'publie' }), 'rien à afficher avant la réponse').toMatchObject({ status: 400 })
 
   expect(await reply(a.token, { quote: ' ', author: 'Alice' })).toMatchObject({ status: 400, field: 'quote' })
@@ -76,7 +76,7 @@ test('le lien d’un client : à lui seul, une seule fois', async () => {
 
   expect((await reply(a.token)).status, 'une seule réponse').toBe(409)
   const after = await (await open(`/avis/${a.token}`)).text()
-  expect(dataOf(after)).toEqual({ invitation: { done: true, lang: 'fr' }, profile: expect.any(Object) })
+  expect(dataOf(after)).toEqual({ invitation: { done: true, lang: 'fr' }, profile: expect.any(Object), sections: expect.any(Object) })
 })
 
 test('deux envois au même instant : un seul est gardé', async () => {

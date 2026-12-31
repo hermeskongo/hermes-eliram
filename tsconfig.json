@@ -14,6 +14,8 @@
     "isolatedModules": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "allowJs": true, // les tests lisent quelques fichiers du site
+    "checkJs": false,
     "allowImportingTsExtensions": true
   },
   "include": ["functions", "server", "tests", "vitest.config.ts", "drizzle.config.ts"]

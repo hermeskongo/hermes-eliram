@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { secureHeaders } from 'hono/secure-headers'
+import { commonRoute } from './common'
 import { onError, onNotFound } from './core/errors'
 import { requireConfig, sameOrigin } from './core/guards'
 import type { AppEnv } from './env'
@@ -10,13 +11,13 @@ import { requireSession } from './modules/auth/session'
 import { adminDocuments, adminImages } from './modules/files/admin'
 import { health } from './modules/health/routes'
 import { adminProfile } from './modules/profile/admin'
-import { profile } from './modules/profile/routes'
 import { adminProjects } from './modules/projects/admin'
 import { projects } from './modules/projects/routes'
 import { adminRequests } from './modules/requests/admin'
 import { requests } from './modules/requests/routes'
 import { adminReviews } from './modules/reviews/admin'
 import { reviews } from './modules/reviews/routes'
+import { adminSections } from './modules/sections/admin'
 
 /*
   Le monolithe : un seul serveur, un dossier par brique dans modules/.
@@ -44,6 +45,7 @@ const admin = new Hono<AppEnv>()
   .route('/reviews', adminReviews)
   .route('/articles', adminArticles)
   .route('/profile', adminProfile)
+  .route('/sections', adminSections)
   .route('/images', adminImages)
   .route('/documents', adminDocuments)
 
@@ -54,7 +56,7 @@ export const app = base
   .route('/projects', projects)
   .route('/reviews', reviews)
   .route('/articles', articles)
-  .route('/profile', profile)
+  .route('/common', commonRoute)
   .route('/session', auth)
   .route('/admin', admin)
 

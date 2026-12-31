@@ -1,6 +1,6 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Cover from '../src/components/Cover'
-import { content } from '../src/content'
+import { content, projectTypes } from '../src/content'
 import Button from '../src/ui/Button'
 import { api, ApiError, call, messageOf, type Projet } from './api'
 import { uploadImage } from './files'
@@ -38,6 +38,9 @@ export default function Editor({ item, onChange, onRemove }: Props) {
   const [problem, setProblem] = useState<Problem | null>(null)
   const [saved, setSaved] = useState(false)
   const root = useRef<HTMLElement>(null)
+  // Les choix du formulaire de contact : ils suivent les services en ligne.
+  const [types, setTypes] = useState<string[]>(content.contact.types)
+  useEffect(() => void call(api.common.$get()).then(({ sections }) => sections && setTypes(projectTypes(sections.services)), () => {}), [])
 
   const online = item.status === 'publie'
   const changes = changesOf(form, item)
@@ -176,7 +179,7 @@ export default function Editor({ item, onChange, onRemove }: Props) {
           {text('install', 'Commande d’installation', { max: 200, placeholder: 'npm i mon-outil', hint: 'Seulement pour un outil de développeur.' })}
           <Select id="p-similar" name="similar" label="Bouton « Le même pour moi »" hint="Le type de projet choisi d’avance dans le formulaire de contact." value={form.similar} onChange={(e) => set({ similar: e.target.value })}>
             <option value="">Pas de bouton</option>
-            {[...new Set([...content.contact.types, form.similar])].filter(Boolean).map((t: string) => (
+            {[...new Set([...types, form.similar])].filter(Boolean).map((t: string) => (
               <option key={t}>{t}</option>
             ))}
           </Select>

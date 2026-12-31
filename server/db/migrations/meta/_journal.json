@@ -71,6 +71,20 @@
       "when": 1798662560032,
       "tag": "0009_articles",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1798672402318,
+      "tag": "0010_sections",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1798672403097,
+      "tag": "0011_import_sections",
+      "breakpoints": true
     }
   ]
 }

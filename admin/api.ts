@@ -19,6 +19,13 @@ export type ArticleTexte = NonNullable<Article['draft']>
 export type ProfilData = InferResponseType<typeof api.admin.profile.$get, 200>
 export type Profil = ProfilData['live']['content']
 
+export type ServicesData = InferResponseType<typeof api.admin.sections.services.$get, 200>
+export type Services = ServicesData['live']['content']
+export type ParcoursData = InferResponseType<typeof api.admin.sections.parcours.$get, 200>
+export type Parcours = ParcoursData['live']['content']
+export type OutilsData = InferResponseType<typeof api.admin.sections.outils.$get, 200>
+export type Outils = OutilsData['live']['content']
+
 export class ApiError extends Error {
   constructor(
     readonly status: number, // 0 : le serveur n'a pas répondu

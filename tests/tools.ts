@@ -23,11 +23,13 @@ export const call = (method: string, path: string, body?: unknown, use = cookie)
 export const open = (path: string, { as = '', on = bindings, headers = {} }: { as?: string; on?: typeof env; headers?: Record<string, string> } = {}) => site.request(SITE + path, { headers: { Cookie: as, ...headers } }, on)
 export const dataOf = (html: string) => JSON.parse(/<script type="application\/json" id="data">(.*?)<\/script>/s.exec(html)?.[1] ?? 'null')
 
-/* Vide la base et les fichiers, remet le profil d'origine, puis se connecte. */
+/* Vide la base et les fichiers, remet le profil et les sections d'origine, puis se connecte. */
 export async function reset() {
   await env.DB.batch([
     env.DB.prepare('DELETE FROM profile_versions WHERE id > 1'),
     env.DB.prepare("UPDATE profile SET available = 1, available_note = 'Missions et collaborations', busy_note = '', draft = NULL"),
+    env.DB.prepare('DELETE FROM section_versions WHERE id > 3'),
+    env.DB.prepare('UPDATE sections SET draft = NULL'),
   ])
   await env.DB.batch(['articles', 'reviews', 'projects', 'sessions', 'limits'].map((t) => env.DB.prepare(`DELETE FROM ${t}`)))
   const all = (await env.IMAGES.list()).objects.map((o) => o.key)

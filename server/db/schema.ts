@@ -200,3 +200,51 @@ export const profile = sqliteTable(
   },
   (t) => [check('profile_single', sql`${t.id} = 1`)]
 )
+
+/* Services, parcours et outils (modules/sections) : trois sections de l'accueil, chacune
+   avec son brouillon et ses versions, comme le profil. */
+export const SECTIONS = ['services', 'parcours', 'outils'] as const
+export type SectionName = (typeof SECTIONS)[number]
+
+export const VISUALS = ['saas', 'api', 'ecom', 'mobile', 'vitrine', 'reprise'] as const // les dessins de ServiceVisuals.jsx
+export type ServicesContent = {
+  title: string
+  tabs: {
+    label: string
+    short: string // le nom de l'onglet sur téléphone ; vide : le même
+    intro: string
+    items: { title: string; desc: string; visual: (typeof VISUALS)[number] | ''; shown: boolean }[]
+  }[] // toujours deux : les entreprises, puis les indépendants
+  join: { shown: boolean; title: string; desc: string; cta: string } // la carte sombre du premier onglet
+  processTitle: string
+  processText: string
+  steps: { title: string; text: string }[]
+}
+export type JourneyContent = {
+  title: string
+  text: string
+  steps: { period: string; title: string; text: string; tags: string[]; linkLabel: string; linkUrl: string }[] // la plus récente d'abord
+}
+export type ToolsContent = {
+  title: string
+  text: string
+  rows: { name: string; logo: string }[][] // toujours trois ; `logo` : un nom de src/logos.json, vide : les initiales
+}
+export type SectionContents = { services: ServicesContent; parcours: JourneyContent; outils: ToolsContent }
+type AnySection = SectionContents[SectionName]
+
+export const sections = sqliteTable('sections', {
+  name: text({ enum: SECTIONS }).primaryKey(),
+  draft: text({ mode: 'json' }).$type<AnySection>(),
+})
+
+export const sectionVersions = sqliteTable(
+  'section_versions',
+  {
+    id: integer().primaryKey({ autoIncrement: true }),
+    section: text({ enum: SECTIONS }).notNull().references(() => sections.name),
+    publishedAt: integer('published_at', { mode: 'timestamp_ms' }).notNull(),
+    content: text({ mode: 'json' }).$type<AnySection>().notNull(),
+  },
+  (t) => [index('section_versions_latest').on(t.section, t.id)]
+)
